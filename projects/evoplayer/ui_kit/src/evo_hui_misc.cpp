@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstdio>
 #include <vector>
+#include "evo_i18n.h"
 
 namespace evo::kit
 {
@@ -337,7 +338,7 @@ void AboutScreen::draw(DrawList &list, const Context &ctx) const
     const ui::Fonts &fonts = ctx.fonts;
     const Palette &p = ctx.palette;
 
-    draw_page_title(list, ctx, "About", tagline_);
+    draw_page_title(list, ctx, evo_tr("About"), tagline_);
 
     /* identity card: logo, name, version and build, the changelog button */
     const Rect card = kAboutCard;
@@ -372,7 +373,7 @@ void AboutScreen::draw(DrawList &list, const Context &ctx) const
     {
         list.rounded_rect(btn, btn.h * 0.5f, kWhite.with_alpha(0.1f));
     }
-    ui::text(list, fonts.semibold, "View Changelog", btn.cx(), btn.cy() + 8, 22, action_focused_ ? kInk : kWhite,
+    ui::text(list, fonts.semibold, evo_tr("View Changelog"), btn.cx(), btn.cy() + 8, 22, action_focused_ ? kInk : kWhite,
              Align::center);
 
     /* the facts */
@@ -381,12 +382,12 @@ void AboutScreen::draw(DrawList &list, const Context &ctx) const
         const char *title, *desc;
     };
     const Tile tiles[6] = {
-        {"DECODE", "Hardware (sceVideodec2), FFmpeg when the hardware cannot"},
-        {"RENDER", "ps5-homebrew-ui on sceAgc"},
-        {"MEDIA CORE", "FFmpeg"},
-        {"TARGET", "PS5 firmware 13.60 and below"},
-        {"PROJECT", "github.com/sainsaji/EVO-PLAYER-PS5"},
-        {"HELP", "Settings \xE2\x80\xBA System & Diagnostics \xE2\x80\xBA Report a problem"},
+        {evo_tr("DECODE"), evo_tr("Hardware (sceVideodec2), FFmpeg when the hardware cannot")},
+        {evo_tr("RENDER"), "ps5-homebrew-ui on sceAgc"},
+        {evo_tr("MEDIA CORE"), "FFmpeg"},
+        {evo_tr("TARGET"), evo_tr("PS5 firmware 13.60 and below")},
+        {evo_tr("PROJECT"), "github.com/sainsaji/EVO-PLAYER-PS5"},
+        {evo_tr("HELP"), evo_tr("Settings \xE2\x80\xBA System & Diagnostics \xE2\x80\xBA Report a problem")},
     };
     for (int i = 0; i < 6; ++i)
     {
@@ -399,7 +400,7 @@ void AboutScreen::draw(DrawList &list, const Context &ctx) const
     }
 
     const ui::Hint hints[] = {
-        {ui::Button::cross, "Changelog"}, {ui::Button::square, "Dev tools"}, {ui::Button::circle, "Back"}};
+        {ui::Button::cross, evo_tr("Changelog")}, {ui::Button::square, evo_tr("Dev tools")}, {ui::Button::circle, evo_tr("Back")}};
     draw_page_hints(list, fonts, hints, 3);
 }
 
@@ -407,9 +408,9 @@ bool AboutScreen::focus(FocusInfo *out) const
 {
     if (action_focused_)
     {
-        out->focusable.assign(1, {"about-changelog", "View Changelog"});
+        out->focusable.assign(1, {"about-changelog", evo_tr("View Changelog")});
         out->id = "about-changelog";
-        out->text = "View Changelog";
+        out->text = evo_tr("View Changelog");
         out->index = out->total = 1;
         out->rect = kAboutButton;
         return true;
@@ -574,7 +575,7 @@ void ChangelogScreen::draw(DrawList &list, const Context &ctx) const
     scroll_.end(canvas);
     scroll_.draw(canvas);
 
-    const ui::Hint hints[] = {{ui::Button::dpad, "Navigate"}, {ui::Button::circle, "Back"}};
+    const ui::Hint hints[] = {{ui::Button::dpad, evo_tr("Navigate")}, {ui::Button::circle, evo_tr("Back")}};
     draw_page_hints(list, fonts, hints, 2);
 }
 
@@ -615,10 +616,10 @@ void ClosedScreen::draw(DrawList &list, const Context &ctx) const
         list.image(logo, {cx - 60, 240, 120, 120}, ::hui::gfx::kFullUv, kWhite);
 
     ui::text(list, fonts.display, "EVO Player", cx, 440, 56, kWhite, Align::center);
-    ui::text(list, fonts.semibold, "Safe to close", cx, 490, 28, p.accent, Align::center);
+    ui::text(list, fonts.semibold, evo_tr("Safe to close"), cx, 490, 28, p.accent, Align::center);
     
-    ui::text(list, fonts.regular, "Press the PS button to open the control centre.", cx, 550, 20, p.text_muted, Align::center);
-    ui::text(list, fonts.regular, "Highlight EVO Player and close it from the options menu.", cx, 580, 20, p.text_muted, Align::center);
+    ui::text(list, fonts.regular, evo_tr("Press the PS button to open the control centre."), cx, 550, 20, p.text_muted, Align::center);
+    ui::text(list, fonts.regular, evo_tr("Highlight EVO Player and close it from the options menu."), cx, 580, 20, p.text_muted, Align::center);
 }
 
 bool ClosedScreen::focus(FocusInfo *out) const

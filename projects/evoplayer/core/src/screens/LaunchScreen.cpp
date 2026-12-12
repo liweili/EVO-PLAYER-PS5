@@ -23,6 +23,7 @@
 #include <ctime>
 
 #include <algorithm>
+#include "evo_i18n.h"
 
 extern "C" const uint32_t* evo_home_art_get(const char*, int, int*, int*);
 extern "C" void evo_provider_art_poll(void);
@@ -47,14 +48,14 @@ struct LibTile {
  */
 const LibTile* libraryTiles() {
     static const LibTile tiles[] = {
-        {"BROWSE",    "USB drives",           "../icons/icon_browse_usb.png",    LIB_BROWSE},
-        {"RECENT",    "Resume watching",      "../icons/icon_recent_files.png",  LIB_RECENT},
-        {"FAVORITES", "Saved for later",      "../icons/icon_favorites.png",     LIB_FAVORITES},
+        {evo_tr("BROWSE"),    evo_tr("USB drives"),           "../icons/icon_browse_usb.png",    LIB_BROWSE},
+        {evo_tr("RECENT"),    evo_tr("Resume watching"),      "../icons/icon_recent_files.png",  LIB_RECENT},
+        {evo_tr("FAVORITES"), evo_tr("Saved for later"),      "../icons/icon_favorites.png",     LIB_FAVORITES},
 #if EVO_ENABLE_EMBY
-        {"PROVIDERS", "Online sources",       "../icons/icon_emby.png",       LIB_EMBY},
+        {evo_tr("PROVIDERS"), evo_tr("Online sources"),       "../icons/icon_emby.png",       LIB_EMBY},
 #endif
-        {"SETTINGS",  "Video & audio",        "../icons/icon_settings.png",      LIB_SETTINGS},
-        {"ABOUT",     "Credits & info",       "../icons/icon_about_support.png", LIB_ABOUT},
+        {evo_tr("SETTINGS"),  evo_tr("Video & audio"),        "../icons/icon_settings.png",      LIB_SETTINGS},
+        {evo_tr("ABOUT"),     evo_tr("Credits & info"),       "../icons/icon_about_support.png", LIB_ABOUT},
     };
     return tiles;
 }
@@ -293,7 +294,7 @@ bool LaunchScreen::handleInput(uint32_t pressed, uint32_t held, uint32_t release
             if (m_removeConfirmButton == 1) {
                 /* Only the list entry goes; the media file is never touched. */
                 recent_forget(m_removeConfirmPath.c_str());
-                toast("RECENT", "Removed from Recent");
+                toast(evo_tr("RECENT"), "Removed from Recent");
                 if (m_selectedCol >= recent_file_count)
                     m_selectedCol = (recent_file_count > 0) ? recent_file_count - 1 : 0;
             }
@@ -409,13 +410,13 @@ void LaunchScreen::render(uint32_t* framebuffer, int width, int height) {
         const std::string heroName = displayTitle(r);
         evo_url_sanitize(r.path, safeHeroDetail, sizeof(safeHeroDetail));
         evo_url_sanitize(!heroName.empty() ? heroName.c_str() : safeHeroDetail, safeHeroTitle, sizeof(safeHeroTitle));
-        params.hero_eyebrow = (r.last_pos > 1.0) ? "CONTINUE WATCHING" : "START WATCHING";
+        params.hero_eyebrow = (r.last_pos > 1.0) ? evo_tr("CONTINUE WATCHING") : evo_tr("START WATCHING");
         /* Say so before Play is pressed, not after a 3 s connect fails. */
         if (NetworkStorageService::serverStatusForUrl(r.path) == 0)
-            params.hero_eyebrow = "SERVER OFFLINE";
+            params.hero_eyebrow = evo_tr("SERVER OFFLINE");
         params.hero_title = safeHeroTitle;
-        params.hero_detail = (std::strncmp(safeHeroDetail, "evo://", 6) == 0) ? "Provider media" : safeHeroDetail;
-        params.hero_action = (r.last_pos > 1.0) ? "RESUME" : "PLAY";
+        params.hero_detail = (std::strncmp(safeHeroDetail, "evo://", 6) == 0) ? evo_tr("Provider media") : safeHeroDetail;
+        params.hero_action = (r.last_pos > 1.0) ? evo_tr("RESUME") : evo_tr("PLAY");
         if (r.duration > 1.0) {
             params.hero_progress = static_cast<int>((r.last_pos / r.duration) * 1000.0);
         }
@@ -447,10 +448,10 @@ void LaunchScreen::render(uint32_t* framebuffer, int width, int height) {
             }
         }
     } else {
-        params.hero_eyebrow = "WELCOME";
-        params.hero_title = "Welcome to EVO Player";
-        params.hero_detail = "Browse storage to select and play media files";
-        params.hero_action = "BROWSE USB";
+        params.hero_eyebrow = evo_tr("WELCOME");
+        params.hero_title = evo_tr("Welcome to EVO Player");
+        params.hero_detail = evo_tr("Browse storage to select and play media files");
+        params.hero_action = evo_tr("BROWSE USB");
         params.hero_progress = -1;
     }
 
@@ -466,7 +467,7 @@ void LaunchScreen::render(uint32_t* framebuffer, int width, int height) {
         const std::string name = displayTitle(r);
         evo_url_sanitize(!name.empty() ? name.c_str() : safeRecentPath, safeRecentTitles[i], sizeof(safeRecentTitles[i]));
         params.recent[i].title = safeRecentTitles[i];
-        params.recent[i].detail = (std::strncmp(safeRecentPath, "evo://", 6) == 0) ? "Provider media" : "Recent File";
+        params.recent[i].detail = (std::strncmp(safeRecentPath, "evo://", 6) == 0) ? evo_tr("Provider media") : evo_tr("Recent File");
         params.recent[i].icon_path = "../icons/icon_recent_files.png";
         if (std::strncmp(r.path, "evo://", 6) == 0) {      /* no poster: the service's own mark, not a clock */
             static const struct { const char* prefix; const char* icon; } kBrands[] = {
@@ -542,11 +543,11 @@ void LaunchScreen::render(uint32_t* framebuffer, int width, int height) {
         dlg.action_count = 2;
         dlg.focused_action = m_removeConfirmButton;
 
-        dlg.actions[0].label = "CANCEL";
+        dlg.actions[0].label = evo_tr("CANCEL");
         dlg.actions[0].icon_path = "../icons/btn_circle.png";
         dlg.actions[0].is_primary = (m_removeConfirmButton == 0) ? 1 : 0;
 
-        dlg.actions[1].label = "REMOVE";
+        dlg.actions[1].label = evo_tr("REMOVE");
         dlg.actions[1].icon_path = "../icons/btn_cross.png";
         dlg.actions[1].is_primary = (m_removeConfirmButton == 1) ? 1 : 0;
 

@@ -20,6 +20,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include "evo_i18n.h"
 
 #ifndef EVO_PLAYER_VERSION
 #define EVO_PLAYER_VERSION "v0.14.0"
@@ -132,28 +133,28 @@ struct SettingDef {
 struct PreviewSpec { SettingKey key; int kind; const char* benefit; };
 const PreviewSpec kPreviews[] = {
     {SettingKey::DefaultAspect, EVO_RMLUI_PREVIEW_ASPECT,
-     "Sets how video fills the screen: fit keeps its shape, fill crops the edges, stretch fills the screen and distorts."},
-    {SettingKey::ResumePlayback, EVO_RMLUI_PREVIEW_RESUME, "Picks a film up where you stopped instead of from the start."},
+     evo_tr("Sets how video fills the screen: fit keeps its shape, fill crops the edges, stretch fills the screen and distorts.")},
+    {SettingKey::ResumePlayback, EVO_RMLUI_PREVIEW_RESUME, evo_tr("Picks a film up where you stopped instead of from the start.")},
     {SettingKey::AutoPlayNext, EVO_RMLUI_PREVIEW_INFO,
      "When a file ends, the next one in its folder starts, so a series plays episode after episode. Media servers play their next episode."},
     {SettingKey::SkipSegments, EVO_RMLUI_PREVIEW_SKIP_SEGMENTS,
      "Off never offers a skip. Ask shows a Skip button during an intro or credits and Triangle presses it. Auto skips by itself once and says so."},
     {SettingKey::VideoDecoder, EVO_RMLUI_PREVIEW_DECODER,
-     "Hardware decoding is smoother and cooler. Software is for odd formats."},
+     evo_tr("Hardware decoding is smoother and cooler. Software is for odd formats.")},
     {SettingKey::Upscaling, EVO_RMLUI_PREVIEW_UPSCALING,
-     "Soft video below your screen's resolution looks crisper. Higher modes cost more GPU."},
+     evo_tr("Soft video below your screen's resolution looks crisper. Higher modes cost more GPU.")},
     {SettingKey::DeepBlacks, EVO_RMLUI_PREVIEW_DEEP_BLACKS,
-     "Dark scenes look deeper instead of washed out. Best on OLED and HDR screens."},
+     evo_tr("Dark scenes look deeper instead of washed out. Best on OLED and HDR screens.")},
     {SettingKey::AiNetwork, EVO_RMLUI_PREVIEW_AI_NETWORK,
      "A bigger network gives a sharper picture but is heavier. Maximum is for PS5 Pro. Live action is made for films and real footage."},
     {SettingKey::MotionSmoothing, EVO_RMLUI_PREVIEW_MOTION,
-     "Pans and sports look fluid. Films can look too smooth, and fast motion can show haloes."},
+     evo_tr("Pans and sports look fluid. Films can look too smooth, and fast motion can show haloes.")},
     {SettingKey::RefreshRate, EVO_RMLUI_PREVIEW_REFRESH,
-     "24 fps film plays more evenly on a 120 Hz output. The TV goes black briefly on each switch."},
+     evo_tr("24 fps film plays more evenly on a 120 Hz output. The TV goes black briefly on each switch.")},
     {SettingKey::MatchVideoRate, EVO_RMLUI_PREVIEW_MATCH_RATE,
-     "Outputs the video's own rate (24p or 50 Hz) so motion has no judder."},
+     evo_tr("Outputs the video's own rate (24p or 50 Hz) so motion has no judder.")},
     {SettingKey::HdrOutput, EVO_RMLUI_PREVIEW_HDR,
-     "Highlights like the sun and lamps get brighter without clipping. Needs an HDR10 TV."},
+     evo_tr("Highlights like the sun and lamps get brighter without clipping. Needs an HDR10 TV.")},
     {SettingKey::HdrPeak, EVO_RMLUI_PREVIEW_HDR_PEAK,
      "Fits bright HDR films to your TV's real peak, shot by shot for Dolby Vision, instead of leaving it to the TV. Set your TV's peak (about 1500 nits for an LG G5) and turn its dynamic tone mapping off."},
     {SettingKey::AudioLanguage, EVO_RMLUI_PREVIEW_AUDIO_LANGUAGE,
@@ -161,24 +162,24 @@ const PreviewSpec kPreviews[] = {
     {SettingKey::SubtitleLanguage, EVO_RMLUI_PREVIEW_SUB_LANGUAGE,
      "The subtitles chosen when a film opens: embedded tracks first, then online subtitles from your Stremio addons. Forced (signs only) tracks are only picked when the audio is already in your language."},
     {SettingKey::VolumeBoost, EVO_RMLUI_PREVIEW_VOLUME_BOOST,
-     "Makes quiet files louder. Very loud passages are cut off cleanly instead of wrapping into noise. Has no effect on Dolby/DTS passthrough."},
+     evo_tr("Makes quiet files louder. Very loud passages are cut off cleanly instead of wrapping into noise. Has no effect on Dolby/DTS passthrough.")},
     {SettingKey::AudioDelay, EVO_RMLUI_PREVIEW_AUDIO_DELAY,
      "Shifts sound against picture to fix lip-sync on a TV, soundbar or Bluetooth speaker. Positive = sound later."},
     {SettingKey::NetworkBuffer, EVO_RMLUI_PREVIEW_NETWORK_BUFFER,
-     "How far ahead network streams load. A bigger buffer rides out Wi-Fi drops but uses more memory, and very high bitrate files get less than you pick. Applies from the next file."},
+     evo_tr("How far ahead network streams load. A bigger buffer rides out Wi-Fi drops but uses more memory, and very high bitrate files get less than you pick. Applies from the next file.")},
     {SettingKey::OutputChannels, EVO_RMLUI_PREVIEW_CHANNELS,
-     "Stereo mixes 5.1 and 7.1 down to two speakers or headphones."},
+     evo_tr("Stereo mixes 5.1 and 7.1 down to two speakers or headphones.")},
     {SettingKey::StereoUpmix, EVO_RMLUI_PREVIEW_UPMIX,
      "Extracts ambient sound and expands stereo tracks across your surround speakers (quadraphonic 4.0). Requires Output Channels set to Auto."},
     {SettingKey::AudioPassthrough, EVO_RMLUI_PREVIEW_PASSTHROUGH,
-     "Sends Dolby and DTS untouched to your receiver over HDMI."},
+     evo_tr("Sends Dolby and DTS untouched to your receiver over HDMI.")},
     {SettingKey::PhoneSpeaker, EVO_RMLUI_PREVIEW_PHONE_AUDIO,
      "Plays in-movie phone conversations and telephone voices through your DualSense controller speaker, just like in games."},
     {SettingKey::SurroundTest, EVO_RMLUI_PREVIEW_SURROUND,
-     "Plays a tone through each speaker so you can check your layout."},
-    {SettingKey::NavigationSounds, EVO_RMLUI_PREVIEW_NAV_SOUNDS, "A soft click when you move and press buttons."},
-    {SettingKey::AutoSubtitles, EVO_RMLUI_PREVIEW_SUB_AUTO, "Loads subtitles on its own when a file has them."},
-    {SettingKey::SubtitleFont, EVO_RMLUI_PREVIEW_SUB_FONT, "Picks the typeface for on-screen subtitles."},
+     evo_tr("Plays a tone through each speaker so you can check your layout.")},
+    {SettingKey::NavigationSounds, EVO_RMLUI_PREVIEW_NAV_SOUNDS, evo_tr("A soft click when you move and press buttons.")},
+    {SettingKey::AutoSubtitles, EVO_RMLUI_PREVIEW_SUB_AUTO, evo_tr("Loads subtitles on its own when a file has them.")},
+    {SettingKey::SubtitleFont, EVO_RMLUI_PREVIEW_SUB_FONT, evo_tr("Picks the typeface for on-screen subtitles.")},
     {SettingKey::SubtitleSize, EVO_RMLUI_PREVIEW_SUB_SIZE,
      "How big the main subtitle line is. The size button in the player's subtitle menu changes it for one session."},
     {SettingKey::SubtitleColour, EVO_RMLUI_PREVIEW_SUB_TEXT_COLOUR,
@@ -189,16 +190,16 @@ const PreviewSpec kPreviews[] = {
      "What sits behind the text so it stays readable on bright scenes. Subtitles burned into a server transcode are part of the picture and cannot change."},
     {SettingKey::SecondarySize, EVO_RMLUI_PREVIEW_SUB2_SIZE,
      "How big the second subtitle line is. Triangle on the second track in the player's subtitle menu changes it for one session."},
-    {SettingKey::SecondaryColour, EVO_RMLUI_PREVIEW_SUB_COLOUR, "A different colour keeps the two lines apart."},
+    {SettingKey::SecondaryColour, EVO_RMLUI_PREVIEW_SUB_COLOUR, evo_tr("A different colour keeps the two lines apart.")},
     {SettingKey::SecondaryPosition, EVO_RMLUI_PREVIEW_SUB_POS,
-     "Where the second line of dialogue goes when two tracks are shown."},
+     evo_tr("Where the second line of dialogue goes when two tracks are shown.")},
     {SettingKey::SecondaryBackground, EVO_RMLUI_PREVIEW_SUB2_BACKGROUND,
      "What sits behind the text so it stays readable on bright scenes. Subtitles burned into a server transcode are part of the picture and cannot change."},
-    {SettingKey::Theme, EVO_RMLUI_PREVIEW_THEME, "Changes the colours of the whole app."},
-    {SettingKey::Lightbar, EVO_RMLUI_PREVIEW_LIGHTBAR, "The DualSense light follows the theme accent."},
-    {SettingKey::FoldersFirst, EVO_RMLUI_PREVIEW_FOLDERS_FIRST, "Lists folders above files in the USB browser."},
+    {SettingKey::Theme, EVO_RMLUI_PREVIEW_THEME, evo_tr("Changes the colours of the whole app.")},
+    {SettingKey::Lightbar, EVO_RMLUI_PREVIEW_LIGHTBAR, evo_tr("The DualSense light follows the theme accent.")},
+    {SettingKey::FoldersFirst, EVO_RMLUI_PREVIEW_FOLDERS_FIRST, evo_tr("Lists folders above files in the USB browser.")},
     {SettingKey::KeyboardInput, EVO_RMLUI_PREVIEW_KEYBOARD,
-     "The virtual keyboard is drawn by EVO. The native one is the PS5 system keyboard."},
+     evo_tr("The virtual keyboard is drawn by EVO. The native one is the PS5 system keyboard.")},
     {SettingKey::PhonePort, EVO_RMLUI_PREVIEW_PORT,
      "EVO checks the port is free before it saves it. If it is busy at start-up, EVO tries the next nine and shows the one it got."},
     {SettingKey::PhoneCast, EVO_RMLUI_PREVIEW_PHONE_CAST,
@@ -208,22 +209,22 @@ const PreviewSpec kPreviews[] = {
     {SettingKey::YouTubeLink, EVO_RMLUI_PREVIEW_YT_LINK,
      "Paste or type a YouTube link (or use the phone page) and EVO plays the whole video, up to 1080p60."},
     {SettingKey::AskStream, EVO_RMLUI_PREVIEW_ASK_STREAM,
-     "Lets you choose the format and quality each time you open a live channel."},
+     evo_tr("Lets you choose the format and quality each time you open a live channel.")},
     {SettingKey::ReportProblem, EVO_RMLUI_PREVIEW_REPORT,
      "The report has EVO's log, version and settings. Passwords and tokens are taken out."},
     {SettingKey::ReportLastRun, EVO_RMLUI_PREVIEW_REPORT,
      "The log of the run before this one. Use it when EVO crashed or froze and you reopened it."},
     {SettingKey::AddonAutoPick, EVO_RMLUI_PREVIEW_ASK_STREAM,
      "Plays the best source at once: Remux and high bitrate, Dolby Vision or HDR, already cached on your debrid service. The full list is in OPTIONS on the title."},
-    {SettingKey::DebugOverlay, EVO_RMLUI_PREVIEW_DEBUG_OVERLAY, "Shows live performance numbers on screen."},
-    {SettingKey::DeveloperTools, EVO_RMLUI_PREVIEW_DEV_TOOLS, "System diagnostics and performance stats."},
+    {SettingKey::DebugOverlay, EVO_RMLUI_PREVIEW_DEBUG_OVERLAY, evo_tr("Shows live performance numbers on screen.")},
+    {SettingKey::DeveloperTools, EVO_RMLUI_PREVIEW_DEV_TOOLS, evo_tr("System diagnostics and performance stats.")},
     {SettingKey::ConsoleModel, EVO_RMLUI_PREVIEW_CONSOLE,
-     "The console EVO detected. Some features, like Maximum AI upscaling, need a PS5 Pro."},
+     evo_tr("The console EVO detected. Some features, like Maximum AI upscaling, need a PS5 Pro.")},
     {SettingKey::MemoryMode, EVO_RMLUI_PREVIEW_MEMORY,
-     "How much GPU memory EVO was given. A PS5 Pro gives about 1.2 GiB more to the Pro memory package. Standard mode is the normal amount."},
+     evo_tr("How much GPU memory EVO was given. A PS5 Pro gives about 1.2 GiB more to the Pro memory package. Standard mode is the normal amount.")},
     {SettingKey::SoftwareUpdate, EVO_RMLUI_PREVIEW_UPDATE,
      "Checks GitHub for a newer EVO. It downloads only after you say so, checks the file against GitHub's checksum, and replaces the installed image just once, when you confirm. EVO then closes; open it again from the Games row."},
-    {SettingKey::QuitEvo, EVO_RMLUI_PREVIEW_QUIT, "Releases everything, then close EVO from the switcher."},
+    {SettingKey::QuitEvo, EVO_RMLUI_PREVIEW_QUIT, evo_tr("Releases everything, then close EVO from the switcher.")},
     {SettingKey::WebBrowser, EVO_RMLUI_PREVIEW_WEB,
      "Enables the built-in Prospero Web browser section on the navigation rail. Unfinished experimental feature."},
 };
@@ -284,17 +285,17 @@ constexpr SectionSpec makeSection(const char* title, const char* subtitle, const
 
 /* Order here is the sidebar order in settings.rml (sb-0 .. sb-4). */
 const SectionSpec kSections[] = {
-    makeSection("Video & Display", "DECODER, UPSCALING, 120 HZ & HDR",
+    makeSection(evo_tr("Video & Display"), evo_tr("DECODER, UPSCALING, 120 HZ & HDR"),
                 "SettingsPlaybackScreen", ScreenId::SettingsPlayback, kVideoKeys),
-    makeSection("Audio", "OUTPUT CHANNELS, SPEAKERS & SOUNDS",
+    makeSection(evo_tr("Audio"), evo_tr("OUTPUT CHANNELS, SPEAKERS & SOUNDS"),
                 "SettingsAudioScreen", ScreenId::SettingsAudio, kAudioKeys),
-    makeSection("Subtitles", "PREFERENCES & APPEARANCE",
+    makeSection(evo_tr("Subtitles"), evo_tr("PREFERENCES & APPEARANCE"),
                 "SettingsSubtitlesScreen", ScreenId::SettingsSubtitles, kSubtitleKeys),
-    makeSection("Interface & Storage", "THEMES, CONTROLS & BROWSING",
+    makeSection(evo_tr("Interface & Storage"), evo_tr("THEMES, CONTROLS & BROWSING"),
                 "SettingsInterfaceScreen", ScreenId::SettingsInterface, kInterfaceKeys),
-    makeSection("System & Diagnostics", "DIAGNOSTICS & SYSTEM MANAGEMENT",
+    makeSection(evo_tr("System & Diagnostics"), evo_tr("DIAGNOSTICS & SYSTEM MANAGEMENT"),
                 "SettingsSystemScreen", ScreenId::SettingsSystem, kSystemKeys),
-    makeSection("Experimental", "UNFINISHED WORK - EXPECT ARTEFACTS",
+    makeSection(evo_tr("Experimental"), evo_tr("UNFINISHED WORK - EXPECT ARTEFACTS"),
                 "SettingsExperimentalScreen", ScreenId::SettingsExperimental,
                 kExperimentalKeys),
 };
@@ -339,7 +340,7 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
     SettingDef d{};
     switch (key) {
     case SettingKey::DefaultAspect:
-        d = valueDef(key, "DEFAULT ASPECT RATIO", "HOW VIDEO FILLS THE SCREEN",
+        d = valueDef(key, evo_tr("DEFAULT ASPECT RATIO"), evo_tr("HOW VIDEO FILLS THE SCREEN"),
                      "../icons/icon_aspect.png", 3,
                      static_cast<int>(settings->getDefaultViewMode()));
         for (int i = 0; i < 3; ++i)
@@ -347,7 +348,7 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
         break;
 
     case SettingKey::ResumePlayback:
-        d = toggleDef(key, "RESUME PLAYBACK", "REMEMBER PLAYBACK POSITION",
+        d = toggleDef(key, evo_tr("RESUME PLAYBACK"), evo_tr("REMEMBER PLAYBACK POSITION"),
                       "../icons/icon_rotate_ccw.png", settings->isResumePlaybackEnabled());
         break;
 
@@ -365,7 +366,7 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
         break;
 
     case SettingKey::VideoDecoder:
-        d = valueDef(key, "VIDEO DECODER", "WHICH BACKEND DECODES VIDEO",
+        d = valueDef(key, evo_tr("VIDEO DECODER"), evo_tr("WHICH BACKEND DECODES VIDEO"),
                      "../icons/icon_cpu.png", 3,
                      static_cast<int>(settings->getVideoDecoderPreference()));
         for (int i = 0; i < 3; ++i)
@@ -373,33 +374,33 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
         break;
 
     case SettingKey::Upscaling:
-        d = valueDef(key, "UPSCALING", "SHARPEN VIDEO SMALLER THAN THE SCREEN",
+        d = valueDef(key, evo_tr("UPSCALING"), evo_tr("SHARPEN VIDEO SMALLER THAN THE SCREEN"),
                      "../icons/icon_sparkles.png", 3, static_cast<int>(settings->getUpscaler()));
         for (int i = 0; i < 3; ++i)
             d.opt_label[i] = settings->getUpscalerName(static_cast<Upscaler>(i));
         break;
 
     case SettingKey::DeepBlacks:
-        d = valueDef(key, "DEEP BLACKS", "PULLS ELEVATED SHADOWS TO TRUE OLED BLACK",
+        d = valueDef(key, evo_tr("DEEP BLACKS"), evo_tr("PULLS ELEVATED SHADOWS TO TRUE OLED BLACK"),
                      "../icons/icon_moon.png", 3, static_cast<int>(settings->getDeepBlacks()));
         for (int i = 0; i < 3; ++i)
             d.opt_label[i] = settings->getDeepBlacksName(static_cast<DeepBlacks>(i));
         break;
 
     case SettingKey::AiNetwork:
-        d = valueDef(key, "AI NETWORK", "BIGGER IS SHARPER BUT HEAVIER - MAXIMUM IS FOR PS5 PRO, LIVE ACTION IS FOR FILMS",
+        d = valueDef(key, evo_tr("AI NETWORK"), "BIGGER IS SHARPER BUT HEAVIER - MAXIMUM IS FOR PS5 PRO, LIVE ACTION IS FOR FILMS",
                      "../icons/icon_brain.png", 5, static_cast<int>(settings->getAiNetwork()));
         for (int i = 0; i < 5; ++i)
             d.opt_label[i] = settings->getAiNetworkName(static_cast<AiNetwork>(i));
         /* Only AI runs a network; Sharp (FSR 1) and Off have nothing to pick. */
         if (settings->getUpscaler() != Upscaler::AI) {
             d.disabled = true;
-            d.detail = "ONLY USED WHEN UPSCALING IS SET TO AI";
+            d.detail = evo_tr("ONLY USED WHEN UPSCALING IS SET TO AI");
         }
         break;
 
     case SettingKey::MotionSmoothing:
-        d = valueDef(key, "MOTION SMOOTHING",
+        d = valueDef(key, evo_tr("MOTION SMOOTHING"),
                      "24 -> 60 FPS ON THE GPU - SOFT EDGES AND HALOES AROUND FAST MOTION",
                      "../icons/icon_wind.png", 3, static_cast<int>(settings->getMotionSmoothing()));
         for (int i = 0; i < 3; ++i)
@@ -411,23 +412,23 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
          * it to be discovered.
          */
         if (settings->getUpscaler() == Upscaler::AI)
-            d.detail = "AI UPSCALING IS ON - THE TWO STACK, EXPECT HEAVY ARTEFACTS";
+            d.detail = evo_tr("AI UPSCALING IS ON - THE TWO STACK, EXPECT HEAVY ARTEFACTS");
         break;
 
     case SettingKey::RefreshRate:
-        d = valueDef(key, "120 HZ OUTPUT", "SMOOTHER 24 FPS - THE TV GOES BLACK BRIEFLY ON EACH SWITCH",
+        d = valueDef(key, evo_tr("120 HZ OUTPUT"), evo_tr("SMOOTHER 24 FPS - THE TV GOES BLACK BRIEFLY ON EACH SWITCH"),
                      "../icons/icon_gauge.png", 3, static_cast<int>(settings->getRefreshRateMode()));
         for (int i = 0; i < 3; ++i)
             d.opt_label[i] = settings->getRefreshRateModeName(static_cast<RefreshRateMode>(i));
         if (!evo_agc_runtime_supports_120hz()) {
             d.disabled = true;
-            d.detail = "DISPLAY OR HDMI SINK DOES NOT SUPPORT 120 HZ";
+            d.detail = evo_tr("DISPLAY OR HDMI SINK DOES NOT SUPPORT 120 HZ");
         }
         break;
 
     case SettingKey::MatchVideoRate:
-        d = toggleDef(key, "MATCH VIDEO FRAME RATE",
-                      "24P / 50 HZ OUTPUT DURING PLAYBACK - FALLS BACK TO 120 HZ OR 60 HZ",
+        d = toggleDef(key, evo_tr("MATCH VIDEO FRAME RATE"),
+                      evo_tr("24P / 50 HZ OUTPUT DURING PLAYBACK - FALLS BACK TO 120 HZ OR 60 HZ"),
                       "../icons/icon_refresh_cw.png", settings->isMatchVideoRateEnabled());
         break;
 
@@ -437,7 +438,7 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
         break;
 
     case SettingKey::HdrOutput:
-        d = valueDef(key, "HDR OUTPUT", "HDR10 FOR HDR VIDEO - THE TV GOES BLACK BRIEFLY AT START & END",
+        d = valueDef(key, evo_tr("HDR OUTPUT"), evo_tr("HDR10 FOR HDR VIDEO - THE TV GOES BLACK BRIEFLY AT START & END"),
                      "../icons/icon_sun.png", 2, static_cast<int>(settings->getHdrOutputMode()));
         for (int i = 0; i < 2; ++i)
             d.opt_label[i] = settings->getHdrOutputModeName(static_cast<HdrOutputMode>(i));
@@ -452,7 +453,7 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
 
     /* #199: sized when a network file opens, so it applies from the next file. */
     case SettingKey::NetworkBuffer:
-        d = valueDef(key, "NETWORK BUFFER", "HOW FAR AHEAD STREAMS LOAD. HIGH BITRATE FILES GET LESS",
+        d = valueDef(key, evo_tr("NETWORK BUFFER"), evo_tr("HOW FAR AHEAD STREAMS LOAD. HIGH BITRATE FILES GET LESS"),
                      "../icons/icon_hard_drive_download.png", 4,
                      static_cast<int>(settings->getNetworkBuffer()));
         for (int i = 0; i < 4; ++i)
@@ -460,7 +461,7 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
         break;
 
     case SettingKey::VolumeBoost:
-        d = valueDef(key, "VOLUME BOOST", "RAISE QUIET FILES. LOUD PASSAGES CLIP, NEVER WRAP",
+        d = valueDef(key, evo_tr("VOLUME BOOST"), evo_tr("RAISE QUIET FILES. LOUD PASSAGES CLIP, NEVER WRAP"),
                      "../icons/icon_volume.png", 5,
                      static_cast<int>(settings->getVolumeBoost()));
         for (int i = 0; i < 5; ++i)
@@ -479,7 +480,7 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
         int opt = (delay / 50) + 10;
         if (opt < 0) opt = 0;
         if (opt > 20) opt = 20;
-        d = valueDef(key, "AUDIO DELAY", "SHIFTS SOUND AGAINST PICTURE TO FIX LIP-SYNC",
+        d = valueDef(key, evo_tr("AUDIO DELAY"), evo_tr("SHIFTS SOUND AGAINST PICTURE TO FIX LIP-SYNC"),
                      "../icons/icon_timer.png", 21, opt);
         for (int i = 0; i < 21; ++i)
             d.opt_label[i] = kLabels[i];
@@ -488,7 +489,7 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
 
     /* #117: read when a file opens, so it applies from the next file. */
     case SettingKey::OutputChannels:
-        d = valueDef(key, "OUTPUT CHANNELS", "STEREO DOWNMIXES 5.1 & 7.1 TO 2.0",
+        d = valueDef(key, evo_tr("OUTPUT CHANNELS"), evo_tr("STEREO DOWNMIXES 5.1 & 7.1 TO 2.0"),
                      "../icons/icon_speaker.png", 2,
                      static_cast<int>(settings->getAudioOutputChannels()));
         for (int i = 0; i < 2; ++i)
@@ -522,7 +523,7 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
         break;
 
     case SettingKey::AudioPassthrough:
-        d = toggleDef(key, "AUDIO PASSTHROUGH", "BITSTREAM DOLBY & DTS TO RECEIVER OVER HDMI",
+        d = toggleDef(key, evo_tr("AUDIO PASSTHROUGH"), evo_tr("BITSTREAM DOLBY & DTS TO RECEIVER OVER HDMI"),
                       "../icons/icon_cable.png", settings->isAudioPassthroughEnabled());
         break;
 
@@ -537,26 +538,26 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
         break;
 
     case SettingKey::SurroundTest:
-        d = actionDef(key, "SURROUND SOUND TEST", "5.1 & 7.1 SPEAKER CHANNEL VERIFICATION",
-                      "../icons/icon_radio.png", "OPEN");
+        d = actionDef(key, evo_tr("SURROUND SOUND TEST"), evo_tr("5.1 & 7.1 SPEAKER CHANNEL VERIFICATION"),
+                      "../icons/icon_radio.png", evo_tr("OPEN"));
         break;
 
     case SettingKey::NavigationSounds:
-        d = toggleDef(key, "NAVIGATION SOUNDS", "AUDIO FEEDBACK ON D-PAD & BUTTONS",
+        d = toggleDef(key, evo_tr("NAVIGATION SOUNDS"), evo_tr("AUDIO FEEDBACK ON D-PAD & BUTTONS"),
                       "../icons/icon_mouse_pointer_click.png", settings->isSoundFeedbackEnabled());
         break;
 
     case SettingKey::AutoSubtitles:
-        d = toggleDef(key, "AUTO SUBTITLES", "AUTOMATICALLY LOAD SUBTITLES ON PLAYBACK",
+        d = toggleDef(key, evo_tr("AUTO SUBTITLES"), evo_tr("AUTOMATICALLY LOAD SUBTITLES ON PLAYBACK"),
                       "../icons/icon_captions.png", settings->isAutoSubtitlesEnabled());
         break;
 
     case SettingKey::SubtitleFont: {
         /* Order is prospero_subtitle_style; evo_hui_osd.cpp caption_font draws them. */
-        static const char* kFaces[] = {"STANDARD", "LIGHT", "ROUNDED", "BOLD"};
+        static const char* kFaces[] = {evo_tr("STANDARD"), "LIGHT", "ROUNDED", evo_tr("BOLD")};
         int face = settings->getSubtitleFontFace();
         if (face < 0 || face >= 4) face = 0;
-        d = valueDef(key, "DEFAULT FONT STYLE", "SUBTITLE TYPEFACE",
+        d = valueDef(key, evo_tr("DEFAULT FONT STYLE"), "SUBTITLE TYPEFACE",
                      "../icons/icon_type.png", 4, face);
         for (int i = 0; i < 4; ++i) d.opt_label[i] = kFaces[i];
         break;
@@ -564,7 +565,7 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
 
     /* #231: the main caption's look. */
     case SettingKey::SubtitleSize: {
-        static const char* kSizes[] = {"SMALL", "MEDIUM", "LARGE", "EXTRA LARGE"};
+        static const char* kSizes[] = {evo_tr("SMALL"), evo_tr("MEDIUM"), "LARGE", "EXTRA LARGE"};
         int v = settings->getSubtitleSize();
         if (v < 0 || v >= 4) v = 1;
         d = valueDef(key, "PRIMARY SIZE", "HOW BIG THE MAIN LINE IS",
@@ -574,7 +575,7 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
     }
 
     case SettingKey::SubtitleColour: {
-        static const char* kColours[] = {"WHITE", "YELLOW", "CYAN", "GREEN"};
+        static const char* kColours[] = {evo_tr("WHITE"), evo_tr("YELLOW"), evo_tr("CYAN"), "GREEN"};
         int v = settings->getSubtitleColor();
         if (v < 0 || v >= 4) v = 0;
         d = valueDef(key, "PRIMARY COLOUR", "THE MAIN LINE OF DIALOGUE",
@@ -594,7 +595,7 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
     }
 
     case SettingKey::SubtitleBackground: {
-        static const char* kBackgrounds[] = {"BOX", "SHADOW", "OUTLINE", "NONE"};
+        static const char* kBackgrounds[] = {"BOX", "SHADOW", "OUTLINE", evo_tr("NONE")};
         int v = settings->getSubtitleBackground();
         if (v < 0 || v >= 4) v = 0;
         d = valueDef(key, "PRIMARY BACKGROUND", "KEEPS TEXT READABLE ON BRIGHT SCENES",
@@ -606,7 +607,7 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
     /* #110: the second line of dialogue, drawn with the first when a
      * secondary track is chosen in the subtitle picker. */
     case SettingKey::SecondarySize: {
-        static const char* kSizes[] = {"SMALL", "MEDIUM", "LARGE", "EXTRA LARGE"};
+        static const char* kSizes[] = {evo_tr("SMALL"), evo_tr("MEDIUM"), "LARGE", "EXTRA LARGE"};
         int secSize = settings->getSecondarySubtitleSize();
         if (secSize < 0 || secSize >= 4) secSize = 1;
         d = valueDef(key, "SECONDARY SIZE", "HOW BIG THE SECOND LINE IS",
@@ -616,27 +617,27 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
     }
 
     case SettingKey::SecondaryColour: {
-        static const char* kSecondaryColor[] = {"YELLOW", "CYAN", "WHITE"};
+        static const char* kSecondaryColor[] = {evo_tr("YELLOW"), evo_tr("CYAN"), evo_tr("WHITE")};
         int secColor = settings->getSecondarySubtitleColor();
         if (secColor < 0 || secColor >= 3) secColor = 0;
-        d = valueDef(key, "SECONDARY COLOUR", "KEEPS THE TWO LINES APART",
+        d = valueDef(key, "SECONDARY COLOUR", evo_tr("KEEPS THE TWO LINES APART"),
                      "../icons/icon_paint_bucket.png", 3, secColor);
         for (int i = 0; i < 3; ++i) d.opt_label[i] = kSecondaryColor[i];
         break;
     }
 
     case SettingKey::SecondaryPosition: {
-        static const char* kSecondaryPos[] = {"STACKED ABOVE", "TOP OF SCREEN"};
+        static const char* kSecondaryPos[] = {evo_tr("STACKED ABOVE"), evo_tr("TOP OF SCREEN")};
         int secPos = settings->getSecondarySubtitlePosition();
         if (secPos < 0 || secPos >= 2) secPos = 0;
-        d = valueDef(key, "SECONDARY POSITION", "WHERE THE SECOND LINE OF DIALOGUE GOES",
+        d = valueDef(key, "SECONDARY POSITION", evo_tr("WHERE THE SECOND LINE OF DIALOGUE GOES"),
                      "../icons/icon_rows_2.png", 2, secPos);
         for (int i = 0; i < 2; ++i) d.opt_label[i] = kSecondaryPos[i];
         break;
     }
 
     case SettingKey::SecondaryBackground: {
-        static const char* kBackgrounds[] = {"BOX", "SHADOW", "OUTLINE", "NONE"};
+        static const char* kBackgrounds[] = {"BOX", "SHADOW", "OUTLINE", evo_tr("NONE")};
         int secBg = settings->getSecondarySubtitleBackground();
         if (secBg < 0 || secBg >= 4) secBg = 0;
         d = valueDef(key, "SECONDARY BACKGROUND", "KEEPS THE SECOND LINE READABLE",
@@ -648,28 +649,28 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
     case SettingKey::Theme: {
         int themes = evo_theme_count();
         if (themes > kMaxOptions) themes = kMaxOptions;
-        d = valueDef(key, "THEME", "COLOR PALETTE & ACCENTS",
+        d = valueDef(key, evo_tr("THEME"), evo_tr("COLOR PALETTE & ACCENTS"),
                      "../icons/icon_palette.png", themes, evo_theme_index());
         for (int i = 0; i < themes; ++i) {
             const char* nm = evo_theme_name(i);
-            d.opt_label[i] = nm ? nm : "THEME";
+            d.opt_label[i] = nm ? nm : evo_tr("THEME");
         }
         break;
     }
 
     case SettingKey::Lightbar:
-        d = toggleDef(key, "CONTROLLER LIGHTBAR", "DUALSENSE LIGHT FOLLOWS THE THEME ACCENT",
+        d = toggleDef(key, evo_tr("CONTROLLER LIGHTBAR"), evo_tr("DUALSENSE LIGHT FOLLOWS THE THEME ACCENT"),
                       "../icons/icon_lightbulb.png", settings->isLightbarFeedbackEnabled());
         break;
 
     case SettingKey::FoldersFirst:
-        d = toggleDef(key, "FOLDERS FIRST", "USB FILE BROWSER SORTING",
+        d = toggleDef(key, evo_tr("FOLDERS FIRST"), evo_tr("USB FILE BROWSER SORTING"),
                       "../icons/icon_folder_tree.png", settings->isSortFoldersFirst());
         break;
 
     case SettingKey::KeyboardInput: {
-        static const char* kKeyboards[] = {"VIRTUAL KEYBOARD", "NATIVE PS5 IME"};
-        d = valueDef(key, "KEYBOARD INPUT", "TEXT ENTRY METHOD",
+        static const char* kKeyboards[] = {evo_tr("VIRTUAL KEYBOARD"), evo_tr("NATIVE PS5 IME")};
+        d = valueDef(key, evo_tr("KEYBOARD INPUT"), evo_tr("TEXT ENTRY METHOD"),
                      "../icons/icon_keyboard.png", 2, settings->getKeyboardType() == 1 ? 1 : 0);
         for (int i = 0; i < 2; ++i) d.opt_label[i] = kKeyboards[i];
         break;
@@ -679,7 +680,7 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
         static char s_port_badge[16];
         const int actual = evo_log_server_port();
         if (actual > 0) std::snprintf(s_port_badge, sizeof s_port_badge, "%d", actual);
-        else std::snprintf(s_port_badge, sizeof s_port_badge, "NONE");
+        else std::snprintf(s_port_badge, sizeof s_port_badge, evo_tr("NONE"));
         d = actionDef(key, "PHONE & LOG PORT",
                       actual > 0 ? "PHONE KEYBOARD LINK AND LIVE LOG - CROSS TO CHANGE"
                                  : "NO FREE PORT - CROSS TO SET A NEW ONE",
@@ -753,7 +754,7 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
         break;
 
     case SettingKey::AskStream:
-        d = toggleDef(key, "ASK WHICH LIVE STREAM", "PICK THE FORMAT AND QUALITY WHEN YOU OPEN A CHANNEL",
+        d = toggleDef(key, evo_tr("ASK WHICH LIVE STREAM"), evo_tr("PICK THE FORMAT AND QUALITY WHEN YOU OPEN A CHANNEL"),
                       "../icons/icon_list_video.png", settings->isAskStreamEnabled());
         break;
 
@@ -775,25 +776,25 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
                       : prev == EVO_PREV_RUN_ENDED ? "THE LAST RUN ENDED WITHOUT CLOSING"
                       : prev == EVO_PREV_RUN_CLOSED ? "THE LAST RUN CLOSED NORMALLY"
                                                      : "NO EARLIER RUN SAVED",
-                      "../icons/icon_clock.png", prev == EVO_PREV_RUN_NONE ? "NONE" : "SAVE");
+                      "../icons/icon_clock.png", prev == EVO_PREV_RUN_NONE ? evo_tr("NONE") : "SAVE");
         break;
     }
 
     case SettingKey::DebugOverlay:
-        d = toggleDef(key, "DEBUG OVERLAY", "ON-SCREEN HARDWARE PERFORMANCE METRICS",
+        d = toggleDef(key, evo_tr("DEBUG OVERLAY"), evo_tr("ON-SCREEN HARDWARE PERFORMANCE METRICS"),
                       "../icons/icon_activity.png", settings->isDebugOverlayEnabled());
         break;
 
     case SettingKey::DeveloperTools:
-        d = actionDef(key, "DEVELOPER TOOLS", "SYSTEM DIAGNOSTICS & PERFORMANCE STATS",
-                      "../icons/icon_developer_tools.png", "OPEN");
+        d = actionDef(key, evo_tr("DEVELOPER TOOLS"), evo_tr("SYSTEM DIAGNOSTICS & PERFORMANCE STATS"),
+                      "../icons/icon_developer_tools.png", evo_tr("OPEN"));
         break;
 
     /* #103: read-only - the badge is what evo_hw_probe() found at boot. */
     case SettingKey::ConsoleModel:
-        d = actionDef(key, "CONSOLE", "DETECTED HARDWARE MODEL", "../icons/icon_monitor.png",
+        d = actionDef(key, evo_tr("CONSOLE"), evo_tr("DETECTED HARDWARE MODEL"), "../icons/icon_monitor.png",
                       evo_hw_is_ps5_pro() ? "PS5 PRO"
-                          : evo_hw_model_known() ? "PS5" : "NOT DETECTED");
+                          : evo_hw_model_known() ? "PS5" : evo_tr("NOT DETECTED"));
         break;
 
     /* #143: read-only row showing GPU memory budget & mode. */
@@ -809,13 +810,13 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
         static char s_mem_badge[32];
         const long long pool = evo_direct_mem_kernel_total_mb();
         if (pool > kProMemoryThresholdMb) {
-            std::snprintf(s_mem_badge, sizeof s_mem_badge, "%.1f GIB - PRO MODE",
+            std::snprintf(s_mem_badge, sizeof s_mem_badge, evo_tr("%.1f GIB - PRO MODE"),
                           static_cast<double>(pool) / 1024.0);
         } else if (pool > 0) {
-            std::snprintf(s_mem_badge, sizeof s_mem_badge, "%.1f GIB - STANDARD",
+            std::snprintf(s_mem_badge, sizeof s_mem_badge, evo_tr("%.1f GIB - STANDARD"),
                           static_cast<double>(pool) / 1024.0);
         } else {
-            std::snprintf(s_mem_badge, sizeof s_mem_badge, "UNKNOWN");
+            std::snprintf(s_mem_badge, sizeof s_mem_badge, evo_tr("UNKNOWN"));
         }
         /* The kit draws an action row as a chevron with no badge, so the value
          * goes in the subtitle line, where it is visible. On a Pro in standard
@@ -825,10 +826,10 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
          * wait for evo_hw_is_ps5_pro(); it is worded for a Pro owner instead. */
         if (pool > 0 && pool <= kProMemoryThresholdMb)
             std::snprintf(s_mem_sub, sizeof s_mem_sub,
-                          "%s - PS5 PRO: GET THE PRO BUILD FOR +1.2 GIB", s_mem_badge);
+                          evo_tr("%s - PS5 PRO: GET THE PRO BUILD FOR +1.2 GIB"), s_mem_badge);
         else
             std::snprintf(s_mem_sub, sizeof s_mem_sub, "%s", s_mem_badge);
-        d = actionDef(key, "MEMORY", s_mem_sub, "../icons/icon_memory_stick.png",
+        d = actionDef(key, evo_tr("MEMORY"), s_mem_sub, "../icons/icon_memory_stick.png",
                       s_mem_badge);
         break;
     }
@@ -842,41 +843,41 @@ SettingDef makeDef(SettingKey key, ISettingsService* settings) {
                               ? EVO_PLAYER_VERSION : "v" EVO_PLAYER_VERSION;
         switch (us.state) {
         case EVO_UPD_CHECKING:
-            std::snprintf(s_upd_sub, sizeof s_upd_sub, "CHECKING GITHUB...");
+            std::snprintf(s_upd_sub, sizeof s_upd_sub, evo_tr("CHECKING GITHUB..."));
             break;
         case EVO_UPD_UP_TO_DATE:
-            std::snprintf(s_upd_sub, sizeof s_upd_sub, "RUNNING %s - UP TO DATE. CROSS TO CHECK AGAIN", ver);
+            std::snprintf(s_upd_sub, sizeof s_upd_sub, evo_tr("RUNNING %s - UP TO DATE. CROSS TO CHECK AGAIN"), ver);
             break;
         case EVO_UPD_AVAILABLE:
-            std::snprintf(s_upd_sub, sizeof s_upd_sub, "%s AVAILABLE (%llu MB) - CROSS TO DOWNLOAD",
+            std::snprintf(s_upd_sub, sizeof s_upd_sub, evo_tr("%s AVAILABLE (%llu MB) - CROSS TO DOWNLOAD"),
                           us.latest, static_cast<unsigned long long>(us.total >> 20));
             break;
         case EVO_UPD_DOWNLOADING:
-            std::snprintf(s_upd_sub, sizeof s_upd_sub, "DOWNLOADING %s: %d%% - CROSS TO CANCEL", us.latest,
+            std::snprintf(s_upd_sub, sizeof s_upd_sub, evo_tr("DOWNLOADING %s: %d%% - CROSS TO CANCEL"), us.latest,
                           us.total ? static_cast<int>(us.done * 100 / us.total) : 0);
             break;
         case EVO_UPD_READY:
-            std::snprintf(s_upd_sub, sizeof s_upd_sub, "%s VERIFIED - CROSS TO INSTALL AND CLOSE EVO", us.latest);
+            std::snprintf(s_upd_sub, sizeof s_upd_sub, evo_tr("%s VERIFIED - CROSS TO INSTALL AND CLOSE EVO"), us.latest);
             break;
         case EVO_UPD_APPLIED:
-            std::snprintf(s_upd_sub, sizeof s_upd_sub, "INSTALLED - OPEN EVO AGAIN FROM THE GAMES ROW");
+            std::snprintf(s_upd_sub, sizeof s_upd_sub, evo_tr("INSTALLED - OPEN EVO AGAIN FROM THE GAMES ROW"));
             break;
         case EVO_UPD_FAILED:
-            std::snprintf(s_upd_sub, sizeof s_upd_sub, "%s - CROSS TO TRY AGAIN", us.error);
+            std::snprintf(s_upd_sub, sizeof s_upd_sub, evo_tr("%s - CROSS TO TRY AGAIN"), us.error);
             break;
         default:
-            std::snprintf(s_upd_sub, sizeof s_upd_sub, "RUNNING %s - CROSS TO CHECK FOR UPDATES", ver);
+            std::snprintf(s_upd_sub, sizeof s_upd_sub, evo_tr("RUNNING %s - CROSS TO CHECK FOR UPDATES"), ver);
             break;
         }
         for (char* c = s_upd_sub; *c; ++c)
             if (*c >= 'a' && *c <= 'z') *c = static_cast<char>(*c - 'a' + 'A');
-        d = actionDef(key, "SOFTWARE UPDATE", s_upd_sub, "../icons/icon_download.png", "UPDATE");
+        d = actionDef(key, evo_tr("SOFTWARE UPDATE"), s_upd_sub, "../icons/icon_download.png", evo_tr("UPDATE"));
         break;
     }
 
     case SettingKey::QuitEvo:
-        d = actionDef(key, "QUIT EVO", "RELEASE EVERYTHING, THEN CLOSE FROM THE SWITCHER",
-                      "../icons/icon_power.png", "QUIT");
+        d = actionDef(key, evo_tr("QUIT EVO"), evo_tr("RELEASE EVERYTHING, THEN CLOSE FROM THE SWITCHER"),
+                      "../icons/icon_power.png", evo_tr("QUIT"));
         break;
     }
 
@@ -1008,7 +1009,7 @@ int fillSection(int section, int expanded, int cursor, evo_rmlui_settings_params
     }
 
     static char s_counter[32];
-    std::snprintf(s_counter, sizeof s_counter, "%d SETTING%s", n, n == 1 ? "" : "S");
+    std::snprintf(s_counter, sizeof s_counter, evo_tr("%d SETTING%s"), n, n == 1 ? "" : "S");
     p.counter = s_counter;
     p.row_count = visible_count;
     return visible_count;
@@ -1352,7 +1353,7 @@ bool runAction(const SettingDef& def) {
             break;
         case EVO_UPD_READY:
             if (evo_updater_apply()) {
-                toast("EVO UPDATED", "Closing. Open EVO again from the Games row");
+                toast(evo_tr("EVO UPDATED"), evo_tr("Closing. Open EVO again from the Games row"));
                 evo_boot_log("settings: update installed - closing");
                 evo_boot_log_flush();
                 Application::getInstance().requestCloseAndExit();
@@ -1792,7 +1793,7 @@ bool findSetting(const char* name, ISettingsService* st, SettingDef& def) {
             SettingDef d = makeDef(kSections[s].keys[i], st);
             if (d.kind != EVO_RMLUI_ROW_TOGGLE && d.kind != EVO_RMLUI_ROW_VALUE) continue;
             char slug[64];
-            slugOf(d.title, slug, sizeof slug);
+            slugOf(evo_untr(d.title), slug, sizeof slug);
             if (std::strcmp(slug, name) == 0 ||
                 (d.key == SettingKey::SkipSegments && std::strcmp(name, "skip-segments") == 0)) {
                 def = d;
@@ -1806,7 +1807,7 @@ bool findSetting(const char* name, ISettingsService* st, SettingDef& def) {
 /* The row's current value as the screen shows it. */
 const char* currentLabel(const SettingDef& d) {
     if (d.kind == EVO_RMLUI_ROW_TOGGLE) return d.toggle_on ? "on" : "off";
-    return (d.opt_current >= 0 && d.opt_current < d.opt_count) ? d.opt_label[d.opt_current] : "?";
+    return (d.opt_current >= 0 && d.opt_current < d.opt_count) ? evo_untr(d.opt_label[d.opt_current]) : "?";
 }
 
 void listSettings(ISettingsService* st) {
@@ -1825,7 +1826,7 @@ void listSettings(ISettingsService* st) {
             if (d.key == SettingKey::SkipSegments) {
                 std::snprintf(slug, sizeof slug, "skip-segments");
             } else {
-                slugOf(d.title, slug, sizeof slug);
+                slugOf(evo_untr(d.title), slug, sizeof slug);
             }
             put("%s: %s", slug, "");
             if (d.kind == EVO_RMLUI_ROW_TOGGLE) {
@@ -1834,7 +1835,7 @@ void listSettings(ISettingsService* st) {
                 put("%s%s", "-500..+500 (step 50)", "");
             } else {
                 for (int o = 0; o < d.opt_count; ++o)
-                    put("%s%s", o ? "|" : "", d.opt_label[o]);
+                    put("%s%s", o ? "|" : "", evo_untr(d.opt_label[o]));
             }
             put("%s%s", "\n", "");
         }
@@ -1889,7 +1890,7 @@ extern "C" void evo_remote_set(const char* args) {
         } else {
             for (int o = 0; o < def.opt_count && opt < 0; ++o) {
                 char lab[64];
-                normValue(def.opt_label[o], lab, sizeof lab);
+                normValue(evo_untr(def.opt_label[o]), lab, sizeof lab);
                 if (!std::strcmp(lab, want)) opt = o;
             }
         }
@@ -1913,7 +1914,7 @@ extern "C" void evo_remote_focus(const char* row) {
         for (int i = 0; i < kSections[s].count; ++i) {
             const SettingDef d = makeDef(kSections[s].keys[i], st);
             char slug[64];
-            slugOf(d.title, slug, sizeof slug);
+            slugOf(evo_untr(d.title), slug, sizeof slug);
             if (std::strcmp(slug, row) != 0 &&
                 !(d.key == SettingKey::SkipSegments && std::strcmp(row, "skip-segments") == 0)) continue;
             s_pendingFocus = static_cast<int>(kSections[s].keys[i]);

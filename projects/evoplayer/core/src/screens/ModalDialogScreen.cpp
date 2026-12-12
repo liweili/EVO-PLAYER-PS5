@@ -6,6 +6,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include "evo_i18n.h"
 
 namespace evo {
 
@@ -19,9 +20,9 @@ ModalDialogScreen::ModalDialogScreen(ModalType type)
 
 void ModalDialogScreen::initModalStateMachine() {
     m_modalFsm
-        .addState(ModalDialogState::Inactive, "Inactive")
+        .addState(ModalDialogState::Inactive, evo_tr("Inactive"))
         .addState(ModalDialogState::Prompting, "Prompting")
-        .addState(ModalDialogState::Confirmed, "Confirmed")
+        .addState(ModalDialogState::Confirmed, evo_tr("Confirmed"))
         .addState(ModalDialogState::Cancelled, "Cancelled");
 
     m_modalFsm
@@ -178,24 +179,24 @@ void ModalDialogScreen::render(uint32_t* framebuffer, int width, int height) {
     std::memset(&dialog, 0, sizeof(dialog));
 
     if (m_type == ModalType::ExitConfirm) {
-        dialog.eyebrow = "PLAYBACK";
-        dialog.title = m_atEnd ? "Playback finished" : "Stop playback?";
-        dialog.detail = m_atEnd ? "Watch it again, or go back to the list."
-                                : "Your current position will be saved automatically.";
+        dialog.eyebrow = evo_tr("PLAYBACK");
+        dialog.title = m_atEnd ? evo_tr("Playback finished") : evo_tr("Stop playback?");
+        dialog.detail = m_atEnd ? evo_tr("Watch it again, or go back to the list.")
+                                : evo_tr("Your current position will be saved automatically.");
         dialog.progress_pct = -1.0;
         dialog.action_count = 2;
         dialog.focused_action = m_focusedButton;
 
-        dialog.actions[0].label = m_atEnd ? "REPLAY" : "KEEP WATCHING";
+        dialog.actions[0].label = m_atEnd ? evo_tr("REPLAY") : evo_tr("KEEP WATCHING");
         dialog.actions[0].icon_path = "/assets/icons/btn_circle.png";
         dialog.actions[0].is_primary = (m_focusedButton == 0) ? 1 : 0;
 
-        dialog.actions[1].label = m_atEnd ? "CLOSE" : "STOP";
+        dialog.actions[1].label = m_atEnd ? evo_tr("CLOSE") : evo_tr("STOP");
         dialog.actions[1].icon_path = "/assets/icons/btn_cross.png";
         dialog.actions[1].is_primary = (m_focusedButton == 1) ? 1 : 0;
     } else {
-        dialog.eyebrow = "RESUME";
-        dialog.title = "Continue from previous position?";
+        dialog.eyebrow = evo_tr("RESUME");
+        dialog.title = evo_tr("Continue from previous position?");
 
         static char resumeDetailBuf[128];
         int pos = static_cast<int>(m_resumeTimestamp);
@@ -203,13 +204,13 @@ void ModalDialogScreen::render(uint32_t* framebuffer, int width, int height) {
         int dur = static_cast<int>(m_resumeDuration);
         int dh = dur / 3600, dm = (dur % 3600) / 60, ds = dur % 60;
         if (dh > 0) {
-            std::snprintf(resumeDetailBuf, sizeof(resumeDetailBuf), "STOPPED AT %02d:%02d:%02d OF %02d:%02d:%02d",
+            std::snprintf(resumeDetailBuf, sizeof(resumeDetailBuf), evo_tr("STOPPED AT %02d:%02d:%02d OF %02d:%02d:%02d"),
                           ph, pm, ps, dh, dm, ds);
         } else if (dur > 0) {
-            std::snprintf(resumeDetailBuf, sizeof(resumeDetailBuf), "STOPPED AT %02d:%02d OF %02d:%02d",
+            std::snprintf(resumeDetailBuf, sizeof(resumeDetailBuf), evo_tr("STOPPED AT %02d:%02d OF %02d:%02d"),
                           pm, ps, dm, ds);
         } else {
-            std::snprintf(resumeDetailBuf, sizeof(resumeDetailBuf), "STOPPED AT %02d:%02d", pm, ps);
+            std::snprintf(resumeDetailBuf, sizeof(resumeDetailBuf), evo_tr("STOPPED AT %02d:%02d"), pm, ps);
         }
         dialog.detail = resumeDetailBuf;
 
@@ -222,15 +223,15 @@ void ModalDialogScreen::render(uint32_t* framebuffer, int width, int height) {
         dialog.action_count = 3;
         dialog.focused_action = m_focusedButton;
 
-        dialog.actions[0].label = "CONTINUE";
+        dialog.actions[0].label = evo_tr("CONTINUE");
         dialog.actions[0].icon_path = "../icons/btn_cross.png";
         dialog.actions[0].is_primary = (m_focusedButton == 0) ? 1 : 0;
 
-        dialog.actions[1].label = "RESTART";
+        dialog.actions[1].label = evo_tr("RESTART");
         dialog.actions[1].icon_path = "../icons/btn_square.png";
         dialog.actions[1].is_primary = (m_focusedButton == 1) ? 1 : 0;
 
-        dialog.actions[2].label = "CANCEL";
+        dialog.actions[2].label = evo_tr("CANCEL");
         dialog.actions[2].icon_path = "../icons/btn_circle.png";
         dialog.actions[2].is_primary = (m_focusedButton == 2) ? 1 : 0;
     }

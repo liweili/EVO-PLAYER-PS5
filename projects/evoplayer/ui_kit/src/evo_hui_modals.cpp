@@ -9,6 +9,7 @@
 #include <cmath>
 #include <string>
 #include <vector>
+#include "evo_i18n.h"
 
 namespace evo::kit
 {
@@ -64,9 +65,9 @@ void SubtitlePicker::set(const evo_rmlui_subtitles_params_t &p)
     eyebrow_ = str(p.eyebrow);
     title_ = str(p.title);
     size_ = str(p.size_str);
-    size2_ = unprefix(str(p.size2_str), "2ND: ");
-    sync_ = unprefix(str(p.sync_str), "SYNC: ");
-    sync2_ = unprefix(str(p.sync2_str), "2ND: ");
+    size2_ = unprefix(str(p.size2_str), evo_tr("2ND: "));
+    sync_ = unprefix(str(p.sync_str), evo_tr("SYNC: "));
+    sync2_ = unprefix(str(p.sync2_str), evo_tr("2ND: "));
     cue_str_ = str(p.cue_str);
     preview_ = str(p.preview_text);
     preview2_ = str(p.preview_text2);
@@ -137,9 +138,9 @@ void SubtitlePicker::draw(DrawList &list, const Context &ctx) const
     list.rounded_rect(sheet, page::kRadiusCard, p.bg_top.with_alpha(0.96f));
     list.bordered_rect(sheet, page::kRadiusCard, kClear, 1.5f, kWhite.with_alpha(0.12f));
 
-    ui::text(list, fonts.semibold, ui::upper(eyebrow_.empty() ? "Subtitles" : eyebrow_), sheet.x + 36,
+    ui::text(list, fonts.semibold, ui::upper(eyebrow_.empty() ? evo_tr("Subtitles") : eyebrow_), sheet.x + 36,
              sheet.y + 70, 16, p.accent, Align::left, 3.0f);
-    ui::text(list, fonts.display, fit(fonts.display, title_.empty() ? "Subtitle track" : title_, 36, sheet.w - 72),
+    ui::text(list, fonts.display, fit(fonts.display, title_.empty() ? evo_tr("Subtitle track") : title_, 36, sheet.w - 72),
              sheet.x + 34, sheet.y + 118, 36, kWhite);
     /* Size and sync, as pills under the title. */
     float px = sheet.x + 36;
@@ -159,10 +160,10 @@ void SubtitlePicker::draw(DrawList &list, const Context &ctx) const
         ui::text(list, fonts.semibold, t, tx, sheet.y + 162, 13.5f, p.text_muted, Align::left, 1.0f);
         px += w + 8;
     };
-    pill("SIZE", size_, ui::Button::triangle);
+    pill(evo_tr("SIZE"), size_, ui::Button::triangle);
     if (has_secondary_)
         pill("2ND", size2_, ui::Button::r2);
-    pill("SYNC", sync_);
+    pill(evo_tr("SYNC"), sync_);
     if (!sync2_.empty())
         pill("2ND SYNC", sync2_);
     if (!cue_str_.empty())
@@ -202,13 +203,13 @@ void SubtitlePicker::draw(DrawList &list, const Context &ctx) const
     }
 
     std::vector<ui::Hint> hints;
-    hints.push_back({ui::Button::cross, "Select"});
+    hints.push_back({ui::Button::cross, evo_tr("Select")});
     hints.push_back({ui::Button::square, "2nd track"});
-    hints.push_back({ui::Button::triangle, "Size"});
+    hints.push_back({ui::Button::triangle, evo_tr("Size")});
     if (has_secondary_)
         hints.push_back({ui::Button::r2, "2nd size"});
-    hints.push_back({ui::Button::dpad, "Sync"});
-    hints.push_back({ui::Button::circle, "Back"});
+    hints.push_back({ui::Button::dpad, evo_tr("Sync")});
+    hints.push_back({ui::Button::circle, evo_tr("Back")});
 
     ui::HintLayout layout;
     layout.size = 22;
@@ -347,19 +348,19 @@ void MediaInfoCard::set(const evo_rmlui_mediainfo_params_t &p)
         if (b && *b)
             badges_.push_back(b);
     sections_.clear();
-    sections_.push_back({"FORMAT",
-                         {{"Container", str(p.container)}, {"File size", str(p.file_size)},
+    sections_.push_back({evo_tr("FORMAT"),
+                         {{evo_tr("Container"), str(p.container)}, {evo_tr("File size"), str(p.file_size)},
                           {"Duration", str(p.duration)}}});
-    sections_.push_back({"VIDEO",
-                         {{"Codec", str(p.video_codec)}, {"Resolution", str(p.resolution)},
-                          {"Colour / HDR", str(p.color_hdr)}}});
-    sections_.push_back({"AUDIO",
-                         {{"Codec", str(p.audio_codec)}, {"Channels", str(p.channels)},
-                          {"Sample rate", str(p.sample_rate)}}});
-    sections_.push_back({"PLAYBACK",
-                         {{"Subtitles", str(p.subtitles)}, {"Output", str(p.output)},
-                          {"Renderer", str(p.renderer)}, {"Decoder", str(p.decoder)},
-                          {"Upscaler", str(p.upscaler)}, {"Motion smoothing", str(p.motion_smoothing)}}});
+    sections_.push_back({evo_tr("VIDEO"),
+                         {{evo_tr("Codec"), str(p.video_codec)}, {evo_tr("Resolution"), str(p.resolution)},
+                          {evo_tr("Colour / HDR"), str(p.color_hdr)}}});
+    sections_.push_back({evo_tr("AUDIO"),
+                         {{evo_tr("Codec"), str(p.audio_codec)}, {evo_tr("Channels"), str(p.channels)},
+                          {evo_tr("Sample rate"), str(p.sample_rate)}}});
+    sections_.push_back({evo_tr("PLAYBACK"),
+                         {{evo_tr("Subtitles"), str(p.subtitles)}, {evo_tr("Output"), str(p.output)},
+                          {evo_tr("Renderer"), str(p.renderer)}, {evo_tr("Decoder"), str(p.decoder)},
+                          {evo_tr("Upscaler"), str(p.upscaler)}, {evo_tr("Motion smoothing"), str(p.motion_smoothing)}}});
 }
 
 void MediaInfoCard::enter()
@@ -397,7 +398,7 @@ void MediaInfoCard::draw(DrawList &list, const Context &ctx) const
     list.bordered_rect(card, page::kRadiusCard, kClear, 1.5f, kWhite.with_alpha(0.12f));
 
     ui::text(list, fonts.display, fit(fonts.display, title_, 44, card.w - 112), card.x + 54, card.y + 96, 44, kWhite);
-    ui::text(list, fonts.semibold, "MEDIA INFO", card.x + 56, card.y + 134, 18, p.text_muted, Align::left, 3.0f);
+    ui::text(list, fonts.semibold, evo_tr("MEDIA INFO"), card.x + 56, card.y + 134, 18, p.text_muted, Align::left, 3.0f);
     ui::text(list, fonts.regular, fit(fonts.regular, path_, 20, card.w - 112), card.x + 56, card.y + 172, 20,
              p.text_muted);
     float bx = card.x + 56;
@@ -426,7 +427,7 @@ void MediaInfoCard::draw(DrawList &list, const Context &ctx) const
             y += pitch;
         }
     }
-    const ui::Hint hints[] = {{ui::Button::circle, "Back"}};
+    const ui::Hint hints[] = {{ui::Button::circle, evo_tr("Back")}};
     draw_page_hints(list, fonts, hints, 1);
     list.pop_opacity();
     list.pop_transform();

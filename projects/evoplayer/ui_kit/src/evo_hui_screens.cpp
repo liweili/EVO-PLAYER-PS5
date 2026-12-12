@@ -26,6 +26,7 @@
 #define STB_IMAGE_IMPLEMENTATION
 #define STBI_ONLY_PNG
 #include "../../stb_image.h"
+#include "evo_i18n.h"
 #pragma clang diagnostic pop
 
 namespace evo::kit
@@ -316,15 +317,15 @@ struct RailItem
 int rail_items(RailItem *out)
 {
     int n = 0;
-    out[n++] = {"Home", "../icons/icon_home.png"};
-    out[n++] = {"Browse", "../icons/icon_browse_usb.png"};
+    out[n++] = {evo_tr("Home"), "../icons/icon_home.png"};
+    out[n++] = {evo_tr("Browse"), "../icons/icon_browse_usb.png"};
     if (EVO_ENABLE_EMBY)
-        out[n++] = {"Providers", "../icons/icon_emby.png"};
+        out[n++] = {evo_tr("Providers"), "../icons/icon_emby.png"};
     if (evo_settings_web_browser_enabled())
-        out[n++] = {"Web", "../icons/icon_globe.png"}; /* #237 */
-    out[n++] = {"Settings", "../icons/icon_settings.png"};
-    out[n++] = {"About", "../icons/icon_about_support.png"};
-    out[n++] = {"Quit EVO", "../icons/icon_power.png"};
+        out[n++] = {evo_tr("Web"), "../icons/icon_globe.png"}; /* #237 */
+    out[n++] = {evo_tr("Settings"), "../icons/icon_settings.png"};
+    out[n++] = {evo_tr("About"), "../icons/icon_about_support.png"};
+    out[n++] = {evo_tr("Quit EVO"), "../icons/icon_power.png"};
     return n;
 }
 
@@ -696,7 +697,7 @@ void HomeScreen::draw(DrawList &list, const Context &ctx) const
         const float in = tween::stagger(age_, 3, 0.09f, 0.6f);
         list.push_opacity(in);
         const float dy = 40.0f * (1.0f - in);
-        ui::text(list, fonts.semibold, "JUMP BACK IN", kLeft, kRecentY - 30 + dy, 20,
+        ui::text(list, fonts.semibold, evo_tr("JUMP BACK IN"), kLeft, kRecentY - 30 + dy, 20,
                  recent_cursor_ >= 0 ? kWhite : p.text_muted, Align::left, 3.0f);
         if (recent_total_ > static_cast<int>(recent_.size()) || recent_cursor_ >= 0)
         {
@@ -704,7 +705,7 @@ void HomeScreen::draw(DrawList &list, const Context &ctx) const
             if (recent_cursor_ >= 0)
                 std::snprintf(counter, sizeof(counter), "%d OF %d", recent_cursor_ + 1, recent_total_);
             else
-                std::snprintf(counter, sizeof(counter), "%d ITEMS", recent_total_);
+                std::snprintf(counter, sizeof(counter), evo_tr("%d ITEMS"), recent_total_);
             ui::text(list, fonts.regular, counter, 1824, kRecentY - 30 + dy, 18, p.text_faint,
                      Align::right, 2.0f);
         }
@@ -755,7 +756,7 @@ void HomeScreen::draw(DrawList &list, const Context &ctx) const
         bool any_focus = false;
         for (const Tile &t : library_)
             any_focus = any_focus || t.focused;
-        ui::text(list, fonts.semibold, "LIBRARY", kLeft, kLibraryY - 26 + dy, 20,
+        ui::text(list, fonts.semibold, evo_tr("LIBRARY"), kLeft, kLibraryY - 26 + dy, 20,
                  any_focus ? kWhite : p.text_muted, Align::left, 3.0f);
         for (std::size_t i = 0; i < library_.size(); ++i)
         {
@@ -789,7 +790,7 @@ void HomeScreen::draw(DrawList &list, const Context &ctx) const
     /* Hints. */
     {
         list.push_opacity(tween::stagger(age_, 6, 0.08f, 0.5f));
-        const ui::Hint hints[] = {{ui::Button::cross, "Select"}, {ui::Button::circle, "Back"}};
+        const ui::Hint hints[] = {{ui::Button::cross, evo_tr("Select")}, {ui::Button::circle, evo_tr("Back")}};
         draw_page_hints(list, fonts, hints, 2);
         list.pop_opacity();
     }
@@ -811,8 +812,8 @@ void HomeScreen::draw(DrawList &list, const Context &ctx) const
             list.image(bulb, {x, y - 14.0f, 28, 28}, ::hui::gfx::kFullUv, p.accent);
             x += 40.0f;
         }
-        ui::text(list, fonts.semibold, "DID YOU KNOW", x, y + 6.0f, 15, p.accent, Align::left, 2.0f);
-        x += fonts.semibold.measure("DID YOU KNOW", 15, 2.0f) + 18.0f;
+        ui::text(list, fonts.semibold, evo_tr("DID YOU KNOW"), x, y + 6.0f, 15, p.accent, Align::left, 2.0f);
+        x += fonts.semibold.measure(evo_tr("DID YOU KNOW"), 15, 2.0f) + 18.0f;
         /* Stop well short of the button hints on the right. */
         const float w = 1500.0f - x;
         ui::text(list, fonts.regular, fonts.regular.font->fit(tips_[idx], 21, w), x, y + 7.0f, 21, kWhite.with_alpha(0.85f));
@@ -1023,7 +1024,7 @@ void ListScreen::draw(DrawList &list, const Context &ctx) const
             if (total_ > static_cast<int>(rows_.size()) && cursor_ >= 0)
                 std::snprintf(counter, sizeof(counter), "%d OF %d", cursor_ + 1, total_);
             else
-                std::snprintf(counter, sizeof(counter), "%d %s", total_, total_ == 1 ? "ITEM" : "ITEMS");
+                std::snprintf(counter, sizeof(counter), "%d %s", total_, total_ == 1 ? evo_tr("ITEM") : evo_tr("ITEMS"));
             draw_page_counter(list, ctx, counter, dy);
         }
         list.pop_opacity();
@@ -1196,7 +1197,7 @@ void ListScreen::draw(DrawList &list, const Context &ctx) const
             list.rounded_rect({x - 9.0f, card.y + 56.0f, 18.0f, 18.0f}, 9,
                               p.accent.with_alpha(0.25f + 0.75f * pulse));
         }
-        ui::text(list, fonts.semibold, loading_text_.empty() ? std::string("Working") : loading_text_,
+        ui::text(list, fonts.semibold, loading_text_.empty() ? std::string(evo_tr("Working")) : loading_text_,
                  card.cx(), card.y + 138.0f, 28, kWhite, Align::center);
     }
 

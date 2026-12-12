@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include "evo_i18n.h"
 
 namespace evo::kit
 {
@@ -332,7 +333,7 @@ void OsdScreen::draw_bottom(DrawList &list, const Context &ctx) const
         const Rect pill{kMargin, 900, 96, 36};
         list.rounded_rect(pill, 18, Color::rgb(0xe5484d));
         list.circle(pill.x + 22, pill.cy(), 5, kWhite.with_alpha(0.6f + 0.4f * ui::breathe(time_, 1.6f)));
-        ui::text(list, fonts.semibold, "LIVE", pill.x + 36, pill.y + 25, 18, kWhite, Align::left, 2.0f);
+        ui::text(list, fonts.semibold, evo_tr("LIVE"), pill.x + 36, pill.y + 25, 18, kWhite, Align::left, 2.0f);
     }
     else
     {
@@ -388,25 +389,25 @@ void OsdScreen::draw_bottom(DrawList &list, const Context &ctx) const
 
     /* Controls, one row of hints. */
     char aspect[32];
-    std::snprintf(aspect, sizeof aspect, "Aspect: %s",
-                  raw_.view_mode == 0 ? "Fit" : (raw_.view_mode == 1 ? "Fill" : "Stretch"));
-    const std::string audio = "Audio: " + (audio_track_.empty() ? std::string("Default") : audio_track_);
-    const std::string subs = "Subs: " + (sub_track_.empty() ? std::string("Off") : sub_track_);
+    std::snprintf(aspect, sizeof aspect, evo_tr("Aspect: %s"),
+                  raw_.view_mode == 0 ? evo_tr("Fit") : (raw_.view_mode == 1 ? evo_tr("Fill") : evo_tr("Stretch")));
+    const std::string audio = evo_tr("Audio: ") + (audio_track_.empty() ? std::string(evo_tr("Default")) : audio_track_);
+    const std::string subs = evo_tr("Subs: ") + (sub_track_.empty() ? std::string(evo_tr("Off")) : sub_track_);
     ui::Hint hints[10];
     int n = 0;
-    hints[n++] = {ui::Button::cross, raw_.paused ? "Play" : "Pause"};
+    hints[n++] = {ui::Button::cross, raw_.paused ? evo_tr("Play") : evo_tr("Pause")};
     if (!raw_.is_live)
-        hints[n++] = {ui::Button::dpad, "Seek 10s"};
+        hints[n++] = {ui::Button::dpad, evo_tr("Seek 10s")};
     if (!raw_.is_live && raw_.chapter_count > 0)
     {
-        hints[n++] = {ui::Button::l1, "Prev chapter"};
-        hints[n++] = {ui::Button::r1, "Next chapter"};
-        hints[n++] = {ui::Button::right_stick, "Chapter list"};
+        hints[n++] = {ui::Button::l1, evo_tr("Prev chapter")};
+        hints[n++] = {ui::Button::r1, evo_tr("Next chapter")};
+        hints[n++] = {ui::Button::right_stick, evo_tr("Chapter list")};
     }
     hints[n++] = {ui::Button::r2, audio.c_str()};
-    hints[n++] = {ui::Button::square, "Info"};
+    hints[n++] = {ui::Button::square, evo_tr("Info")};
     hints[n++] = {ui::Button::triangle, aspect};
-    hints[n++] = {ui::Button::circle, "Back"};
+    hints[n++] = {ui::Button::circle, evo_tr("Back")};
     ui::HintLayout layout;
     layout.size = 30;
     layout.text_size = 20;
@@ -416,7 +417,7 @@ void OsdScreen::draw_bottom(DrawList &list, const Context &ctx) const
     if (raw_.sub_delay_ms != 0)
     {
         char sync[40];
-        std::snprintf(sync, sizeof sync, "Sync %+d ms", raw_.sub_delay_ms);
+        std::snprintf(sync, sizeof sync, evo_tr("Sync %+d ms"), raw_.sub_delay_ms);
         ui::text(list, fonts.mono, sync, kMargin + 540, 1037, 18, p.accent);
     }
 }
@@ -431,7 +432,7 @@ void OsdScreen::draw_centre(DrawList &list, const Context &ctx) const
         list.circle(960, 520, 64, kBlack.with_alpha(0.55f));
         list.arc(960, 520, 44, 6, 0.0f, 6.2831853f, kWhite.with_alpha(0.15f));
         list.arc(960, 520, 44, 6, std::fmod(time_ * 5.5f, 6.2831853f), 1.6f, p.accent);
-        ui::text(list, fonts.semibold, "LOADING", 960, 630, 18, kWhite.with_alpha(0.85f), Align::center, 3.0f);
+        ui::text(list, fonts.semibold, evo_tr("LOADING"), 960, 630, 18, kWhite.with_alpha(0.85f), Align::center, 3.0f);
         list.pop_opacity();
     }
     if (paused_.value > 0.01f)
@@ -442,7 +443,7 @@ void OsdScreen::draw_centre(DrawList &list, const Context &ctx) const
         list.circle(960, 520, 70, kBlack.with_alpha(0.55f));
         list.rounded_rect({960 - 22, 520 - 28, 14, 56}, 4, kWhite);
         list.rounded_rect({960 + 8, 520 - 28, 14, 56}, 4, kWhite);
-        ui::text(list, fonts.semibold, "PAUSED", 960, 636, 18, kWhite.with_alpha(0.85f), Align::center, 3.0f);
+        ui::text(list, fonts.semibold, evo_tr("PAUSED"), 960, 636, 18, kWhite.with_alpha(0.85f), Align::center, 3.0f);
         list.pop_opacity();
         list.pop_transform();
     }
@@ -464,7 +465,7 @@ void OsdScreen::draw_centre(DrawList &list, const Context &ctx) const
             }
         }
         list.rounded_rect(cap, page::kRadiusCard, kBlack.with_alpha(0.6f));
-        ui::text(list, fonts.semibold, "SEEK TO", 960, cap.y + 38, 16, p.accent, Align::center, 3.0f);
+        ui::text(list, fonts.semibold, evo_tr("SEEK TO"), 960, cap.y + 38, 16, p.accent, Align::center, 3.0f);
         ui::text(list, fonts.mono, clock_text(raw_.scrub_target), 960, cap.y + 86, 40, kWhite, Align::center);
         if (!scrub_chapter_title_.empty())
             ui::text(list, fonts.regular, fit(fonts.regular, scrub_chapter_title_, 18, 320), 960, cap.y + 134, 18,
@@ -606,11 +607,11 @@ void OsdScreen::draw_music(DrawList &list, const Context &ctx) const
             list.image(icon, art.inset(90), ::hui::gfx::kFullUv, kWhite);
     }
     const float x = art.x + art.w + 50;
-    ui::text(list, fonts.semibold, raw_.paused ? "PAUSED" : "NOW PLAYING", x, card.y + 92, 18, p.accent,
+    ui::text(list, fonts.semibold, raw_.paused ? evo_tr("PAUSED") : evo_tr("NOW PLAYING"), x, card.y + 92, 18, p.accent,
              Align::left, 3.0f);
     ui::text(list, fonts.display, fit(fonts.display, title_, 44, card.x + card.w - 50 - x), x, card.y + 150, 44,
              kWhite);
-    ui::text(list, fonts.regular, music_codec_.empty() ? "AUDIO" : music_codec_, x, card.y + 190, 22,
+    ui::text(list, fonts.regular, music_codec_.empty() ? evo_tr("AUDIO") : music_codec_, x, card.y + 190, 22,
              p.text_muted);
     /* A visualiser that breathes with time (no spectrum is fed to the UI). */
     for (int i = 0; i < 24; ++i)
@@ -628,7 +629,7 @@ void OsdScreen::draw_stats(DrawList &list, const Context &ctx) const
     const Rect panel{kMargin, 200, 760, 560};
     list.rounded_rect(panel, page::kRadiusCard, kBlack.with_alpha(0.72f));
     list.bordered_rect(panel, page::kRadiusCard, kClear, 1.0f, kWhite.with_alpha(0.12f));
-    ui::text(list, fonts.semibold, "PLAYBACK DIAGNOSTICS", panel.x + 28, panel.y + 44, 16, ctx.palette.accent,
+    ui::text(list, fonts.semibold, evo_tr("PLAYBACK DIAGNOSTICS"), panel.x + 28, panel.y + 44, 16, ctx.palette.accent,
              Align::left, 3.0f);
     float y = panel.y + 84;
     for (const std::string &l : hud_lines_)

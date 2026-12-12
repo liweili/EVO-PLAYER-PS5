@@ -7,6 +7,7 @@
 #include "ui/glyphs.hpp"
 
 #include <algorithm>
+#include "evo_i18n.h"
 
 namespace evo::kit
 {
@@ -58,12 +59,12 @@ struct SectionDef
 };
 
 const SectionDef kSections[6] = {
-    {"Video & Display", "../icons/icon_tv.png"},
-    {"Audio", "../icons/icon_volume.png"},
-    {"Subtitles", "../icons/icon_subtitles.png"},
-    {"Interface & Storage", "../icons/icon_palette.png"},
-    {"System & Diagnostics", "../icons/icon_developer_tools.png"},
-    {"Experimental", "../icons/icon_sparkles.png"}};
+    {evo_tr("Video & Display"), "../icons/icon_tv.png"},
+    {evo_tr("Audio"), "../icons/icon_volume.png"},
+    {evo_tr("Subtitles"), "../icons/icon_subtitles.png"},
+    {evo_tr("Interface & Storage"), "../icons/icon_palette.png"},
+    {evo_tr("System & Diagnostics"), "../icons/icon_developer_tools.png"},
+    {evo_tr("Experimental"), "../icons/icon_sparkles.png"}};
 
 } // namespace
 
@@ -364,7 +365,7 @@ void SettingsScreen::draw(DrawList &list, const Context &ctx) const
     if (collapse_.value < 0.99f)
     {
         list.push_opacity(tween::stagger(age_, 0, 0.05f, 0.5f) * (1.0f - collapse_.value));
-        draw_page_title(list, ctx, "Settings", "Preferences", kLeft, 0.0f, 440.0f);
+        draw_page_title(list, ctx, evo_tr("Settings"), "Preferences", kLeft, 0.0f, 440.0f);
         list.pop_opacity();
     }
 
@@ -526,9 +527,9 @@ void SettingsScreen::draw(DrawList &list, const Context &ctx) const
     list.pop_clip();
 
     const ui::Hint hints[] = {
-        {ui::Button::cross, "Select"},
-        {ui::Button::dpad, "Navigate"},
-        {ui::Button::circle, "Back"}};
+        {ui::Button::cross, evo_tr("Select")},
+        {ui::Button::dpad, evo_tr("Navigate")},
+        {ui::Button::circle, evo_tr("Back")}};
     draw_page_hints(list, fonts, hints, 3);
 }
 

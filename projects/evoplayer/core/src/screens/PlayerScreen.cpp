@@ -56,6 +56,7 @@ extern volatile int pb_prebuffer_hold;
 #include <cmath>
 #include <ctime>
 #include <algorithm>
+#include "evo_i18n.h"
 
 namespace evo {
 
@@ -100,7 +101,7 @@ void PlayerScreen::initPlayerStateMachine() {
     m_playerFsm
         .addState(PlayerScreenState::NormalPlayback, "NormalPlayback")
         .addState(PlayerScreenState::OsdVisible, "OsdVisible")
-        .addState(PlayerScreenState::Scrubbing, "Scrubbing")
+        .addState(PlayerScreenState::Scrubbing, evo_tr("Scrubbing"))
         .addState(PlayerScreenState::StatsOverlay, "StatsOverlay");
 
     m_playerFsm
@@ -249,7 +250,7 @@ bool start_next_file(P& playback, const PlaybackSource& src)
     const std::string path = g_folder.paths[n];
     const std::string name = g_folder.names[n];
     evo_boot_log("up next: %s", name.c_str());
-    toast("UP NEXT", name.c_str());
+    toast(evo_tr("UP NEXT"), name.c_str());
     return playback->startPlayback(path, 0.0);
 }
 
@@ -257,7 +258,7 @@ void start_next_episode(const PlaybackSource& src)
 {
     if (!provider_has_next(src) || g_seg.autoplayed) return;
     g_seg.autoplayed = true;
-    toast("UP NEXT", g_seg.nextTitle.c_str());
+    toast(evo_tr("UP NEXT"), g_seg.nextTitle.c_str());
     std::string path = "evo://" + src.provider + "/" + g_seg.nextId;
     ProviderHostScreen::launchRecent(path.c_str(), g_seg.nextTitle.c_str(), 0.0);
 }
@@ -354,7 +355,7 @@ int active_segment(double pos)
 const char* skip_text(const evo_provider_segment_t& sg, bool has_next)
 {
     if (sg.kind == EVO_SEGMENT_INTRO) return "Skip intro";
-    return has_next ? "Next episode" : "Skip credits";
+    return has_next ? evo_tr("Next episode") : evo_tr("Skip credits");
 }
 
 /* Move past a stretch. True when the playhead moved within this item (so it can be undone). */
@@ -429,7 +430,7 @@ void skip_tick(P& playback, const PlaybackSource& src, uint64_t now)
         if (skip_past(playback, src, sg)) {
             g_skip.backTo = std::max(0.0, sg.start_sec);
             g_skip.backUntil = now + kSkipBackMs;
-            toast("PLAYBACK", sg.kind == EVO_SEGMENT_INTRO ? "Skipped intro - press Triangle to go back"
+            toast(evo_tr("PLAYBACK"), sg.kind == EVO_SEGMENT_INTRO ? "Skipped intro - press Triangle to go back"
                                                           : "Skipped credits - press Triangle to go back");
         }
         return;
@@ -449,7 +450,7 @@ bool skip_press(P& playback, const PlaybackSource& src, uint64_t now)
         g_skip.backUntil = 0;
         evo_boot_log("skip: Triangle undoes the auto skip, back to %.1f", g_skip.backTo);
         playback->seekTo(g_skip.backTo);
-        toast("PLAYBACK", "Back to the start");
+        toast(evo_tr("PLAYBACK"), "Back to the start");
         return true;
     }
     const auto& segs = skip_segments();
@@ -459,7 +460,7 @@ bool skip_press(P& playback, const PlaybackSource& src, uint64_t now)
     g_skip.shown = -1;
     evo_boot_log("skip: Triangle pressed, skipping past %.1f", sg.end_sec);
     if (skip_past(playback, src, sg))
-        toast("PLAYBACK", sg.kind == EVO_SEGMENT_INTRO ? "Skipped intro" : "Skipped credits");
+        toast(evo_tr("PLAYBACK"), sg.kind == EVO_SEGMENT_INTRO ? evo_tr("Skipped intro") : evo_tr("Skipped credits"));
     return true;
 }
 
@@ -535,7 +536,7 @@ bool PlayerScreen::handleInput(uint32_t pressed, uint32_t held, uint32_t release
             m_lastPlayPauseToggleMs = now;
             // Toggle play / pause
             playback->togglePause();
-            toast("PLAYBACK", playback->isPaused() ? "PAUSED" : "RESUMED");
+            toast(evo_tr("PLAYBACK"), playback->isPaused() ? evo_tr("PAUSED") : evo_tr("RESUMED"));
         }
         return true;
     }
@@ -548,7 +549,7 @@ bool PlayerScreen::handleInput(uint32_t pressed, uint32_t held, uint32_t release
     }
     if (pressed & PadButtons::Options) {
         toggleStatsForNerds();
-        toast("STATS", m_showStatsForNerds ? "ON" : "OFF");
+        toast(evo_tr("STATS"), m_showStatsForNerds ? evo_tr("ON") : evo_tr("OFF"));
         return true;
     }
     if (pressed & PadButtons::Square) {
@@ -562,8 +563,8 @@ bool PlayerScreen::handleInput(uint32_t pressed, uint32_t held, uint32_t release
         if (skip_press(playback, playback->getSource(), NowMs())) return true;
         /* Aspect ratio, as it has always been on this screen. */
         playback->cycleViewMode();
-        toast("VIEW MODE", playback->getViewMode() == ViewMode::Fit ? "FIT" :
-                           playback->getViewMode() == ViewMode::Fill ? "FILL" : "STRETCH");
+        toast(evo_tr("VIEW MODE"), playback->getViewMode() == ViewMode::Fit ? evo_tr("FIT") :
+                           playback->getViewMode() == ViewMode::Fill ? evo_tr("FILL") : evo_tr("STRETCH"));
         return true;
     }
     /* Live TV has no timeline: seek and chapter keys are swallowed, not sent
@@ -604,7 +605,7 @@ bool PlayerScreen::handleInput(uint32_t pressed, uint32_t held, uint32_t release
     if (pressed & PadButtons::Up) {
         if (!playback->isScrubbing()) {
             prospero_subtitle_toggle();
-            toast("SUBTITLES", prospero_subtitle_enabled ? "ON" : "OFF");
+            toast(evo_tr("SUBTITLES"), prospero_subtitle_enabled ? evo_tr("ON") : evo_tr("OFF"));
         }
         return true;
     }
@@ -653,7 +654,7 @@ static void pumpOnlineSubtitles()
     int idx = -1, failed = 0;
     const char* path = evo_osubs_take_ready(&idx, &failed);
     if (failed) {
-        toast("SUBTITLES", "DOWNLOAD FAILED");
+        toast(evo_tr("SUBTITLES"), "DOWNLOAD FAILED");
         return;
     }
     if (!path)
@@ -661,7 +662,7 @@ static void pumpOnlineSubtitles()
     if (prospero_secondary_use_external)
         prospero_secondary_subtitle_select(PROSPERO_SECONDARY_NONE);
     if (prospero_subtitle_load_file_quiet(path) <= 0) {
-        toast("SUBTITLES", "THAT FILE HAS NO SUBTITLES");
+        toast(evo_tr("SUBTITLES"), "THAT FILE HAS NO SUBTITLES");
         return;
     }
     char lang[64];
@@ -680,7 +681,7 @@ static void pumpOnlineSubtitles()
     evo_osubs_remember(path, label.c_str());
     char msg[96];
     std::snprintf(msg, sizeof msg, "%s (ONLINE)", lang);
-    toast("SUBTITLES", msg);
+    toast(evo_tr("SUBTITLES"), msg);
 }
 
 /* docs/providers/media-servers.md (web subtitles): a web-subtitle download (subtitle picker, ONLINE
@@ -696,17 +697,17 @@ static void pumpWebSubtitles()
     if (state < 0) {
         /* the module puts the reason on its stage ("ADD YOUR OPENSUBTITLES
          * ACCOUNT IN SETTINGS", daily limit, unreachable) */
-        toast("SUBTITLES", evo_websub_stage());
+        toast(evo_tr("SUBTITLES"), evo_websub_stage());
         return;
     }
     if (prospero_secondary_use_external)
         prospero_secondary_subtitle_select(PROSPERO_SECONDARY_NONE);
     if (prospero_subtitle_load_file_quiet(path) <= 0) {
-        toast("SUBTITLES", "THAT FILE HAS NO SUBTITLES");
+        toast(evo_tr("SUBTITLES"), "THAT FILE HAS NO SUBTITLES");
         return;
     }
     std::snprintf(prospero_subtitle_external_label, sizeof prospero_subtitle_external_label,
-                  "%s", label[0] ? label : "WEB");
+                  "%s", label[0] ? label : evo_tr("WEB"));
     prospero_subtitle_use_external = 1;
     prospero_subtitle_enabled = 1;
     char msg[128];
@@ -714,7 +715,7 @@ static void pumpWebSubtitles()
         std::snprintf(msg, sizeof msg, "ALREADY ON DISK - %s LOADED", label[0] ? label : "SUBS");
     else
         std::snprintf(msg, sizeof msg, "%s (WEB)", label[0] ? label : "SUBTITLE");
-    toast("SUBTITLES", msg);
+    toast(evo_tr("SUBTITLES"), msg);
 }
 
 void PlayerScreen::update(double deltaMs) {
@@ -805,10 +806,10 @@ void PlayerScreen::update(double deltaMs) {
     const bool stalled = readerStalled();
     if (stalled && !m_stallToastShown) {
         m_stallToastShown = true;
-        toast("CONNECTION LOST", "Can't get data from the server - retrying...");
+        toast(evo_tr("CONNECTION LOST"), evo_tr("Can't get data from the server - retrying..."));
     } else if (!stalled && m_stallToastShown && !pb_prebuffer_hold) {
         m_stallToastShown = false;
-        toast("CONNECTION", "Reconnected - the stream is back");
+        toast(evo_tr("CONNECTION"), evo_tr("Reconnected - the stream is back"));
     }
 
     const bool isBuffering = !playback->isMusicMode() &&
@@ -847,7 +848,7 @@ void PlayerScreen::feedPerformanceHud() {
     static char l_perf[160], l_queues[160], l_clocks[160];
     static char l_source[160], l_pipeline[160];
 
-    char vcodec[48] = "NONE", acodec[48] = "NONE", alang[24] = "und";
+    char vcodec[48] = evo_tr("NONE"), acodec[48] = evo_tr("NONE"), alang[24] = "und";
     const char *hdrName = "SDR";
     int vw = 0, vh = 0, ach = 0, arate = detected_audio_rate;
 
@@ -879,7 +880,7 @@ void PlayerScreen::feedPerformanceHud() {
     }
 
     const char *backend = (evo_pb_active_backend() == EVO_VDEC_BACKEND_NATIVE)
-                              ? "HARDWARE" : "SOFTWARE";
+                              ? evo_tr("HARDWARE") : evo_tr("SOFTWARE");
 
     /* HDR peak mapping in effect on the last frame (Settings -> HDR PEAK) */
     char hdrBuf[64];
@@ -893,10 +894,10 @@ void PlayerScreen::feedPerformanceHud() {
         else
             std::snprintf(hdrBuf, sizeof hdrBuf, "%s", hdrName);
     }
-    std::snprintf(l_video, sizeof(l_video), "VIDEO  %s  %dx%d  %.3f fps  %s  %s",
+    std::snprintf(l_video, sizeof(l_video), evo_tr("VIDEO  %s  %dx%d  %.3f fps  %s  %s"),
                   vcodec, vw, vh, evo_pb_video_fps(), hdrBuf, backend);
-    std::snprintf(l_audio, sizeof(l_audio), "AUDIO  %s  %s  %dch  %d Hz  %s",
-                  acodec, alang, ach, arate, evo_pt_is_active() ? "BITSTREAM" : "PCM");
+    std::snprintf(l_audio, sizeof(l_audio), evo_tr("AUDIO  %s  %s  %dch  %d Hz  %s"),
+                  acodec, alang, ach, arate, evo_pt_is_active() ? evo_tr("BITSTREAM") : "PCM");
 
     /* Container and where it plays from: the demuxer's first name ("mov,mp4,..." reads
      * as MP4), then the provider, or LOCAL FILE. */
@@ -914,7 +915,7 @@ void PlayerScreen::feedPerformanceHud() {
     }
     fmtRead.release();
     play_fmt = nullptr;
-    char where[48] = "LOCAL FILE";
+    char where[48] = evo_tr("LOCAL FILE");
     if (auto pb = Application::getInstance().getPlaybackController()) {
         const PlaybackSource &srcInfo = pb->getSource();
         if (srcInfo.isProvider()) {
@@ -923,24 +924,24 @@ void PlayerScreen::feedPerformanceHud() {
                 if (*c >= 'a' && *c <= 'z') *c = static_cast<char>(*c - 'a' + 'A');
         }
     }
-    std::snprintf(l_source, sizeof(l_source), "SOURCE  %s  /  %s", container, where);
-    std::snprintf(l_subs, sizeof(l_subs), "SUBS  %s  /  %s%s",
-                  prospero_subtitle_enabled ? "ON" : "OFF",
+    std::snprintf(l_source, sizeof(l_source), evo_tr("SOURCE  %s  /  %s"), container, where);
+    std::snprintf(l_subs, sizeof(l_subs), evo_tr("SUBS  %s  /  %s%s"),
+                  prospero_subtitle_enabled ? evo_tr("ON") : evo_tr("OFF"),
                   prospero_subtitle_use_external ? "EXTERNAL"
-                      : (prospero_embedded_subtitle_stream_index >= 0 ? "EMBEDDED" : "NONE"),
+                      : (prospero_embedded_subtitle_stream_index >= 0 ? evo_tr("EMBEDDED") : evo_tr("NONE")),
                   (prospero_subtitle_enabled && prospero_secondary_subtitle_active())
-                      ? "  +  2ND TRACK" : "");
-    std::snprintf(l_perf, sizeof(l_perf), "RENDER %d fps  /  DECODE %d fps  /  DROPPED %llu",
+                      ? evo_tr("  +  2ND TRACK") : "");
+    std::snprintf(l_perf, sizeof(l_perf), evo_tr("RENDER %d fps  /  DECODE %d fps  /  DROPPED %llu"),
                   perf_render_fps, perf_decode_fps,
                   static_cast<unsigned long long>(g_pp_pb.stats.frames_late_dropped));
-    std::snprintf(l_pipeline, sizeof(l_pipeline), "UPSCALER %s  /  SMOOTH %s  /  %s",
+    std::snprintf(l_pipeline, sizeof(l_pipeline), evo_tr("UPSCALER %s  /  SMOOTH %s  /  %s"),
                   evo_agc_upscale_label(), evo_agc_motion_smoothing_label(),
                   evo_hw_model_name());
-    std::snprintf(l_queues, sizeof(l_queues), "QUEUES  video %d/96  audio %d/96  pcm %d",
+    std::snprintf(l_queues, sizeof(l_queues), evo_tr("QUEUES  video %d/96  audio %d/96  pcm %d"),
                   packet_queue_count(&video_packet_queue),
                   packet_queue_count(&audio_packet_queue),
                   audio_queue_count);
-    std::snprintf(l_clocks, sizeof(l_clocks), "CLOCKS  video %.2f  audio %.2f  delta %.3f",
+    std::snprintf(l_clocks, sizeof(l_clocks), evo_tr("CLOCKS  video %.2f  audio %.2f  delta %.3f"),
                   evo_pb_video_clock_s(), audio_clock_seconds,
                   evo_pb_video_clock_s() - audio_clock_seconds);
 
@@ -1041,7 +1042,7 @@ void PlayerScreen::render(uint32_t* framebuffer, int width, int height) {
         if (titleStr.empty() && metaService) {
             metaService->cleanMediaTitle(playback->getCurrentFilePath(), titleStr, metaStr);
         } else if (playback->isLiveSource()) {
-            metaStr = (!video_frame_loaded) ? "BUFFERING..." : "LIVE";
+            metaStr = (!video_frame_loaded) ? evo_tr("BUFFERING...") : evo_tr("LIVE");
         }
 
         /*
@@ -1052,13 +1053,13 @@ void PlayerScreen::render(uint32_t* framebuffer, int width, int height) {
          * up, nothing else about the stream is the useful thing to show.
          */
         if (readerStalled())
-            metaStr = "WAITING FOR THE SERVER...";
+            metaStr = evo_tr("WAITING FOR THE SERVER...");
         else if (pb_prebuffer_hold)
-            metaStr = "BUFFERING...";
+            metaStr = evo_tr("BUFFERING...");
 
         evo_playback_osd_params_t p;
         std::memset(&p, 0, sizeof(p));
-        p.title = titleStr.empty() ? "Video Playback" : titleStr.c_str();
+        p.title = titleStr.empty() ? evo_tr("Video Playback") : titleStr.c_str();
         p.metadata = metaStr.c_str();
         /*
          * Derived from the open stream, not assumed. These were hardcoded to
@@ -1130,7 +1131,7 @@ void PlayerScreen::render(uint32_t* framebuffer, int width, int height) {
             if (ast && ast->codecpar) {
                 const int ch = ast->codecpar->ch_layout.nb_channels;
                 chLabel = (ch >= 8) ? "7.1" : (ch >= 6) ? "5.1"
-                        : (ch == 2) ? "Stereo" : (ch == 1) ? "Mono" : "";
+                        : (ch == 2) ? evo_tr("Stereo") : (ch == 1) ? evo_tr("Mono") : "";
                 const char* an = avcodec_get_name(ast->codecpar->codec_id);
                 if (chLabel[0] && an && an[0])
                     std::snprintf(audioTrackBuf, sizeof(audioTrackBuf), "%s %s", an, chLabel);
@@ -1141,7 +1142,7 @@ void PlayerScreen::render(uint32_t* framebuffer, int width, int height) {
 
         if (prospero_subtitle_enabled) {
             if (prospero_subtitle_use_external) {
-                std::snprintf(subTrackBuf, sizeof(subTrackBuf), "External SRT");
+                std::snprintf(subTrackBuf, sizeof(subTrackBuf), evo_tr("External SRT"));
             } else if (play_fmt && prospero_embedded_subtitle_stream_index >= 0 &&
                        prospero_embedded_subtitle_stream_index <
                            static_cast<int>(play_fmt->nb_streams)) {
@@ -1149,7 +1150,7 @@ void PlayerScreen::render(uint32_t* framebuffer, int width, int height) {
                 const AVDictionaryEntry* lang =
                     sst ? av_dict_get(sst->metadata, "language", nullptr, 0) : nullptr;
                 std::snprintf(subTrackBuf, sizeof(subTrackBuf), "%s",
-                              (lang && lang->value && lang->value[0]) ? lang->value : "On");
+                              (lang && lang->value && lang->value[0]) ? lang->value : evo_tr("On"));
             }
             /* Enabled but nothing to show (no external file, no embedded
              * track): leave it empty, so the OSD says None - and hides SUBS
@@ -1185,7 +1186,7 @@ void PlayerScreen::render(uint32_t* framebuffer, int width, int height) {
                     const size_t used = std::strlen(audioTrackBuf);
                     std::snprintf(audioTrackBuf + used, sizeof(audioTrackBuf) - used,
                                   used ? "  -  %dp%s" : "%dp%s", v.height,
-                                  playback->isVideoQualityPinned() ? "" : " AUTO");
+                                  playback->isVideoQualityPinned() ? "" : evo_tr(" AUTO"));
                     break;
                 }
             }
@@ -1203,20 +1204,20 @@ void PlayerScreen::render(uint32_t* framebuffer, int width, int height) {
         p.sub_track   = subTrackBuf[0]   ? subTrackBuf   : "";
         p.sub_delay_ms = prospero_subtitle_enabled ? prospero_subtitle_delay_ms : 0;
         p.is_live = playback->isLiveSource() ? 1 : 0;
-        p.audio_badge = chLabel[0] ? chLabel : ((evo_audio_channels == 8) ? "7.1" : "STEREO");
-        p.decoder_badge = (evo_pb_active_backend() == EVO_VDEC_BACKEND_NATIVE) ? "Hardware" : "Software";
+        p.audio_badge = chLabel[0] ? chLabel : ((evo_audio_channels == 8) ? "7.1" : evo_tr("STEREO"));
+        p.decoder_badge = (evo_pb_active_backend() == EVO_VDEC_BACKEND_NATIVE) ? evo_tr("Hardware") : evo_tr("Software");
         /* #103: what the upscaler did to the last frame, so it is visible on the
          * OSD rather than only in Media Info. Plain "Off" = switched off in
          * Settings -> no badge. */
         if (!playback->isMusicMode()) {
             static const struct { const char* label; const char* badge; int active; } k_up[] = {
-                { "Sharp",                  "SHARP UPSCALE",        1 },
-                { "AI (Standard)",          "AI UPSCALE",           1 },
-                { "AI (Large)",             "AI UPSCALE · LARGE",   1 },
-                { "AI (Maximum)",           "AI UPSCALE · MAX",     1 },
-                { "Off (HDR source)",       "UPSCALE OFF · 10-BIT", 0 },
-                { "Off (source >= output)", "UPSCALE OFF · NATIVE", 0 },
-                { "Off (unavailable)",      "UPSCALE OFF",          0 },
+                { evo_tr("Sharp"),                  evo_tr("SHARP UPSCALE"),        1 },
+                { evo_tr("AI (Standard)"),          evo_tr("AI UPSCALE"),           1 },
+                { evo_tr("AI (Large)"),             evo_tr("AI UPSCALE · LARGE"),   1 },
+                { evo_tr("AI (Maximum)"),           evo_tr("AI UPSCALE · MAX"),     1 },
+                { evo_tr("Off (HDR source)"),       evo_tr("UPSCALE OFF · 10-BIT"), 0 },
+                { "Off (source >= output)", evo_tr("UPSCALE OFF · NATIVE"), 0 },
+                { evo_tr("Off (unavailable)"),      evo_tr("UPSCALE OFF"),          0 },
             };
             const char* up = evo_agc_upscale_label();
             for (const auto& e : k_up) {
@@ -1229,14 +1230,14 @@ void PlayerScreen::render(uint32_t* framebuffer, int width, int height) {
 
             /* #105: what motion smoothing did to the last frame */
             static const struct { const char* label; const char* badge; int active; } k_sm[] = {
-                { "Low",                    "SMOOTHING · LOW",      1 },
-                { "High",                   "SMOOTHING · HIGH",     1 },
-                { "Off (>= 50 fps)",        "SMOOTH OFF · HIGH FPS", 0 },
-                { "Off (10-bit/HDR)",       "SMOOTH OFF · 10-BIT",  0 },
-                { "Off (source > 1080p)",   "SMOOTH OFF · 4K",      0 },
-                { "Off (unavailable)",      "SMOOTH OFF",           0 },
-                { "Off (scratch alloc failed)", "SMOOTH OFF",       0 },
-                { "Off (GPU over budget)",  "SMOOTH OFF · CAPPED",  0 },
+                { evo_tr("Low"),                    evo_tr("SMOOTHING · LOW"),      1 },
+                { evo_tr("High"),                   evo_tr("SMOOTHING · HIGH"),     1 },
+                { "Off (>= 50 fps)",        evo_tr("SMOOTH OFF · HIGH FPS"), 0 },
+                { evo_tr("Off (10-bit/HDR)"),       evo_tr("SMOOTH OFF · 10-BIT"),  0 },
+                { "Off (source > 1080p)",   evo_tr("SMOOTH OFF · 4K"),      0 },
+                { evo_tr("Off (unavailable)"),      evo_tr("SMOOTH OFF"),           0 },
+                { evo_tr("Off (scratch alloc failed)"), evo_tr("SMOOTH OFF"),       0 },
+                { evo_tr("Off (GPU over budget)"),  evo_tr("SMOOTH OFF · CAPPED"),  0 },
             };
             const char* sm = evo_agc_motion_smoothing_label();
             for (const auto& e : k_sm) {
@@ -1323,7 +1324,7 @@ void PlayerScreen::render(uint32_t* framebuffer, int width, int height) {
         p.fps = perf_render_fps;
         p.debug_overlay = evo_fps_counter_enabled();
         p.music_mode = playback->isMusicMode() ? 1 : 0;
-        p.music_codec = "AUDIO";
+        p.music_codec = evo_tr("AUDIO");
         p.music_cover = playback->musicCover(&p.music_cover_w, &p.music_cover_h,
                                              &p.music_cover_gen);
 
@@ -1379,7 +1380,7 @@ void PlayerScreen::render(uint32_t* framebuffer, int width, int height) {
                evo_rmlui_is_initialized()) {
         evo_playback_osd_params_t p;
         std::memset(&p, 0, sizeof(p));
-        p.title = "Video Playback";
+        p.title = evo_tr("Video Playback");
         p.subtitle_text = activeSubText;
         if (hasSubImage) {
             p.subtitle_image = subImage.pixels;

@@ -90,6 +90,12 @@ Full notes: [CHANGELOG.md](CHANGELOG.md).
 
 EVO Player is a **game-category app module** (`PPSA99039`). It installs as a single `.ffpfsc` image and launches from the **Games** row, like any other title.
 
+### 简体中文支持（本分支）
+
+本分支默认启用简体中文界面，并内嵌 Noto Sans SC 中文字体。原生界面、RmlUi 文本和字幕均可显示中文；未收录的文案会回退为英文，不会显示为空白。
+
+安装方式不变：只需安装一个 **`PPSA99039.ffpfsc`**。词表和字体已包含在该包内，**无需再向 `/data/evoplayer/fonts/` 上传字体，也无需额外安装语言包**。如需调整个别译文，可将 `英文<TAB>中文` 格式的 `zh-CN.tsv` 放到 `/data/evoplayer/lang/` 覆盖内置词表；这只是可选定制，不是安装步骤。
+
 ### Prerequisites
 
 - A jailbroken PS5 on firmware **13.60 or below**. Developed and tested on a PS5 Pro on 13.60 (earlier releases were measured on 12.70).
@@ -340,6 +346,8 @@ docker compose run --rm ps5-dev bash -lc '
 
 *Note: `deploy-app.sh` requires EVO to be closed before updating. Use `--force` if the app slot is already cleared.*
 
+简体中文词表位于 `projects/evoplayer/i18n-zh/lang/zh-CN.tsv`。修改后运行 `python projects/evoplayer/i18n-zh/tools/gen_table.py` 重新生成内置表；`scripts/package-app.sh` 会自动将中文字体和其他资源嵌入安装包。
+
 Render UI screens on PC without hardware:
 
 ```bash
@@ -393,6 +401,7 @@ If EVO helps your project, a credit mention would be great: a request, not a lic
 - [KINGDKAK](https://github.com/KINGDKAK) — ProsperoPlayer
 - [zecoxao/sce_symbols](https://github.com/zecoxao/sce_symbols) — NID symbol database
 - [BlackBearReloaded](https://github.com/blackbearreloaded) — [ps5-homebrew-ui](https://github.com/blackbearreloaded/ps5-homebrew-ui), the UI kit EVO's interface is built on
+- Adobe / The Noto Project — Noto Sans SC, embedded under the SIL Open Font License ([license](projects/evoplayer/assets/fonts/NotoSansSC-OFL.txt))
 - [mihawk-99](https://github.com/mihawk-99) — [PS5_VulkanTemplate](https://github.com/mihawk-99/PS5_VulkanTemplate), whose [1 GiB flexible-memory change](https://github.com/mihawk-99/PS5_VulkanTemplate/commit/04aa411deb9d9d12b40cc2afb479a328394da4ca) EVO's app module uses
 - PS5 developers **Philow**, **sword** and **0xManuel** — for their help and research
 

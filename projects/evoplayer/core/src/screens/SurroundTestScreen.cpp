@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <cstring>
 #include <cmath>
+#include "evo_i18n.h"
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -175,7 +176,7 @@ void SurroundTestScreen::enterOrb(bool toneFollow, Flight flight) {
     m_trailCount = 0;
     setFlight(flight);
     evo_feedback(EVO_FB_CONFIRM);
-    toast(toneFollow ? "3D SOUND FIELD" : "SPATIAL ORB",
+    toast(toneFollow ? evo_tr("3D SOUND FIELD") : "SPATIAL ORB",
           toneFollow ? "Music follows the source - Triangle changes mode"
                      : "Left stick / touchpad moves the source, L1 / R1 height");
 }
@@ -208,7 +209,7 @@ void SurroundTestScreen::toggleLayout() {
     if (!spatial::present(next51, m_selectedSpeaker)) m_selectedSpeaker = 0;
     updateField();
     evo_feedback(EVO_FB_TOGGLE);
-    toast("SPEAKER LAYOUT", next51 ? "5.1 Surround (6 Channels)" : "7.1 Surround (8 Channels)");
+    toast(evo_tr("SPEAKER LAYOUT"), next51 ? "5.1 Surround (6 Channels)" : "7.1 Surround (8 Channels)");
 }
 
 void SurroundTestScreen::silence() {
@@ -300,7 +301,7 @@ void SurroundTestScreen::applyCalibration() {
     const bool saved = evo_speaker_cal_apply(&profile) != 0;
     m_calApplied = true;
     evo_feedback(EVO_FB_CONFIRM);
-    toast("AUTO CALIBRATION", saved ? "Applied to playback and saved"
+    toast(evo_tr("AUTO CALIBRATION"), saved ? "Applied to playback and saved"
                                     : "Applied for this session - saving failed");
 }
 

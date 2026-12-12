@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include "evo_i18n.h"
 
 namespace evo::kit
 {
@@ -109,9 +110,9 @@ void ReaderScreen::draw(DrawList &list, const Context &ctx) const
     }
 
     const ui::Hint hints[] = {
-        {ui::Button::dpad, "Scroll"},
-        {ui::Button::l1, "Page", ui::Button::r1},
-        {ui::Button::circle, "Back"}
+        {ui::Button::dpad, evo_tr("Scroll")},
+        {ui::Button::l1, evo_tr("Page"), ui::Button::r1},
+        {ui::Button::circle, evo_tr("Back")}
     };
     draw_page_hints(list, fonts, hints, 3);
 }
@@ -180,7 +181,7 @@ void ImageViewer::draw(DrawList &list, const Context &ctx) const
             list.rounded_rect(pill, 18, kBlack.with_alpha(0.6f));
             ui::text(list, fonts.semibold, t, pill.cx(), pill.y + 24, 16, kWhite, Align::center);
 
-            const ui::Hint hints[] = {{ui::Button::circle, "Back"}};
+            const ui::Hint hints[] = {{ui::Button::circle, evo_tr("Back")}};
             hint_plate(list, fonts, hints, 1, page::kRight);
             draw_page_hints(list, fonts, hints, 1);
             list.pop_opacity();
@@ -190,10 +191,10 @@ void ImageViewer::draw(DrawList &list, const Context &ctx) const
     {
         Rect card{960.0f - 300, 540.0f - 100, 600, 200};
         list.rounded_rect(card, page::kRadiusCard, p.surface);
-        ui::text(list, fonts.display, "Could not open this image", card.cx(), card.y + 80, 40, kWhite, Align::center);
+        ui::text(list, fonts.display, evo_tr("Could not open this image"), card.cx(), card.y + 80, 40, kWhite, Align::center);
         ui::text(list, fonts.regular, title_, card.cx(), card.y + 130, 20, p.text_muted, Align::center);
 
-        const ui::Hint hints[] = {{ui::Button::circle, "Back"}};
+        const ui::Hint hints[] = {{ui::Button::circle, evo_tr("Back")}};
         draw_page_hints(list, fonts, hints, 1);
     }
 }
@@ -218,11 +219,11 @@ const float kClearY = kWell.y + kWell.h * 0.5f;
 const char *kind_word(int kind)
 {
     switch (kind) {
-    case EVO_KB_KEY_SPACE: return "Space";
-    case EVO_KB_KEY_SHIFT: return "Shift";
-    case EVO_KB_KEY_BACKSPACE: return "Backspace";
-    case EVO_KB_KEY_LAYOUT: return "Symbols";
-    case EVO_KB_KEY_DONE: return "Done";
+    case EVO_KB_KEY_SPACE: return evo_tr("Space");
+    case EVO_KB_KEY_SHIFT: return evo_tr("Shift");
+    case EVO_KB_KEY_BACKSPACE: return evo_tr("Backspace");
+    case EVO_KB_KEY_LAYOUT: return evo_tr("Symbols");
+    case EVO_KB_KEY_DONE: return evo_tr("Done");
     default: return "";
     }
 }
@@ -432,7 +433,7 @@ void KeyboardOverlay::draw(DrawList &list, const Context &ctx) const
                 x = run;
             }
         }
-        ui::text(list, fonts.semibold, "SCAN TO TYPE", qcard.cx(), qcard.y + side + 30.0f, 14, p.text_muted, Align::center, 2.0f);
+        ui::text(list, fonts.semibold, evo_tr("SCAN TO TYPE"), qcard.cx(), qcard.y + side + 30.0f, 14, p.text_muted, Align::center, 2.0f);
         if (!phone_title_.empty())
             ui::text(list, fonts.semibold, phone_title_, qcard.cx(), qcard.y + side + 58.0f, 17, kWhite, Align::center);
     } else if (!phone_notice_.empty()) {
@@ -545,7 +546,7 @@ bool KeyboardOverlay::focus(FocusInfo *out) const
     out->focusable.clear();
     if (focus_row_ == EVO_KB_CLEAR_ROW) {
         out->id = "clear";
-        out->text = "Clear";
+        out->text = evo_tr("Clear");
         out->rect = {kClearX - kClearR, kClearY - kClearR, kClearR * 2, kClearR * 2};
         return true;
     }

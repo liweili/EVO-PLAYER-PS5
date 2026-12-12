@@ -1,5 +1,6 @@
 #include "evo/screens/StatefulScreen.hpp"
 #include "evo_boot_log.h"
+#include "evo_i18n.h"
 
 namespace evo {
 
@@ -9,7 +10,7 @@ StatefulScreen::StatefulScreen(const char* name)
     m_lifecycleFsm
         .addState(ScreenLifecycleState::Uninitialized, "Uninitialized")
         .addState(ScreenLifecycleState::Entering, "Entering")
-        .addState(ScreenLifecycleState::Active, "Active")
+        .addState(ScreenLifecycleState::Active, evo_tr("Active"))
         .addState(ScreenLifecycleState::Suspended, "Suspended")
         .addState(ScreenLifecycleState::Exiting, "Exiting");
 

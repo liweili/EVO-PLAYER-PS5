@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <cstring>
 #include <sys/stat.h>
+#include "evo_i18n.h"
 
 extern "C" char current_media_path[768];
 
@@ -76,7 +77,7 @@ void SubtitleFileScreen::showPlaces() {
     if (auto fs = Application::getInstance().getFileSystemBrowser()) {
         for (const auto& m : fs->usbMounts()) add(fs->usbMountLabel(m), m, m);
     }
-    add("Internal Storage", "/data", "/data");
+    add(evo_tr("Internal Storage"), "/data", "/data");
     add("Whole console", "/", "Every folder EVO can see");
     m_selectedIndex = 0;
     m_scrollOffset = 0;
@@ -85,7 +86,7 @@ void SubtitleFileScreen::showPlaces() {
 void SubtitleFileScreen::openFolder(const std::string& path, const std::string& label) {
     evo_dir_t* d = evo_opendir(path.c_str());
     if (!d) {
-        toast("SUBTITLES", "That folder cannot be opened");
+        toast(evo_tr("SUBTITLES"), "That folder cannot be opened");
         evo_feedback(EVO_FB_ERROR);
         if (m_stack.empty()) showPlaces();
         return;
@@ -107,10 +108,10 @@ void SubtitleFileScreen::openFolder(const std::string& path, const std::string& 
         r.path = full;
         r.isDir = isDir;
         if (isDir) {
-            r.detail = "Folder";
+            r.detail = evo_tr("Folder");
             dirs.push_back(std::move(r));
         } else if (hasSubtitleExt(name)) {
-            r.detail = "Subtitle file";
+            r.detail = evo_tr("Subtitle file");
             r.badge = "SRT";
             files.push_back(std::move(r));
         }
@@ -161,7 +162,7 @@ void SubtitleFileScreen::activate() {
     const int cues = prospero_subtitle_load_external(r.path.c_str());   /* toasts "Loaded N cues" */
     if (cues <= 0 || !prospero_subtitle_select_primary(-1)) {
         EVO_LOGW("subtitles", "picked %s: no cues read", r.path.c_str());
-        toast("SUBTITLES", "No subtitles could be read from that file");
+        toast(evo_tr("SUBTITLES"), "No subtitles could be read from that file");
         evo_feedback(EVO_FB_ERROR);
         return;
     }
@@ -252,11 +253,11 @@ void SubtitleFileScreen::render(uint32_t* framebuffer, int width, int height) {
 
     params.hint_count = 3;
     params.hints[0].glyph_path = "../icons/btn_cross.png";
-    params.hints[0].label = (total && !m_rows[m_selectedIndex].isDir) ? "LOAD" : "OPEN";
+    params.hints[0].label = (total && !m_rows[m_selectedIndex].isDir) ? "LOAD" : evo_tr("OPEN");
     params.hints[1].glyph_path = "../icons/btn_triangle.png";
     params.hints[1].label = "PLACES";
     params.hints[2].glyph_path = "../icons/btn_circle.png";
-    params.hints[2].label = m_stack.empty() ? "BACK" : "UP";
+    params.hints[2].label = m_stack.empty() ? evo_tr("BACK") : "UP";
 
     evo_rmlui_update_list(&params);
     evo_rmlui_render_list(framebuffer, width, height);

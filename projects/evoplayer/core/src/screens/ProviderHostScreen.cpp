@@ -37,6 +37,7 @@ extern "C" {
 #include <chrono>
 #include <cstdint>
 #include <pthread.h>
+#include "evo_i18n.h"
 
 namespace evo {
 
@@ -223,7 +224,7 @@ int launch_choice(int idx)
         EVO_LOGE("provider", "pthread_create failed for playback worker rc=%d", rc);
         evo_rmlui_provider_set_tuning(0);
         evo_rmlui_provider_set_loading(0, "");
-        evo_rmlui_provider_set_status("Failed to start playback worker thread", 1);
+        evo_rmlui_provider_set_status(evo_tr("Failed to start playback worker thread"), 1);
     }
     return rc;
 }
@@ -276,8 +277,8 @@ std::string source_detail(const evo_stream_choice_t& c)
     std::string audio = upper(c.audio_codec);
     if (c.audio_channels > 0) {
         const int ch = c.audio_channels;
-        if (ch == 1)      std::snprintf(buf, sizeof buf, "Mono");
-        else if (ch == 2) std::snprintf(buf, sizeof buf, "Stereo");
+        if (ch == 1)      std::snprintf(buf, sizeof buf, evo_tr("Mono"));
+        else if (ch == 2) std::snprintf(buf, sizeof buf, evo_tr("Stereo"));
         else              std::snprintf(buf, sizeof buf, "%d.1", ch - 1);
         audio += (audio.empty() ? "" : " ") + std::string(buf);
     }
@@ -333,10 +334,10 @@ void on_resolved(int ok, const evo_stream_choice_t* choices, int count, void* ud
         EVO_LOGE("provider", "resolve failed for %s/%s", pp->provider, pp->item_id);
         char why[256];
         const bool have = evo_failure_reason(why, sizeof why) != 0;
-        toast("STREAM", have ? why : "Failed to resolve channel stream");
+        toast(evo_tr("STREAM"), have ? why : evo_tr("Failed to resolve channel stream"));
         evo_rmlui_provider_set_tuning(0);
         evo_rmlui_provider_set_loading(0, "");
-        evo_rmlui_provider_set_status(have ? why : "Failed to resolve stream for channel", 1);
+        evo_rmlui_provider_set_status(have ? why : evo_tr("Failed to resolve stream for channel"), 1);
         return;
     }
 
@@ -405,7 +406,7 @@ bool ProviderHostScreen::launchRecent(const char* path,
     const char* slash = std::strchr(begin, '/');
 
     if (!slash || slash == begin || !slash[1]) {
-        toast("RECENT", "Invalid saved provider item");
+        toast(evo_tr("RECENT"), evo_tr("Invalid saved provider item"));
         return true;
     }
 
@@ -414,18 +415,18 @@ bool ProviderHostScreen::launchRecent(const char* path,
 
     const evo_provider_t* p = evo_provider_find(provider.c_str());
     if (!p || !(p->caps & EVO_PROVIDER_CAP_RESOLVE)) {
-        toast("RECENT", "Saved provider is unavailable");
+        toast(evo_tr("RECENT"), evo_tr("Saved provider is unavailable"));
         return true;
     }
 
     if (provider.size() >= EVO_PROVIDER_MAX_ID ||
         item.size() >= EVO_PROVIDER_MAX_ITEM_ID) {
-        toast("RECENT", "Saved provider identifier is too long");
+        toast(evo_tr("RECENT"), evo_tr("Saved provider identifier is too long"));
         return true;
     }
 
     if (g_start_running || g_recentProviderRequest.active) {
-        toast("RECENT", "Playback is already starting");
+        toast(evo_tr("RECENT"), evo_tr("Playback is already starting"));
         return true;
     }
 
@@ -593,7 +594,7 @@ void ProviderHostScreen::openProvider(const std::string& want)
     }
     if (!m_opened) {
         EVO_LOGE("provider", "could not open host for '%s'", m_providerId.c_str());
-        toast("PROVIDERS", "That provider is not available");
+        toast(evo_tr("PROVIDERS"), evo_tr("That provider is not available"));
         if (auto sm = Application::getInstance().getScreenManager())
             sm->navigateTo(ScreenId::MainMenu);
     }
@@ -669,10 +670,10 @@ void ProviderHostScreen::enterPicker()
         std::string detail;
         if (!p->is_configured()) {
             detail = (p->caps & EVO_PROVIDER_CAP_WEBUI)
-                   ? "Not set up - press X to enter the server address"
-                   : p->needs_sign_in ? "Not signed in - press X to sign in"
-                   : p->ui_embedded ? "No addons yet - press X to add one"
-                   : "Not set up - press X to add a playlist";
+                   ? evo_tr("Not set up - press X to enter the server address")
+                   : p->needs_sign_in ? evo_tr("Not signed in - press X to sign in")
+                   : p->ui_embedded ? evo_tr("No addons yet - press X to add one")
+                   : evo_tr("Not set up - press X to add a playlist");
         } else if (isNativeWeb(p)) {
             const char* src = p->get_source ? p->get_source() : "";
             detail = std::string(src ? src : "") +
@@ -681,9 +682,9 @@ void ProviderHostScreen::enterPicker()
             /* An address carries no secret; a playlist URL can (Xtream user and
              * password), so only the web kind shows its source. */
             const char* src = p->get_source ? p->get_source() : "";
-            detail = std::string("Web UI - ") + (src ? src : "");
+            detail = std::string(evo_tr("Web UI - ")) + (src ? src : "");
         } else {
-            detail = "Ready";
+            detail = evo_tr("Ready");
         }
         if (p->sign_out && p->is_signed_in && p->is_signed_in())
             detail += "  \u00b7  Signed in";
@@ -694,7 +695,7 @@ void ProviderHostScreen::enterPicker()
     if (m_pickIds.empty()) {
         /* No provider can even be configured. Not an error - it is the state a
          * build with every provider compiled out is in. */
-        toast("PROVIDERS", "No provider is set up yet");
+        toast(evo_tr("PROVIDERS"), evo_tr("No provider is set up yet"));
         if (auto sm = Application::getInstance().getScreenManager())
             sm->navigateTo(ScreenId::Settings);
         return;
@@ -724,7 +725,7 @@ void ProviderHostScreen::choosePicked(bool editSource)
     bool configured = p->is_configured() != 0;
     if (editSource || !configured) {
         if (!(p->caps & EVO_PROVIDER_CAP_CONFIG)) {
-            toast(p->name, "Nothing to set up here");
+            toast(p->name, evo_tr("Nothing to set up here"));
             return;
         }
         evo_feedback(EVO_FB_OPEN);
@@ -769,19 +770,19 @@ void ProviderHostScreen::renderPicker(uint32_t* framebuffer, int width, int heig
     if (m_web) {
         /* Behind the browser, which covers everything right of the rail. */
         const evo_provider_t* p = evo_provider_find(m_providerId.c_str());
-        params.title = p ? p->name : "PROVIDER";
-        params.subtitle = "Opening the web UI";
+        params.title = p ? p->name : evo_tr("PROVIDER");
+        params.subtitle = evo_tr("Opening the web UI");
         params.is_empty = 1;
-        params.empty_title = "Opening...";
-        params.empty_hint = "The page opens beside the menu. Close it to come back here.";
+        params.empty_title = evo_tr("Opening...");
+        params.empty_hint = evo_tr("The page opens beside the menu. Close it to come back here.");
         params.empty_icon = provider_icon(p);
         evo_rmlui_update_list(&params);
         evo_rmlui_render_list(framebuffer, width, height);
         return;
     }
 
-    params.title = "PROVIDERS";
-    params.subtitle = "Choose where to watch from";
+    params.title = evo_tr("PROVIDERS");
+    params.subtitle = evo_tr("Choose where to watch from");
     int total = (int)m_pickIds.size();
     params.total_count = total;
     params.cursor_index = total ? m_pickIndex : -1;
@@ -800,8 +801,8 @@ void ProviderHostScreen::renderPicker(uint32_t* framebuffer, int width, int heig
         }
         params.rows[i].detail = rowDetails[i].c_str();
         params.rows[i].icon_path = p ? provider_icon(p) : "../icons/icon_folder.png";
-        params.rows[i].badge = web ? "WEB" : server ? "SERVER"
-                             : (p && (p->caps & EVO_PROVIDER_CAP_LIVE)) ? "LIVE" : "";
+        params.rows[i].badge = web ? evo_tr("WEB") : server ? evo_tr("SERVER")
+                             : (p && (p->caps & EVO_PROVIDER_CAP_LIVE)) ? evo_tr("LIVE") : "";
         params.rows[i].progress = -1;
         params.rows[i].has_chevron = 1;
         params.rows[i].is_focused = isFocused;
@@ -812,28 +813,28 @@ void ProviderHostScreen::renderPicker(uint32_t* framebuffer, int width, int heig
     params.hint_count = 0;
     if (!m_menu.empty() && fp) {
         params.hints[params.hint_count].glyph_path = "../icons/btn_cross.png";
-        params.hints[params.hint_count++].label = "SELECT";
+        params.hints[params.hint_count++].label = evo_tr("SELECT");
         params.hints[params.hint_count].glyph_path = "../icons/btn_options.png";
-        params.hints[params.hint_count++].label = "OPTION";
+        params.hints[params.hint_count++].label = evo_tr("OPTION");
         params.hints[params.hint_count].glyph_path = "../icons/btn_circle.png";
-        params.hints[params.hint_count++].label = "CLOSE";
+        params.hints[params.hint_count++].label = evo_tr("CLOSE");
     } else {
         params.hints[params.hint_count].glyph_path = "../icons/btn_cross.png";
-        params.hints[params.hint_count++].label = "OPEN";
+        params.hints[params.hint_count++].label = evo_tr("OPEN");
         params.hints[params.hint_count].glyph_path = "../icons/btn_options.png";
-        params.hints[params.hint_count++].label = "OPTION";
+        params.hints[params.hint_count++].label = evo_tr("OPTION");
         if (fp && isNativeWeb(fp) && fp->is_configured && fp->is_configured()) {
             params.hints[params.hint_count].glyph_path = "../icons/btn_triangle.png";
-            params.hints[params.hint_count++].label = "WEB VERSION";
+            params.hints[params.hint_count++].label = evo_tr("WEB VERSION");
         }
         params.hints[params.hint_count].glyph_path = "../icons/btn_circle.png";
-        params.hints[params.hint_count++].label = "CLOSE";
+        params.hints[params.hint_count++].label = evo_tr("CLOSE");
     }
 
     if (!m_menu.empty() && fp) {
         params.menu_count = std::min((int)m_menu.size(), EVO_RMLUI_LIST_MENU_ROWS);
         params.menu_focus = m_menuIndex;
-        params.menu_eyebrow = "OPTIONS";
+        params.menu_eyebrow = evo_tr("OPTIONS");
         params.menu_title = fp->name;
         params.menu_sub = m_pickDetail[m_pickIndex].c_str();
         params.menu_icon = provider_icon(fp);
@@ -853,18 +854,18 @@ void ProviderHostScreen::renderPicker(uint32_t* framebuffer, int width, int heig
         std::memset(&dlg, 0, sizeof(dlg));
         const evo_provider_t* p = evo_provider_find(m_removeProviderId.c_str());
         bool isPlaylist = p && !(p->caps & EVO_PROVIDER_CAP_WEBUI) && !isNativeWeb(p);
-        dlg.eyebrow = isPlaylist ? "REMOVE PLAYLIST" : "REMOVE SERVER";
+        dlg.eyebrow = isPlaylist ? evo_tr("REMOVE PLAYLIST") : evo_tr("REMOVE SERVER");
         dlg.title = m_removeConfirmTitle.c_str();
         dlg.detail = m_removeConfirmDetail.c_str();
         dlg.progress_pct = -1.0;
         dlg.action_count = 2;
         dlg.focused_action = m_removeConfirmButton;
 
-        dlg.actions[0].label = "CANCEL";
+        dlg.actions[0].label = evo_tr("CANCEL");
         dlg.actions[0].icon_path = "../icons/btn_circle.png";
         dlg.actions[0].is_primary = (m_removeConfirmButton == 0) ? 1 : 0;
 
-        dlg.actions[1].label = "REMOVE";
+        dlg.actions[1].label = evo_tr("REMOVE");
         dlg.actions[1].icon_path = "../icons/btn_cross.png";
         dlg.actions[1].is_primary = (m_removeConfirmButton == 1) ? 1 : 0;
 
@@ -899,62 +900,62 @@ void ProviderHostScreen::openPickerMenu()
     };
 
     if (configured)
-        add("open", "Open", server ? "Browse this server's libraries" : "Open this provider",
+        add("open", evo_tr("Open"), server ? evo_tr("Browse this server's libraries") : evo_tr("Open this provider"),
             "../icons/icon_resume.png", false);
     if (p->caps & EVO_PROVIDER_CAP_CONFIG) {
         if (web) {
-            add("address", configured ? "Edit server" : "Set server address",
-                (src && src[0]) ? std::string("Address and port - now ") + src
-                                : std::string("Type http(s)://host:port"),
+            add("address", configured ? evo_tr("Edit server") : evo_tr("Set server address"),
+                (src && src[0]) ? std::string(evo_tr("Address and port - now ")) + src
+                                : std::string(evo_tr("Type http(s)://host:port")),
                 "../icons/icon_keyboard.png", false);
             if (id == "emby" || id == "jellyfin")
                 add("discover", "Find server on network",
                     std::string("Look for ") + p->name + " on your home network",
                     "../icons/icon_activity.png", false);
             if (id == "nuvio") {
-                add("addaddon", "Add addon", "Type an addon's manifest URL (https://.../manifest.json)",
+                add("addaddon", evo_tr("Add addon"), evo_tr("Type an addon's manifest URL (https://.../manifest.json)"),
                     "../icons/icon_keyboard.png", false);
                 const int n = evo_nuvio_addon_count();
                 if (n > 0)
-                    add("rmaddons", "Remove addon",
+                    add("rmaddons", evo_tr("Remove addon"),
                         std::to_string(n) + (n == 1 ? " addon installed" : " addons installed"),
                         "../icons/icon_power.png", true);
             }
         } else if (p->ui_embedded) {
-            add("address", "Add addon", "Type an addon's manifest URL (https://.../manifest.json)",
+            add("address", evo_tr("Add addon"), evo_tr("Type an addon's manifest URL (https://.../manifest.json)"),
                 "../icons/icon_keyboard.png", false);
             if (id == "addons")
                 for (int i = 0; i < evo_stremio_addon_count(); ++i)
                     add(("rmaddon:" + std::to_string(i)).c_str(),
-                        std::string("Remove ") + evo_stremio_addon_name(i),
+                        std::string(evo_tr("Remove ")) + evo_stremio_addon_name(i),
                         evo_stremio_addon_url(i), "../icons/icon_power.png", true);
         } else {
-            add("address", configured ? "Edit playlist" : "Add playlist",
-                "Type a URL or pick an .m3u from USB", "../icons/icon_tv.png", false);
+            add("address", configured ? evo_tr("Edit playlist") : evo_tr("Add playlist"),
+                evo_tr("Type a URL or pick an .m3u from USB"), "../icons/icon_tv.png", false);
         }
     }
     if (configured && p->sign_in)
-        add("signin", signedIn ? "Sign in as another user" : "Sign in",
-            signedIn ? "Switch account on this server" : "User name and password, or Quick Connect",
+        add("signin", signedIn ? evo_tr("Sign in as another user") : evo_tr("Sign in"),
+            signedIn ? evo_tr("Switch account on this server") : evo_tr("User name and password, or Quick Connect"),
             "../icons/icon_type.png", false);
     else if (id == "addons" && p->qc_start && !signedIn)
         add("signin", "Sign in with Stremio",
             "Your addons, library and Continue Watching - a code at link.stremio.com",
             "../icons/icon_type.png", false);
     if (configured && server)
-        add("webui", "Web version", "Open the server's own site in the browser",
+        add("webui", evo_tr("Web version"), evo_tr("Open the server's own site in the browser"),
             "../icons/icon_emby.png", false);
     if (signedIn && p->sign_out)
-        add("signout", "Sign out",
+        add("signout", evo_tr("Sign out"),
             id == "addons" ? "Forget the Stremio account on this console (your addons you added here stay)"
-                           : "Forget the saved session on this console",
+                           : evo_tr("Forget the saved session on this console"),
             "../icons/icon_power.png", true);
     if (configured && p->set_source) {
         if (web || server) {
-            add("remove", "Remove server", "Forget this server and its saved sign-in",
+            add("remove", evo_tr("Remove server"), evo_tr("Forget this server and its saved sign-in"),
                 "../icons/icon_power.png", true);
         } else if (!p->ui_embedded) {
-            add("remove", "Remove playlist", "Forget this playlist on this console",
+            add("remove", evo_tr("Remove playlist"), evo_tr("Forget this playlist on this console"),
                 "../icons/icon_power.png", true);
         }
     }
@@ -1034,8 +1035,8 @@ void ProviderHostScreen::runPickerMenu(const std::string& action)
         for (int i = 0; i < evo_nuvio_addon_count(); ++i) {
             MenuItem m;
             m.id = "rmnuvio:" + std::to_string(i);
-            m.label = std::string("Remove ") + evo_nuvio_addon_name(i);
-            m.desc = "Takes it off this Nuvio profile, in the web version too";
+            m.label = std::string(evo_tr("Remove ")) + evo_nuvio_addon_name(i);
+            m.desc = evo_tr("Takes it off this Nuvio profile, in the web version too");
             m.icon = "../icons/icon_power.png";
             m.danger = true;
             m_menu.push_back(m);
@@ -1047,14 +1048,14 @@ void ProviderHostScreen::runPickerMenu(const std::string& action)
     } else if (action.compare(0, 8, "rmnuvio:") == 0) {
         const int r = evo_nuvio_addon_remove(std::atoi(action.c_str() + 8));
         evo_feedback(r == 0 ? EVO_FB_CONFIRM : EVO_FB_BOUNDARY);
-        toast(p->name, r == 0 ? "Addon removed" : "Could not remove the addon");
+        toast(p->name, r == 0 ? evo_tr("Addon removed") : evo_tr("Could not remove the addon"));
         int keep = m_pickIndex;
         enterPicker();
         m_pickIndex = keep;
     } else if (action.compare(0, 8, "rmaddon:") == 0) {
         evo_stremio_addon_remove(std::atoi(action.c_str() + 8));
         evo_feedback(EVO_FB_CONFIRM);
-        toast(p->name, "Addon removed");
+        toast(p->name, evo_tr("Addon removed"));
         int keep = m_pickIndex;
         enterPicker();
         m_pickIndex = keep;
@@ -1062,7 +1063,7 @@ void ProviderHostScreen::runPickerMenu(const std::string& action)
         p->sign_out();
         evo_feedback(EVO_FB_CONFIRM);
         EVO_LOGI("provider", "signed out of '%s'", p->id);
-        toast(p->name, "Signed out");
+        toast(p->name, evo_tr("Signed out"));
         int keep = m_pickIndex;
         enterPicker();
         m_pickIndex = keep;
@@ -1079,12 +1080,12 @@ void ProviderHostScreen::runPickerMenu(const std::string& action)
             if (hostStr.rfind("http://", 0) == 0) hostStr = hostStr.substr(7);
             else if (hostStr.rfind("https://", 0) == 0) hostStr = hostStr.substr(8);
             while (!hostStr.empty() && hostStr.back() == '/') hostStr.pop_back();
-            m_removeConfirmTitle = hostStr.empty() ? ("Remove " + std::string(p->name) + " server?")
-                                                   : ("Remove " + std::string(p->name) + " server " + hostStr + "?");
-            m_removeConfirmDetail = "Your sign-in on this console is forgotten too.";
+            m_removeConfirmTitle = hostStr.empty() ? (evo_tr("Remove ") + std::string(p->name) + " server?")
+                                                   : (evo_tr("Remove ") + std::string(p->name) + " server " + hostStr + "?");
+            m_removeConfirmDetail = evo_tr("Your sign-in on this console is forgotten too.");
         } else {
-            m_removeConfirmTitle = "Remove " + std::string(p->name) + " playlist?";
-            m_removeConfirmDetail = (src && src[0]) ? src : "The saved playlist on this console is forgotten.";
+            m_removeConfirmTitle = evo_tr("Remove ") + std::string(p->name) + " playlist?";
+            m_removeConfirmDetail = (src && src[0]) ? src : evo_tr("The saved playlist on this console is forgotten.");
         }
         evo_feedback(EVO_FB_OPEN);
     }
@@ -1105,7 +1106,7 @@ void ProviderHostScreen::discoverServer()
     m_discovering = true;
     evo_feedback(EVO_FB_OPEN);
     char msg[96];
-    std::snprintf(msg, sizeof msg, "Looking for %s on your network...", p->name);
+    std::snprintf(msg, sizeof msg, evo_tr("Looking for %s on your network..."), p->name);
     toast(p->name, msg);
 }
 
@@ -1146,11 +1147,11 @@ void ProviderHostScreen::chooseStream(int index)
     if (g_variants == VariantsState::Reading) g_variants = VariantsState::None;
 
     char msg[128];
-    std::snprintf(msg, sizeof(msg), "Opening %s...", g_pending.choices[index].label);
+    std::snprintf(msg, sizeof(msg), evo_tr("Opening %s..."), g_pending.choices[index].label);
     /* A media server's versions are not live TV (#116): name the provider. */
     const evo_provider_t* tp = evo_provider_find(g_pending.provider);
     const bool live = g_pending.is_live || (tp && (tp->caps & EVO_PROVIDER_CAP_LIVE));
-    toast(live ? "LIVE TV" : (tp ? tp->name : "PROVIDER"), msg);
+    toast(live ? evo_tr("LIVE TV") : (tp ? tp->name : evo_tr("PROVIDER")), msg);
     evo_rmlui_provider_set_tuning(1);
     evo_rmlui_provider_set_loading(1, msg);
     EVO_LOGI("provider", "stream %d chosen for %s: %s", index, g_pending.title,
@@ -1169,7 +1170,7 @@ void ProviderHostScreen::renderStreamPicker(uint32_t* framebuffer, int width, in
 
     params.section = EVO_SECTION_EMBY;
     params.rail_focused = 0;
-    params.title = "CHOOSE A STREAM";
+    params.title = evo_tr("CHOOSE A STREAM");
 
     /* Say what the list is waiting for, or why it has no qualities: silence here
      * looks like the feature does not exist. */
@@ -1199,15 +1200,15 @@ void ProviderHostScreen::renderStreamPicker(uint32_t* framebuffer, int width, in
             if (!d.empty())
                 std::snprintf(detail[i], sizeof detail[i], "%s", d.c_str());
             else
-                std::snprintf(detail[i], sizeof detail[i], "Source %d of %d%s", i + 1, total,
+                std::snprintf(detail[i], sizeof detail[i], evo_tr("Source %d of %d%s"), i + 1, total,
                               choice_is_hls(c) ? "  -  HLS" : "");
         } else if (kind == KindListed) {
             std::snprintf(detail[i], sizeof detail[i], "%s",
-                          choice_is_hls(c) ? "As the playlist lists it - EVO picks the quality"
-                                           : "As the playlist lists it");
+                          choice_is_hls(c) ? evo_tr("As the playlist lists it - EVO picks the quality")
+                                           : evo_tr("As the playlist lists it"));
         } else if (kind == KindGuess) {
             std::snprintf(detail[i], sizeof detail[i], "%s",
-                          "The same address with a different extension - a guess");
+                          evo_tr("The same address with a different extension - a guess"));
         } else {
             /* a quality variant: what the master says about it */
             std::string d;
@@ -1232,10 +1233,10 @@ void ProviderHostScreen::renderStreamPicker(uint32_t* framebuffer, int width, in
                 std::snprintf(buf, sizeof buf, "%.1f Mbps", (double)c.bitrate_bps / 1e6);
                 add(buf);
             }
-            std::snprintf(detail[i], sizeof detail[i], "%s", d.empty() ? "Quality variant" : d.c_str());
+            std::snprintf(detail[i], sizeof detail[i], "%s", d.empty() ? evo_tr("Quality variant") : d.c_str());
         }
 
-        params.rows[i].title = c.label[0] ? c.label : "Stream";
+        params.rows[i].title = c.label[0] ? c.label : evo_tr("Stream");
         params.rows[i].detail = detail[i];
         if (kind == KindSource) {
             /* Chips instead of one run-on line: codec, HDR (stands out), audio, size, bitrate. */
@@ -1261,7 +1262,7 @@ void ProviderHostScreen::renderStreamPicker(uint32_t* framebuffer, int width, in
             if (audio == "EAC3") audio = "DD+";
             else if (audio == "AC3") audio = "DD";
             if (c.audio_channels > 0) {
-                if (c.audio_channels == 1)      std::snprintf(b, sizeof b, "Mono");
+                if (c.audio_channels == 1)      std::snprintf(b, sizeof b, evo_tr("Mono"));
                 else if (c.audio_channels == 2) std::snprintf(b, sizeof b, "2.0");
                 else                            std::snprintf(b, sizeof b, "%d.1", c.audio_channels - 1);
                 audio += (audio.empty() ? "" : " ") + std::string(b);
@@ -1280,8 +1281,8 @@ void ProviderHostScreen::renderStreamPicker(uint32_t* framebuffer, int width, in
             if (!ps.empty()) params.rows[i].pills = ps.c_str();
         }
         params.rows[i].icon_path = "../icons/icon_tv.png";
-        params.rows[i].badge = kind == KindSource ? "SOURCE" : kind == KindListed ? "LISTED"
-                             : kind == KindGuess ? "GUESS" : "HLS";
+        params.rows[i].badge = kind == KindSource ? evo_tr("SOURCE") : kind == KindListed ? evo_tr("LISTED")
+                             : kind == KindGuess ? evo_tr("GUESS") : "HLS";
         params.rows[i].progress = -1;
         params.rows[i].has_chevron = 1;
         params.rows[i].is_focused = (i == m_streamIndex);
@@ -1309,10 +1310,10 @@ void ProviderHostScreen::renderStreamPicker(uint32_t* framebuffer, int width, in
                 p = nl + 1;
             }
         } else {
-            put("Video", source_detail(c));
+            put(evo_tr("Video"), source_detail(c));
         }
-        panel_title = c.label[0] ? c.label : "Stream";
-        params.panel_eyebrow = "STREAM DETAILS";
+        panel_title = c.label[0] ? c.label : evo_tr("Stream");
+        params.panel_eyebrow = evo_tr("STREAM DETAILS");
         params.panel_title = panel_title.c_str();
         params.panel_count = n;
         for (int k = 0; k < n; ++k) {
@@ -1334,9 +1335,9 @@ void ProviderHostScreen::renderStreamPicker(uint32_t* framebuffer, int width, in
 
     params.hint_count = 2;
     params.hints[0].glyph_path = "../icons/btn_cross.png";
-    params.hints[0].label = "PLAY";
+    params.hints[0].label = evo_tr("PLAY");
     params.hints[1].glyph_path = "../icons/btn_circle.png";
-    params.hints[1].label = "BACK";
+    params.hints[1].label = evo_tr("BACK");
 
     /* The detail page's look: the rows built above, a window of them, and the facts card. */
     {
@@ -1509,7 +1510,7 @@ bool ProviderHostScreen::handleInput(uint32_t pressed, uint32_t held, uint32_t r
                         if (p->set_source) p->set_source("");
                         if (p->sign_out) p->sign_out();
                         evo_feedback(EVO_FB_CONFIRM);
-                        toast(p->name, isPlaylist ? "Playlist removed" : "Server removed");
+                        toast(p->name, isPlaylist ? evo_tr("Playlist removed") : evo_tr("Server removed"));
                         int keep = m_pickIndex;
                         enterPicker();
                         m_pickIndex = keep;
@@ -1716,7 +1717,7 @@ bool ProviderHostScreen::handleInput(uint32_t pressed, uint32_t held, uint32_t r
                 openRowsPanel(ip, target, "browse", "Sort & filter");
                 return true;
             } else {
-                toast("BROWSE", "Sort & filter is available in a library");
+                toast(evo_tr("BROWSE"), "Sort & filter is available in a library");
                 return true;
             }
         }
@@ -1759,15 +1760,15 @@ void ProviderHostScreen::openSearch()
 {
     const evo_provider_t* p = evo_provider_find(m_providerId.c_str());
     if (!p || !(p->caps & EVO_PROVIDER_CAP_SEARCH)) {
-        toast("SEARCH", "This provider does not support search");
+        toast(evo_tr("SEARCH"), evo_tr("This provider does not support search"));
         return;
     }
 
     evo_feedback(EVO_FB_OPEN);
     /* Xtream search covers channels, movies and series; an M3U playlist only has channels. */
-    const char* prompt = m_providerId == "iptv"     ? "Search channels..."
-                       : m_providerId == "xtream"   ? "Search channels, movies and series..."
-                                                    : "Search...";
+    const char* prompt = m_providerId == "iptv"     ? evo_tr("Search channels...")
+                       : m_providerId == "xtream"   ? evo_tr("Search channels, movies and series...")
+                                                    : evo_tr("Search...");
     evo_keyboard_open(prompt, m_searchQuery.c_str(), 64,
                       &ProviderHostScreen::OnSearchSubmitted, this);
 }
@@ -1820,12 +1821,12 @@ void ProviderHostScreen::OnSourceSubmitted(const char* text, void* userdata)
         if (value.empty()) return;
         int rc = evo_nuvio_addon_add(value.c_str());
         if (rc != 0) {
-            toast(p->name, rc == -1 ? "That does not look like an addon address"
-                                    : "Could not save the addon");
+            toast(p->name, rc == -1 ? evo_tr("That does not look like an addon address")
+                                    : evo_tr("Could not save the addon"));
             return;
         }
         evo_feedback(EVO_FB_CONFIRM);
-        toast(p->name, "Addon added");
+        toast(p->name, evo_tr("Addon added"));
         self->m_picking = false;
         self->openProvider(p->id);
         return;
@@ -1834,12 +1835,12 @@ void ProviderHostScreen::OnSourceSubmitted(const char* text, void* userdata)
     bool web = (p->caps & EVO_PROVIDER_CAP_WEBUI) != 0;
     if (web && p->get_source && p->is_configured() && value == p->get_source()) {
         /* The same address again: setting it would drop the session. */
-        toast(p->name, "Server unchanged");
+        toast(p->name, evo_tr("Server unchanged"));
         return;
     }
     if (p->set_source(value.c_str()) != 0) {
         toast(p->name, web ? "Use http(s)://<host>:<port>"
-                           : "That does not look like an M3U URL");
+                           : evo_tr("That does not look like an M3U URL"));
         return;
     }
 
@@ -1849,7 +1850,7 @@ void ProviderHostScreen::OnSourceSubmitted(const char* text, void* userdata)
     if (web) {
         /* #101: a web-UI provider opens straight away on its new address. A
          * media server browsed natively signs in first (openProvider). */
-        toast(p->name, "Server saved");
+        toast(p->name, evo_tr("Server saved"));
         if (isNativeWeb(p))
             self->openProvider(p->id);
         else
@@ -1863,9 +1864,9 @@ void ProviderHostScreen::OnSourceSubmitted(const char* text, void* userdata)
 
     /* Reopen the host so the catalog is re-fetched from the new source. */
     if (p->ui_embedded)
-        toast(p->name, value.empty() ? "Addons cleared" : "Addon added");
+        toast(p->name, value.empty() ? evo_tr("Addons cleared") : evo_tr("Addon added"));
     else
-        toast("PROVIDERS", value.empty() ? "Playlist cleared" : "Playlist updated");
+        toast(evo_tr("PROVIDERS"), value.empty() ? evo_tr("Playlist cleared") : evo_tr("Playlist updated"));
 
     std::string id = self->m_providerId;
     if (self->m_opened) {
@@ -1890,14 +1891,14 @@ void ProviderHostScreen::OnGuideSubmitted(const char* text, void* userdata)
     bool ok = value.empty() || value.rfind("http://", 0) == 0 ||
               value.rfind("https://", 0) == 0 || value[0] == '/';
     if (!ok) {
-        toast("IPTV", "Guide must start with http(s):// or /");
+        toast("IPTV", evo_tr("Guide must start with http(s):// or /"));
         return;
     }
     if (provider_iptv_pin_guide(value.c_str()) != 0) {
-        toast("IPTV", "Open a playlist first");
+        toast("IPTV", evo_tr("Open a playlist first"));
         return;
     }
-    toast("LIVE TV", value.empty() ? "Guide: automatic" : "Guide saved for this playlist");
+    toast(evo_tr("LIVE TV"), value.empty() ? evo_tr("Guide: automatic") : evo_tr("Guide saved for this playlist"));
     evo_rmlui_provider_hide_panel();
     evo_rmlui_provider_reload();
 }
@@ -1966,8 +1967,8 @@ void ProviderHostScreen::openProviderMenu(int focus)
     PanelBuild pb;
     PanelBuild::Row r;
 
-    r.id = "menu:playlist"; r.title = "Playlist"; r.icon = "/assets/icons/icon_tv.png";
-    r.detail = pl.empty() ? std::string("None yet")
+    r.id = "menu:playlist"; r.title = evo_tr("Playlist"); r.icon = "/assets/icons/icon_tv.png";
+    r.detail = pl.empty() ? std::string(evo_tr("None yet"))
                           : pl + " · " + std::to_string(n) + " channels";
     if (!pl.empty() && provider_iptv_skipped_count() > 0)   /* #180: broken entries are skipped, not fatal */
         r.detail += " · " + std::to_string(provider_iptv_skipped_count()) + " skipped";
@@ -1975,28 +1976,28 @@ void ProviderHostScreen::openProviderMenu(int focus)
     pb.rows.push_back(r);
 
     r = PanelBuild::Row();
-    r.id = "menu:guide"; r.title = "Channel guide"; r.icon = "/assets/icons/icon_recent_files.png";
+    r.id = "menu:guide"; r.title = evo_tr("Channel guide"); r.icon = "/assets/icons/icon_recent_files.png";
     r.chevron = 1;
     if (pin == "none") {
-        r.detail = "Turned off for this playlist";
+        r.detail = evo_tr("Turned off for this playlist");
     } else if (!inUse.empty()) {
         r.detail = guideLabel(inUse) + " · covers " + std::to_string(provider_iptv_guide_matched()) +
                    " of " + std::to_string(n) + " channels";
     } else {
-        r.detail = "None yet - choose one";
+        r.detail = evo_tr("None yet - choose one");
         r.warn = 1;
     }
     pb.rows.push_back(r);
 
     r = PanelBuild::Row();
-    r.id = "menu:refresh"; r.title = "Refresh guide"; r.icon = "/assets/icons/icon_activity.png";
+    r.id = "menu:refresh"; r.title = evo_tr("Refresh guide"); r.icon = "/assets/icons/icon_activity.png";
     long long age = provider_iptv_guide_age();
-    r.detail = inUse.empty() ? std::string("No guide loaded")
-             : inUse[0] == '/' ? std::string("Reads the USB file again")
-             : age >= 0 ? "Updated " + ageText(age) : std::string("Download it again");
+    r.detail = inUse.empty() ? std::string(evo_tr("No guide loaded"))
+             : inUse[0] == '/' ? std::string(evo_tr("Reads the USB file again"))
+             : age >= 0 ? evo_tr("Updated ") + ageText(age) : std::string(evo_tr("Download it again"));
     pb.rows.push_back(r);
 
-    pb.show("", "LIVE TV", "Options", pl, "", "", "SELECT", "CLOSE", focus);
+    pb.show("", evo_tr("LIVE TV"), evo_tr("Options"), pl, "", "", evo_tr("SELECT"), evo_tr("CLOSE"), focus);
 }
 
 void ProviderHostScreen::OnXtreamGuideSubmitted(const char* text, void* userdata)
@@ -2010,11 +2011,11 @@ void ProviderHostScreen::OnXtreamGuideSubmitted(const char* text, void* userdata
         value = value.substr(b, value.find_last_not_of(" \t\r\n") - b + 1);
     }
     if (!value.empty() && value.rfind("http://", 0) != 0 && value.rfind("https://", 0) != 0) {
-        toast("XTREAM", "Guide must start with http:// or https://");
+        toast("XTREAM", evo_tr("Guide must start with http:// or https://"));
         return;
     }
     xtream_set_xmltv(value.c_str());
-    toast("XTREAM", value.empty() ? "Guide: the panel's own" : "Loading your guide...");
+    toast("XTREAM", value.empty() ? evo_tr("Guide: the panel's own") : evo_tr("Loading your guide..."));
     evo_rmlui_provider_hide_panel();
     evo_rmlui_provider_reload();
 }
@@ -2026,23 +2027,23 @@ void ProviderHostScreen::openXtreamMenu(int focus)
 
     PanelBuild pb;
     PanelBuild::Row r;
-    r.id = "xt:account"; r.title = "Account"; r.icon = "/assets/icons/icon_tv.png";
+    r.id = "xt:account"; r.title = evo_tr("Account"); r.icon = "/assets/icons/icon_tv.png";
     r.detail = xtream_get_config()->host[0] ? std::string(xtream_get_config()->host)
-                                            : std::string("None yet");
+                                            : std::string(evo_tr("None yet"));
     r.chevron = 1;
     pb.rows.push_back(r);
 
     r = PanelBuild::Row();
-    r.id = "xt:guide"; r.title = "XMLTV guide"; r.icon = "/assets/icons/icon_recent_files.png";
+    r.id = "xt:guide"; r.title = evo_tr("XMLTV guide"); r.icon = "/assets/icons/icon_recent_files.png";
     r.chevron = 1;
     const std::string own = xtream_get_xmltv();
     const std::string st = xtream_epg_status();
-    r.detail = (own.empty() ? std::string("The panel's own guide") : "Your own: " + guideLabel(own)) +
+    r.detail = (own.empty() ? std::string(evo_tr("The panel's own guide")) : evo_tr("Your own: ") + guideLabel(own)) +
                (st.empty() ? std::string() : " · " + st);
     if (xtream_epg_state() == XT_EPG_EMPTY || xtream_epg_state() == XT_EPG_FAILED) r.warn = 1;
     pb.rows.push_back(r);
 
-    pb.show("", "XTREAM", "Options", xtream_get_config()->host, "", "", "SELECT", "CLOSE", focus);
+    pb.show("", "XTREAM", evo_tr("Options"), xtream_get_config()->host, "", "", evo_tr("SELECT"), evo_tr("CLOSE"), focus);
 }
 
 void ProviderHostScreen::openMediaServerMenu(int focus)
@@ -2088,7 +2089,7 @@ void ProviderHostScreen::openMediaServerMenu(int focus)
     if (p->caps & EVO_PROVIDER_CAP_SEARCH) {
         r = PanelBuild::Row();
         r.id = "menu:search";
-        r.title = "Search";
+        r.title = evo_tr("Search");
         r.detail = "Find movies and series by name";
         r.icon = "/assets/icons/icon_recent_files.png";
         r.chevron = 1;
@@ -2100,8 +2101,8 @@ void ProviderHostScreen::openMediaServerMenu(int focus)
         const char* src = p->get_source ? p->get_source() : "";
         r = PanelBuild::Row();
         r.id = "menu:edit_server";
-        r.title = "Edit server";
-        r.detail = (src && src[0]) ? (std::string("Server address: ") + src) : "Set server address";
+        r.title = evo_tr("Edit server");
+        r.detail = (src && src[0]) ? (std::string("Server address: ") + src) : evo_tr("Set server address");
         r.icon = "/assets/icons/icon_tv.png";
         r.chevron = 1;
         pb.rows.push_back(r);
@@ -2112,7 +2113,7 @@ void ProviderHostScreen::openMediaServerMenu(int focus)
     if (p->sign_in || p->qc_start) {
         r = PanelBuild::Row();
         r.id = "menu:switch_user";
-        r.title = signedIn ? "Switch user" : "Sign in";
+        r.title = signedIn ? "Switch user" : evo_tr("Sign in");
         r.detail = signedIn ? "Switch to another account on this server" : "Sign in with username & password";
         r.icon = "/assets/icons/icon_type.png";
         r.chevron = 1;
@@ -2123,7 +2124,7 @@ void ProviderHostScreen::openMediaServerMenu(int focus)
     if (p->caps & EVO_PROVIDER_CAP_WEBUI) {
         r = PanelBuild::Row();
         r.id = "menu:webui";
-        r.title = "Web version";
+        r.title = evo_tr("Web version");
         r.detail = "Open server web interface in browser";
         r.icon = "/assets/icons/icon_emby.png";
         r.chevron = 1;
@@ -2134,14 +2135,14 @@ void ProviderHostScreen::openMediaServerMenu(int focus)
     if (signedIn && p->sign_out) {
         r = PanelBuild::Row();
         r.id = "menu:signout";
-        r.title = "Sign out";
+        r.title = evo_tr("Sign out");
         r.detail = "Forget saved login session";
         r.icon = "/assets/icons/icon_power.png";
         r.chevron = 0;
         pb.rows.push_back(r);
     }
 
-    pb.show("", p->name, "Options", p->name, "", "", "SELECT", "CLOSE", focus);
+    pb.show("", p->name, evo_tr("Options"), p->name, "", "", evo_tr("SELECT"), evo_tr("CLOSE"), focus);
 }
 
 void ProviderHostScreen::openAddonsMenu(int focus)
@@ -2157,8 +2158,8 @@ void ProviderHostScreen::openAddonsMenu(int focus)
 
     // 1. Add addon
     r.id = "menu:edit_server";
-    r.title = "Add addon";
-    r.detail = "Type an addon's manifest URL (https://.../manifest.json)";
+    r.title = evo_tr("Add addon");
+    r.detail = evo_tr("Type an addon's manifest URL (https://.../manifest.json)");
     r.icon = "/assets/icons/icon_keyboard.png";
     r.chevron = 1;
     pb.rows.push_back(r);
@@ -2167,7 +2168,7 @@ void ProviderHostScreen::openAddonsMenu(int focus)
     if (p->caps & EVO_PROVIDER_CAP_SEARCH) {
         r = PanelBuild::Row();
         r.id = "menu:search";
-        r.title = "Search";
+        r.title = evo_tr("Search");
         r.detail = "Search titles";
         r.icon = "/assets/icons/icon_recent_files.png";
         r.chevron = 1;
@@ -2191,14 +2192,14 @@ void ProviderHostScreen::openAddonsMenu(int focus)
     if (signedIn && p->sign_out) {
         r = PanelBuild::Row();
         r.id = "menu:signout";
-        r.title = "Sign out";
+        r.title = evo_tr("Sign out");
         r.detail = "Forget Stremio account";
         r.icon = "/assets/icons/icon_power.png";
         r.chevron = 0;
         pb.rows.push_back(r);
     }
 
-    pb.show("", p->name, "Options", p->name, "", "", "SELECT", "CLOSE", focus);
+    pb.show("", p->name, evo_tr("Options"), p->name, "", "", evo_tr("SELECT"), evo_tr("CLOSE"), focus);
 }
 
 void ProviderHostScreen::openGuidePicker()
@@ -2215,9 +2216,9 @@ void ProviderHostScreen::openGuidePicker()
     int focus = 0;
 
     PanelBuild::Row a;
-    a.id = "guide:auto"; a.title = "Automatic"; a.radio = 1; a.on = pin.empty();
-    a.detail = (pin.empty() && !inUse.empty()) ? "Picked " + guideLabel(inUse)
-                                               : std::string("EVO picks a guide that fits");
+    a.id = "guide:auto"; a.title = evo_tr("Automatic"); a.radio = 1; a.on = pin.empty();
+    a.detail = (pin.empty() && !inUse.empty()) ? evo_tr("Picked ") + guideLabel(inUse)
+                                               : std::string(evo_tr("EVO picks a guide that fits"));
     pb.rows.push_back(a);
 
     /* Every guide EVO knows of for this playlist: files on the stick, the one in
@@ -2238,33 +2239,33 @@ void ProviderHostScreen::openGuidePicker()
         r.radio = 1;
         r.on = (pin == u);
         int cov = provider_iptv_guide_coverage(u.c_str());
-        std::string where = u[0] == '/' ? "USB" : "Web";
+        std::string where = u[0] == '/' ? "USB" : evo_tr("Web");
         if (cov < 0)       r.detail = where + " · not tried yet";
         else if (cov == 0) { r.detail = where + " · covers none of these channels"; r.warn = 1; }
         else               r.detail = where + " · covers " + std::to_string(cov) + " of " +
                                       std::to_string(n) + " channels";
-        if (u == inUse) { r.badge = "IN USE"; r.live = 1; }
+        if (u == inUse) { r.badge = evo_tr("IN USE"); r.live = 1; }
         if (r.on) focus = (int)pb.rows.size();
         pb.rows.push_back(r);
     }
 
     PanelBuild::Row none;
-    none.id = "guide:none"; none.title = "None"; none.radio = 1; none.on = (pin == "none");
-    none.detail = "Show no guide for this playlist";
+    none.id = "guide:none"; none.title = evo_tr("None"); none.radio = 1; none.on = (pin == "none");
+    none.detail = evo_tr("Show no guide for this playlist");
     if (none.on) focus = (int)pb.rows.size();
     pb.rows.push_back(none);
 
     PanelBuild::Row url;
-    url.id = "guide:url"; url.title = "Enter guide address…";
-    url.detail = "Web address of an XMLTV guide";
+    url.id = "guide:url"; url.title = evo_tr("Enter guide address…");
+    url.detail = evo_tr("Web address of an XMLTV guide");
     url.icon = "/assets/icons/icon_keyboard.png"; url.chevron = 1;
     pb.rows.push_back(url);
 
-    pb.show("OPTIONS  ›  ", "CHANNEL GUIDE", "Channel guide", "For " + pl,
-            "Guides are not part of a playlist.",
-            "Pick one once and EVO remembers it for this playlist. Put .xml guides on your "
-            "USB stick and they show up here.",
-            "USE THIS GUIDE", "BACK", focus);
+    pb.show("OPTIONS  ›  ", evo_tr("CHANNEL GUIDE"), evo_tr("Channel guide"), evo_tr("For ") + pl,
+            evo_tr("Guides are not part of a playlist."),
+            evo_tr("Pick one once and EVO remembers it for this playlist. Put .xml guides on your ")
+            evo_tr("USB stick and they show up here."),
+            evo_tr("USE THIS GUIDE"), evo_tr("BACK"), focus);
 }
 
 bool ProviderHostScreen::toggleFocusedFavorite()
@@ -2294,12 +2295,12 @@ bool ProviderHostScreen::toggleFocusedFavorite()
             if (idx >= 0) {
                 favorites_remove(favorite_files[idx].path);
                 favorites_save();
-                toast("FAVORITES", "Removed from favorites");
+                toast(evo_tr("FAVORITES"), evo_tr("Removed from favorites"));
                 evo_feedback(EVO_FB_CANCEL);
             } else {
                 favorites_add(url ? url : c->title, c->title, 0.0);
                 favorites_save();
-                toast("FAVORITES", "Added to favorites");
+                toast(evo_tr("FAVORITES"), evo_tr("Added to favorites"));
                 evo_feedback(EVO_FB_CONFIRM);
             }
         };
@@ -2335,7 +2336,7 @@ void ProviderHostScreen::openRowsPanel(const evo_provider_t* p, const char* item
     int rc = p->panel(item, kind, [](int ok, const evo_provider_row_t* rows, int count, void* ud) {
         auto* c = static_cast<RowsCtx*>(ud);
         if (!ok || count <= 0) {
-            toast("OPTIONS", "Nothing to show");
+            toast(evo_tr("OPTIONS"), evo_tr("Nothing to show"));
             delete c;
             return;
         }
@@ -2349,11 +2350,11 @@ void ProviderHostScreen::openRowsPanel(const evo_provider_t* p, const char* item
             if (c->kind == "details") {
                 /* the facts get an icon; every other row is a person: a headshot, or a letter */
                 static const struct { const char* title; const char* icon; } kIcons[] = {
-                    { "Rating", "/assets/icons/icon_favorites.png" },
-                    { "Genres", "/assets/icons/icon_palette.png" },
+                    { evo_tr("Rating"), "/assets/icons/icon_favorites.png" },
+                    { evo_tr("Genres"), "/assets/icons/icon_palette.png" },
                     { "Director", "/assets/icons/icon_armchair.png" },
-                    { "Studio", "/assets/icons/icon_tv.png" },
-                    { "Tagline", "/assets/icons/icon_type.png" },
+                    { evo_tr("Studio"), "/assets/icons/icon_tv.png" },
+                    { evo_tr("Tagline"), "/assets/icons/icon_type.png" },
                 };
                 for (const auto& k : kIcons)
                     if (r.title == k.title) r.icon = k.icon;
@@ -2366,11 +2367,11 @@ void ProviderHostScreen::openRowsPanel(const evo_provider_t* p, const char* item
             pb.rows.push_back(r);
         }
         const bool info = c->kind == "details";
-        pb.show("OPTIONS  ›  ", info ? "DETAILS" : "BROWSE", c->title, "", "", "",
-                info ? "" : "SELECT", "BACK", 0);
+        pb.show("OPTIONS  ›  ", info ? evo_tr("DETAILS") : evo_tr("BROWSE"), c->title, "", "", "",
+                info ? "" : evo_tr("SELECT"), evo_tr("BACK"), 0);
         delete c;
     }, ctx);
-    if (rc != 0) { toast("OPTIONS", "Could not reach the server"); delete ctx; }
+    if (rc != 0) { toast(evo_tr("OPTIONS"), evo_tr("Could not reach the server")); delete ctx; }
 }
 
 void ProviderHostScreen::openItemMenu(const evo_provider_t* p)
@@ -2390,14 +2391,14 @@ void ProviderHostScreen::openItemMenu(const evo_provider_t* p)
     PanelBuild::Row r;
     if (p->item_action) {
         r.id = "item:played";
-        r.title = m_itemPlayed ? "Mark as unwatched" : "Mark as watched";
+        r.title = m_itemPlayed ? evo_tr("Mark as unwatched") : evo_tr("Mark as watched");
         r.detail = std::string("On ") + p->name;
         r.icon = "/assets/icons/icon_recent_files.png";
         pb.rows.push_back(r);
 
         r = PanelBuild::Row();
         r.id = "item:fav";
-        r.title = m_itemFav ? "Remove from favourites" : "Add to favourites";
+        r.title = m_itemFav ? evo_tr("Remove from favourites") : evo_tr("Add to favourites");
         r.detail = std::string("On ") + p->name;
         r.icon = "/assets/icons/icon_favorites.png";
         pb.rows.push_back(r);
@@ -2406,24 +2407,24 @@ void ProviderHostScreen::openItemMenu(const evo_provider_t* p)
     if (p->panel) {
         r = PanelBuild::Row();
         r.id = "item:details";
-        r.title = "Details & cast";
-        r.detail = "Rating, genres, director, actors";
+        r.title = evo_tr("Details & cast");
+        r.detail = evo_tr("Rating, genres, director, actors");
         r.icon = "/assets/icons/icon_activity.png";
         r.chevron = 1;
         pb.rows.push_back(r);
         if (m_itemId.rfind("i:", 0) == 0 || m_itemId.rfind("ser:", 0) == 0) {
             r = PanelBuild::Row();
             r.id = "item:similar";
-            r.title = "Similar titles";
-            r.detail = "More like this";
+            r.title = evo_tr("Similar titles");
+            r.detail = evo_tr("More like this");
             r.icon = "/assets/icons/icon_folder.png";
             pb.rows.push_back(r);
         }
         if (std::strncmp(evo_rmlui_provider_current_parent(), "lib:", 4) == 0) {
             r = PanelBuild::Row();
             r.id = "item:browse";
-            r.title = "Sort, filter & genre";
-            r.detail = "For this library";
+            r.title = evo_tr("Sort, filter & genre");
+            r.detail = evo_tr("For this library");
             r.icon = "/assets/icons/icon_activity.png";
             r.chevron = 1;
             pb.rows.push_back(r);
@@ -2433,8 +2434,8 @@ void ProviderHostScreen::openItemMenu(const evo_provider_t* p)
     if (p->item_action) {
         r = PanelBuild::Row();
         r.id = "item:transcode";
-        r.title = "Server transcoding";
-        r.detail = "Flip between only-when-needed and always";
+        r.title = evo_tr("Server transcoding");
+        r.detail = evo_tr("Flip between only-when-needed and always");
         r.icon = "/assets/icons/icon_activity.png";
         pb.rows.push_back(r);
     }
@@ -2442,12 +2443,12 @@ void ProviderHostScreen::openItemMenu(const evo_provider_t* p)
     if (!evo_rmlui_provider_get_focused_is_folder()) {
         r = PanelBuild::Row();
         r.id = "item:evofav";
-        r.title = "EVO favourites";
-        r.detail = "Keep it on this console";
+        r.title = evo_tr("EVO favourites");
+        r.detail = evo_tr("Keep it on this console");
         r.icon = "/assets/icons/icon_favorites.png";
         pb.rows.push_back(r);
     }
-    pb.show("", "OPTIONS", m_itemTitle, p->name, "", "", "SELECT", "CLOSE", 0);
+    pb.show("", evo_tr("OPTIONS"), m_itemTitle, p->name, "", "", evo_tr("SELECT"), evo_tr("CLOSE"), 0);
 }
 
 void ProviderHostScreen::applyChoice(const std::string& id)
@@ -2458,13 +2459,13 @@ void ProviderHostScreen::applyChoice(const std::string& id)
         const std::string rid = id.substr(4);
         if (!ip || rid.empty()) return;
         if (rid.rfind("panel:", 0) == 0) {
-            openRowsPanel(ip, m_rowsItem.c_str(), rid.c_str() + 6, "Genre");
+            openRowsPanel(ip, m_rowsItem.c_str(), rid.c_str() + 6, evo_tr("Genre"));
             return;
         }
         evo_rmlui_provider_hide_panel();
         if (!ip->item_action) return;
         ip->item_action(m_rowsItem.c_str(), rid.c_str(), [](int ok, const char* msg, void*) {
-            if (msg) toast("BROWSE", msg);
+            if (msg) toast(evo_tr("BROWSE"), msg);
             if (ok) evo_rmlui_provider_reload();
         }, nullptr);
         return;
@@ -2479,7 +2480,7 @@ void ProviderHostScreen::applyChoice(const std::string& id)
     if (id == "item:similar") {
         evo_rmlui_provider_hide_panel();
         const std::string level = "sim:" + m_itemId;
-        evo_rmlui_provider_open_level(level.c_str(), ("Like " + m_itemTitle).c_str());
+        evo_rmlui_provider_open_level(level.c_str(), (evo_tr("Like ") + m_itemTitle).c_str());
         return;
     }
     if (id.rfind("item:", 0) == 0) {
@@ -2490,16 +2491,16 @@ void ProviderHostScreen::applyChoice(const std::string& id)
         const bool played = id == "item:played";
         const char* action = id == "item:transcode" ? "transcode" : played ? (m_itemPlayed ? "unplayed" : "played")
                                     : (m_itemFav ? "unfav" : "fav");
-        auto* ctx = new ActionCtx{played ? (m_itemPlayed ? "Marked as unwatched" : "Marked as watched")
-                                         : (m_itemFav ? "Removed from favourites" : "Added to favourites")};
+        auto* ctx = new ActionCtx{played ? (m_itemPlayed ? evo_tr("Marked as unwatched") : evo_tr("Marked as watched"))
+                                         : (m_itemFav ? evo_tr("Removed from favourites") : evo_tr("Added to favourites"))};
         int rc = ip->item_action(m_itemId.c_str(), action, [](int ok, const char* msg, void* ud) {
             auto* c = static_cast<ActionCtx*>(ud);
-            toast("OPTIONS", ok ? (msg ? msg : c->done.c_str()) : "The server did not accept that");
+            toast(evo_tr("OPTIONS"), ok ? (msg ? msg : c->done.c_str()) : evo_tr("The server did not accept that"));
             evo_feedback(ok ? EVO_FB_CONFIRM : EVO_FB_CANCEL);
             if (ok) evo_rmlui_provider_reload();
             delete c;
         }, ctx);
-        if (rc != 0) { toast("OPTIONS", "Could not reach the server"); delete ctx; }
+        if (rc != 0) { toast(evo_tr("OPTIONS"), evo_tr("Could not reach the server")); delete ctx; }
         return;
     }
     if (id == "xt:account") {
@@ -2526,7 +2527,7 @@ void ProviderHostScreen::applyChoice(const std::string& id)
         if (target && target[0]) {
             openRowsPanel(ip, target, "browse", "Sort & filter");
         } else {
-            toast("BROWSE", "Sort & filter is available in a library");
+            toast(evo_tr("BROWSE"), "Sort & filter is available in a library");
         }
     } else if (id == "menu:open_lib") {
         evo_rmlui_provider_hide_panel();
@@ -2547,7 +2548,7 @@ void ProviderHostScreen::applyChoice(const std::string& id)
         evo_rmlui_provider_hide_panel();
         const evo_provider_t* ip = evo_provider_find(m_providerId.c_str());
         if (ip && ip->sign_out) ip->sign_out();
-        toast(ip ? ip->name : "Provider", "Signed out");
+        toast(ip ? ip->name : "Provider", evo_tr("Signed out"));
         evo_rmlui_provider_show_setup();
     } else if (id == "menu:playlist") {
         evo_rmlui_provider_hide_panel();
@@ -2557,23 +2558,23 @@ void ProviderHostScreen::applyChoice(const std::string& id)
     } else if (id == "menu:refresh") {
         provider_iptv_refresh_guide();
         evo_rmlui_provider_hide_panel();
-        toast("LIVE TV", "Refreshing the guide...");
+        toast(evo_tr("LIVE TV"), evo_tr("Refreshing the guide..."));
     } else if (id == "guide:url") {
         const std::string pin = provider_iptv_pinned_guide();
-        evo_keyboard_open("Guide address (XMLTV, http(s)://...)",
+        evo_keyboard_open(evo_tr("Guide address (XMLTV, http(s)://...)"),
                           (!pin.empty() && pin[0] != '/' && pin != "none") ? pin.c_str() : "https://",
                           512, &ProviderHostScreen::OnGuideSubmitted, this);
     } else if (id.rfind("guide:", 0) == 0) {
         std::string choice = id.substr(6);
         std::string pinv = choice == "auto" ? std::string() : choice;
         if (provider_iptv_pin_guide(pinv.c_str()) != 0) {
-            toast("LIVE TV", "Open a playlist first");
+            toast(evo_tr("LIVE TV"), evo_tr("Open a playlist first"));
             return;
         }
         evo_rmlui_provider_hide_panel();
-        toast("LIVE TV", choice == "auto" ? "Guide: automatic"
-                       : choice == "none" ? "Guide turned off for this playlist"
-                       : ("Guide: " + guideLabel(choice)).c_str());
+        toast(evo_tr("LIVE TV"), choice == "auto" ? evo_tr("Guide: automatic")
+                       : choice == "none" ? evo_tr("Guide turned off for this playlist")
+                       : (evo_tr("Guide: ") + guideLabel(choice)).c_str());
         evo_rmlui_provider_reload();
     }
 }
@@ -2582,7 +2583,7 @@ void ProviderHostScreen::openSourceEditor()
 {
     const evo_provider_t* p = evo_provider_find(m_providerId.c_str());
     if (!p || !(p->caps & EVO_PROVIDER_CAP_CONFIG) || !p->get_source) {
-        toast("PROVIDERS", "This provider has no playlist to set");
+        toast(evo_tr("PROVIDERS"), evo_tr("This provider has no playlist to set"));
         return;
     }
 
@@ -2615,11 +2616,11 @@ void ProviderHostScreen::openSourceKeyboard(const std::string& initial, bool add
 
     char title[96];
     if (addNuvioAddon)
-        std::snprintf(title, sizeof title, "Add a Nuvio addon");
+        std::snprintf(title, sizeof title, evo_tr("Add a Nuvio addon"));
     else if (p->caps & EVO_PROVIDER_CAP_WEBUI)
         std::snprintf(title, sizeof title, "%s server (http(s)://host:port)", p->name);
     else if (p->ui_embedded)
-        std::snprintf(title, sizeof title, "Add a Stremio addon");
+        std::snprintf(title, sizeof title, evo_tr("Add a Stremio addon"));
     else
         std::snprintf(title, sizeof title, "%s playlist URL (clear to reset)", p->name);
 
@@ -2708,7 +2709,7 @@ void ProviderHostScreen::browseUsb()
 {
     const evo_provider_t* p = evo_provider_find(m_providerId.c_str());
     if (!p || !(p->caps & EVO_PROVIDER_CAP_CONFIG) || !p->set_source) {
-        toast("PROVIDERS", "This provider has no playlist to set");
+        toast(evo_tr("PROVIDERS"), evo_tr("This provider has no playlist to set"));
         return;
     }
 
@@ -2716,21 +2717,21 @@ void ProviderHostScreen::browseUsb()
     std::vector<std::string> playlists = scanUsbPlaylists();
 
     if (playlists.empty()) {
-        toast("USB SCAN", "No M3U files found on USB");
-        evo_rmlui_provider_set_status("No .m3u or .m3u8 files found on USB drive (/mnt/usb0, /mnt/usb1). Insert a USB drive with an M3U playlist.", 1);
+        toast(evo_tr("USB SCAN"), evo_tr("No M3U files found on USB"));
+        evo_rmlui_provider_set_status(evo_tr("No .m3u or .m3u8 files found on USB drive (/mnt/usb0, /mnt/usb1). Insert a USB drive with an M3U playlist."), 1);
         return;
     }
 
     if (playlists.size() == 1) {
         const std::string& path = playlists[0];
         if (p->set_source(path.c_str()) != 0) {
-            toast("PROVIDERS", "Failed to load playlist from USB");
+            toast(evo_tr("PROVIDERS"), evo_tr("Failed to load playlist from USB"));
             return;
         }
         evo_provider_set_enabled(p->id, 1);
         size_t last_slash = path.find_last_of("/\\");
         std::string fname = (last_slash != std::string::npos) ? path.substr(last_slash + 1) : path;
-        toast("IPTV USB", ("Loaded " + fname).c_str());
+        toast("IPTV USB", (evo_tr("Loaded ") + fname).c_str());
 
         /* Reopen provider so catalog is reloaded from USB */
         std::string id = m_providerId;
@@ -2758,10 +2759,10 @@ void ProviderHostScreen::startSelected()
                 m_resolving = false;
                 char why[256];
                 const bool have = evo_failure_reason(why, sizeof why) != 0;
-                toast("STREAM", have ? why : "That item could not be played");
+                toast(evo_tr("STREAM"), have ? why : evo_tr("That item could not be played"));
                 evo_rmlui_provider_set_tuning(0);
                 evo_rmlui_provider_set_loading(0, "");
-                evo_rmlui_provider_set_status(have ? why : "Failed to resolve stream for channel", 1);
+                evo_rmlui_provider_set_status(have ? why : evo_tr("Failed to resolve stream for channel"), 1);
             }
         }
         return;
@@ -2819,8 +2820,8 @@ void ProviderHostScreen::proceedTunePending()
     char msg[128];
     const evo_provider_t* tp = evo_provider_find(g_pending.provider);
     const bool live = tp && (tp->caps & EVO_PROVIDER_CAP_LIVE);
-    std::snprintf(msg, sizeof(msg), live ? "Tuning %s..." : "Opening %s...", g_pending.title);
-    toast(live ? "LIVE TV" : (tp ? tp->name : "PROVIDER"), msg);
+    std::snprintf(msg, sizeof(msg), live ? evo_tr("Tuning %s...") : evo_tr("Opening %s..."), g_pending.title);
+    toast(live ? evo_tr("LIVE TV") : (tp ? tp->name : evo_tr("PROVIDER")), msg);
     evo_rmlui_provider_set_tuning(1);
     evo_rmlui_provider_set_loading(1, msg);
 }
@@ -2839,11 +2840,11 @@ void ProviderHostScreen::update(double deltaMs)
             const evo_provider_t* p = evo_provider_find(m_providerId.c_str());
             if (rc > 0) {
                 EVO_LOGI("provider", "discovery found %s for '%s'", addr, m_providerId.c_str());
-                toast(p ? p->name : "PROVIDER", "Found a server - press Triangle to use it");
+                toast(p ? p->name : evo_tr("PROVIDER"), evo_tr("Found a server - press Triangle to use it"));
                 openSourceKeyboard(addr);
             } else {
                 EVO_LOGW("provider", "discovery found nothing for '%s'", m_providerId.c_str());
-                toast(p ? p->name : "PROVIDER", "No server found - type its address");
+                toast(p ? p->name : evo_tr("PROVIDER"), evo_tr("No server found - type its address"));
                 openSourceKeyboard("http://");
             }
         }
@@ -2862,7 +2863,7 @@ void ProviderHostScreen::update(double deltaMs)
             m_web = false;
             m_webSeen = false;
             const evo_provider_t* p = evo_provider_find(m_providerId.c_str());
-            toast(p ? p->name : "PROVIDER", err);
+            toast(p ? p->name : evo_tr("PROVIDER"), err);
             enterPicker();
         } else if (evo_webui_session_active()) {
             m_webSeen = true;
@@ -2885,7 +2886,7 @@ void ProviderHostScreen::update(double deltaMs)
     if (const evo_provider_t* sp = evo_provider_find(m_providerId.c_str())) {
         if (sp->needs_sign_in && sp->sign_in && sp->needs_sign_in()) {
             EVO_LOGW("provider", "'%s' session rejected - back to sign-in", m_providerId.c_str());
-            toast(sp->name, "Please sign in again");
+            toast(sp->name, evo_tr("Please sign in again"));
             evo_rmlui_provider_close();
             m_opened = false;
             beginSignIn();
@@ -2910,7 +2911,7 @@ void ProviderHostScreen::update(double deltaMs)
     if (m_providerId == "iptv") {
         char note[160];
         if (provider_iptv_take_guide_notice(note, sizeof note))
-            toast("LIVE TV", (std::string(note) + " · change in Options").c_str());
+            toast(evo_tr("LIVE TV"), (std::string(note) + " · change in Options").c_str());
     }
 
     if (g_start_running && g_start_done) {
@@ -2947,7 +2948,7 @@ void ProviderHostScreen::update(double deltaMs)
                     std::snprintf(msg, sizeof(msg), "%s did not open: %s", bad.label, why);
                 else
                     std::snprintf(msg, sizeof(msg), "%s did not open - pick another", bad.label);
-                toast("STREAM", msg);
+                toast(evo_tr("STREAM"), msg);
                 EVO_LOGW("provider", "chosen stream %d failed (%s) - back to the list",
                        g_pending.active_choice, bad.url);
                 evo_rmlui_provider_set_tuning(0);
@@ -2963,9 +2964,9 @@ void ProviderHostScreen::update(double deltaMs)
                        g_pending.active_choice - 1, g_pending.active_choice,
                        g_pending.choices[g_pending.active_choice].url);
                 char retry_msg[128];
-                std::snprintf(retry_msg, sizeof(retry_msg), "Connecting to backup (%s)...",
+                std::snprintf(retry_msg, sizeof(retry_msg), evo_tr("Connecting to backup (%s)..."),
                               g_pending.choices[g_pending.active_choice].label);
-                toast("STREAM", retry_msg);
+                toast(evo_tr("STREAM"), retry_msg);
                 evo_rmlui_provider_set_status(retry_msg, 0);
 
                 launch_choice(g_pending.active_choice);
@@ -2974,7 +2975,7 @@ void ProviderHostScreen::update(double deltaMs)
             evo_rmlui_provider_set_tuning(0);
             evo_rmlui_provider_set_loading(0, "");
             evo_rmlui_provider_set_status(have_why ? why
-                                          : "Stream unavailable or connection timed out", 1);
+                                          : evo_tr("Stream unavailable or connection timed out"), 1);
         }
     }
 
@@ -3057,30 +3058,30 @@ void ProviderHostScreen::renderResumePrompt(uint32_t* framebuffer, int width, in
 {
     evo_rmlui_dialog_params_t dlg;
     std::memset(&dlg, 0, sizeof(dlg));
-    dlg.eyebrow = "RESUME";
-    dlg.title = "Continue from previous position?";
+    dlg.eyebrow = evo_tr("RESUME");
+    dlg.title = evo_tr("Continue from previous position?");
     static char detailBuf[128];
     int pos = static_cast<int>(g_pending.resume_sec);
     int ph = pos / 3600, pm = (pos % 3600) / 60, ps = pos % 60;
     if (ph > 0) {
         std::snprintf(detailBuf, sizeof(detailBuf), "STOPPED AT %02d:%02d:%02d", ph, pm, ps);
     } else {
-        std::snprintf(detailBuf, sizeof(detailBuf), "STOPPED AT %02d:%02d", pm, ps);
+        std::snprintf(detailBuf, sizeof(detailBuf), evo_tr("STOPPED AT %02d:%02d"), pm, ps);
     }
     dlg.detail = detailBuf;
     dlg.progress_pct = -1.0;
     dlg.action_count = 3;
     dlg.focused_action = m_resumePromptButton;
 
-    dlg.actions[0].label = "CONTINUE";
+    dlg.actions[0].label = evo_tr("CONTINUE");
     dlg.actions[0].icon_path = "../icons/btn_cross.png";
     dlg.actions[0].is_primary = (m_resumePromptButton == 0) ? 1 : 0;
 
-    dlg.actions[1].label = "RESTART";
+    dlg.actions[1].label = evo_tr("RESTART");
     dlg.actions[1].icon_path = "../icons/btn_square.png";
     dlg.actions[1].is_primary = (m_resumePromptButton == 1) ? 1 : 0;
 
-    dlg.actions[2].label = "CANCEL";
+    dlg.actions[2].label = evo_tr("CANCEL");
     dlg.actions[2].icon_path = "../icons/btn_circle.png";
     dlg.actions[2].is_primary = (m_resumePromptButton == 2) ? 1 : 0;
 
@@ -3117,7 +3118,7 @@ void ProviderHostScreen::beginSignIn()
         if (p->qc_start(&ProviderHostScreen::OnQcCode, this) == 0) return;
         if (!p->sign_in) {
             m_signIn = SignIn::None;
-            toast(p->name, "Could not reach the server");
+            toast(p->name, evo_tr("Could not reach the server"));
             return;
         }
     }
@@ -3153,10 +3154,10 @@ void ProviderHostScreen::OnQcCode(int ok, const char* code, void* ud)
 
         if (provider && !provider->sign_in) {
             self->m_signIn = SignIn::QcWait;
-            self->m_qcCode = "ERROR";
+            self->m_qcCode = evo_tr("ERROR");
             self->m_qcNextPollMs = qc_now_ms() + 60 * 60 * 1000;
             self->m_qcDeadlineMs = qc_now_ms() + 60 * 60 * 1000;
-            toast(provider->name, "Could not request pairing code");
+            toast(provider->name, evo_tr("Could not request pairing code"));
             return;
         }
 
@@ -3186,7 +3187,7 @@ void ProviderHostScreen::OnQcPoll(int state, const char* msg, void* ud)
     self->m_qcCode.clear();
     EVO_LOGI("provider", "quick connect for '%s' -> %s (%s)", self->m_providerId.c_str(),
            state > 0 ? "signed in" : "failed", msg ? msg : "");
-    toast(p ? p->name : "PROVIDER", msg && msg[0] ? msg : (state > 0 ? "Signed in" : "Quick Connect failed"));
+    toast(p ? p->name : evo_tr("PROVIDER"), msg && msg[0] ? msg : (state > 0 ? evo_tr("Signed in") : evo_tr("Quick Connect failed")));
     if (state > 0) {
         self->openProvider(self->m_providerId);
     }
@@ -3222,10 +3223,10 @@ void ProviderHostScreen::renderQuickConnect(uint32_t* framebuffer, int width, in
     params.section = EVO_SECTION_EMBY;
     const evo_provider_t* p = evo_provider_find(m_providerId.c_str());
     static char title[64], hint[160], code[16];
-    std::snprintf(title, sizeof title, "SIGN IN TO %s", p ? p->name : "THE SERVER");
+    std::snprintf(title, sizeof title, evo_tr("SIGN IN TO %s"), p ? p->name : evo_tr("THE SERVER"));
     params.title = title;
-    params.subtitle = m_providerId == "addons" ? "Link this console - no password needed"
-                                               : "Quick Connect - no password needed";
+    params.subtitle = m_providerId == "addons" ? evo_tr("Link this console - no password needed")
+                                               : evo_tr("Quick Connect - no password needed");
     params.is_empty = 1;
     if (m_qcCode.size() == 6)
         std::snprintf(code, sizeof code, "%.3s %.3s", m_qcCode.c_str(), m_qcCode.c_str() + 3);
@@ -3234,7 +3235,7 @@ void ProviderHostScreen::renderQuickConnect(uint32_t* framebuffer, int width, in
     params.empty_title = code;
     if (m_providerId == "plex") {
     std::snprintf(hint, sizeof hint,
-                  "On your phone or computer, visit plex.tv/link and enter this code.");
+                  evo_tr("On your phone or computer, visit plex.tv/link and enter this code."));
     } else if (m_providerId == "addons") {
     std::snprintf(hint, sizeof hint,
                   "On a phone or computer signed in to Stremio, open link.stremio.com and enter this code.");
@@ -3248,13 +3249,13 @@ void ProviderHostScreen::renderQuickConnect(uint32_t* framebuffer, int width, in
     if (m_providerId == "plex" || m_providerId == "addons") {
     params.hint_count = 1;
     params.hints[0].glyph_path = "../icons/btn_circle.png";
-    params.hints[0].label = "CANCEL";
+    params.hints[0].label = evo_tr("CANCEL");
 	} else {
 		params.hint_count = 2;
 		params.hints[0].glyph_path = "../icons/btn_square.png";
-		params.hints[0].label = "USE PASSWORD";
+		params.hints[0].label = evo_tr("USE PASSWORD");
 		params.hints[1].glyph_path = "../icons/btn_circle.png";
-		params.hints[1].label = "CANCEL";
+		params.hints[1].label = evo_tr("CANCEL");
 	}
     evo_rmlui_update_list(&params);
     evo_rmlui_render_list(framebuffer, width, height);
@@ -3292,8 +3293,8 @@ void ProviderHostScreen::OnSignInPass(const char* text, void* ud)
     if (rc != 0) {
         self->m_signIn = SignIn::None;
         char why[256];
-        toast(p ? p->name : "PROVIDER",
-              evo_failure_reason(why, sizeof why) ? why : "Could not reach the server");
+        toast(p ? p->name : evo_tr("PROVIDER"),
+              evo_failure_reason(why, sizeof why) ? why : evo_tr("Could not reach the server"));
     }
 }
 
@@ -3308,7 +3309,7 @@ void ProviderHostScreen::OnSignInDone(int ok, const char* msg, void* ud)
     char why[256];
     const char* shown = msg && msg[0] ? msg : nullptr;
     if (!shown && !ok && evo_failure_reason(why, sizeof why)) shown = why;
-    toast(p ? p->name : "PROVIDER", shown ? shown : (ok ? "Signed in" : "Sign-in failed"));
+    toast(p ? p->name : evo_tr("PROVIDER"), shown ? shown : (ok ? evo_tr("Signed in") : evo_tr("Sign-in failed")));
     if (ok)
         self->openProvider(self->m_providerId);
 }
@@ -3325,7 +3326,7 @@ bool ProviderHostScreen::adoptChannelPlaylist(const char* url)
         return false;
     evo_provider_set_enabled(ip->id, ip->is_configured() ? 1 : 0);
     EVO_LOGI("provider", "the channel address is a playlist - loaded as the IPTV source");
-    toast("IPTV", "That link is a playlist - loading it as your channel list");
+    toast("IPTV", evo_tr("That link is a playlist - loading it as your channel list"));
 
     evo_rmlui_provider_set_tuning(0);
     evo_rmlui_provider_set_loading(0, "");
@@ -3345,7 +3346,7 @@ bool ProviderHostScreen::adoptChannelPlaylist(const char* url)
 void ProviderHostScreen::signInStep()
 {
     const evo_provider_t* p = evo_provider_find(m_providerId.c_str());
-    const char* name = p ? p->name : "Server";
+    const char* name = p ? p->name : evo_tr("Server");
     char title[96];
     switch (m_signIn) {
     case SignIn::QcWait: {
@@ -3358,7 +3359,7 @@ void ProviderHostScreen::signInStep()
             }
             m_signIn = SignIn::None;
             m_qcCode.clear();
-            toast(name, "The code expired - press X to get a new one");
+            toast(name, evo_tr("The code expired - press X to get a new one"));
             break;
         }
         if (now >= m_qcNextPollMs && p && p->qc_poll) {
@@ -3377,7 +3378,7 @@ void ProviderHostScreen::signInStep()
                           &ProviderHostScreen::OnSignInUser, this);
         break;
     case SignIn::OpenPass:
-        std::snprintf(title, sizeof title, "Password for %s (empty if none)", m_signInUser.c_str());
+        std::snprintf(title, sizeof title, evo_tr("Password for %s (empty if none)"), m_signInUser.c_str());
         m_signIn = SignIn::Pass;
         evo_keyboard_open(title, "", 63, &ProviderHostScreen::OnSignInPass, this);
         evo_keyboard_mark_secret();

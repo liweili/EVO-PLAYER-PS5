@@ -22,6 +22,7 @@ extern char current_media_path[768];
 #include <cstring>
 #include <cctype>
 #include <algorithm>
+#include "evo_i18n.h"
 
 namespace evo {
 
@@ -63,8 +64,8 @@ void SubtitlePickerScreen::refreshTracks() {
     // 1. Subtitles OFF
     SubtitleTrackEntry offTrack;
     offTrack.trackId = -2;
-    offTrack.label = "SUBTITLES OFF";
-    offTrack.detail = "Disable subtitles";
+    offTrack.label = evo_tr("SUBTITLES OFF");
+    offTrack.detail = evo_tr("Disable subtitles");
     m_tracks.push_back(std::move(offTrack));
 
     // 2b. Multiple sidecars next to the movie (downloaded .en.srt, .sq.srt,
@@ -95,7 +96,7 @@ void SubtitlePickerScreen::refreshTracks() {
         SubtitleTrackEntry extTrack;
         extTrack.trackId = -1;
         extTrack.label = prospero_subtitle_external_label[0] ? prospero_subtitle_external_label
-                                                             : "EXTERNAL SRT";
+                                                             : evo_tr("EXTERNAL SRT");
         char cueBuf[48];
         std::snprintf(cueBuf, sizeof(cueBuf), "%s%d CUES",
                       prospero_subtitle_external_label[0] ? "ONLINE · " : "", prospero_subtitle_count);
@@ -128,7 +129,7 @@ void SubtitlePickerScreen::refreshTracks() {
 
             /* The language's own name ("Русский", "日本語") when it is known. */
             const char* native = (lang && lang->value) ? evo_language_native_name(lang->value) : nullptr;
-            std::string label = native ? native : (lang && lang->value) ? lang->value : "Track";
+            std::string label = native ? native : (lang && lang->value) ? lang->value : evo_tr("Track");
             if (title && title->value) {
                 label += " - ";
                 label += title->value;
@@ -145,7 +146,7 @@ void SubtitlePickerScreen::refreshTracks() {
             else if (cid == AV_CODEC_ID_MOV_TEXT)          detail = "MP4 TEXT";
             else {
                 const char* cn = avcodec_get_name(cid);
-                detail = cn ? cn : "EMBEDDED";
+                detail = cn ? cn : evo_tr("EMBEDDED");
                 for (auto& ch : detail) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
             }
             if (!prospero_embedded_subtitle_supported(cid) && !prospero_embedded_subtitle_is_bitmap(cid))
@@ -217,7 +218,7 @@ void SubtitlePickerScreen::refreshTracks() {
         } else if (wstatus == 3) {
             SubtitleTrackEntry row;
             row.trackId = kWebSearchTrack;
-            row.label = "NO SUBS FOUND";
+            row.label = evo_tr("NO SUBS FOUND");
             row.detail = evo_websub_stage();
             m_tracks.push_back(std::move(row));
             SubtitleTrackEntry searchRow;
@@ -254,7 +255,7 @@ void SubtitlePickerScreen::refreshTracks() {
     if (m_tracks.size() > 1) {
         SubtitleTrackEntry syncRow;
         syncRow.trackId = kAutoSyncTrack;
-        syncRow.label = "AUTO-SYNC";
+        syncRow.label = evo_tr("AUTO-SYNC");
         m_tracks.insert(m_tracks.begin() + 1, std::move(syncRow));
         if (m_activeTrackIndex >= 1) {
             ++m_activeTrackIndex;
@@ -314,7 +315,7 @@ void SubtitlePickerScreen::activateSelection() {
         if (!prospero_subtitle_load_file_quiet(path.c_str()) ||
             !prospero_subtitle_select_primary(-1)) {
             evo_feedback(EVO_FB_ERROR);
-            toast("SUBTITLES", "COULD NOT LOAD THAT FILE");
+            toast(evo_tr("SUBTITLES"), "COULD NOT LOAD THAT FILE");
             return;
         }
         std::snprintf(prospero_subtitle_external_label,
@@ -322,7 +323,7 @@ void SubtitlePickerScreen::activateSelection() {
                       m_tracks[m_selectedIndex].label.c_str());
         prospero_subtitle_use_external = 1;
         prospero_subtitle_enabled = 1;
-        toast("SUBTITLES", "EXTERNAL SRT SET");
+        toast(evo_tr("SUBTITLES"), "EXTERNAL SRT SET");
         refreshTracks();
         return;
     }
@@ -334,12 +335,12 @@ void SubtitlePickerScreen::activateSelection() {
          * stream): fall back to typing a name. */
         if (current_media_path[0]) {
             if (evo_websub_begin_search(current_media_path) != 0) {
-                toast("SUBTITLES", "A SEARCH IS ALREADY RUNNING");
+                toast(evo_tr("SUBTITLES"), "A SEARCH IS ALREADY RUNNING");
                 return;
             }
             m_lastWebStatus = 1;
             refreshTracks();
-            toast("SUBTITLES", "SEARCHING...");
+            toast(evo_tr("SUBTITLES"), "SEARCHING...");
         } else {
             evo_keyboard_open("SEARCH SUBTITLES ONLINE", "", 96,
                               &SubtitlePickerScreen::OnWebSearchSubmitted, this);
@@ -355,10 +356,10 @@ void SubtitlePickerScreen::activateSelection() {
         const int idx = kWebSubBase - trackId;
         if (evo_websub_fetch_async(idx) != 0) {
             evo_feedback(EVO_FB_ERROR);
-            toast("SUBTITLES", "A DOWNLOAD IS ALREADY RUNNING");
+            toast(evo_tr("SUBTITLES"), "A DOWNLOAD IS ALREADY RUNNING");
             return;
         }
-        toast("SUBTITLES", "DOWNLOADING...");
+        toast(evo_tr("SUBTITLES"), "DOWNLOADING...");
         return;
     }
 
@@ -391,19 +392,19 @@ void SubtitlePickerScreen::activateSelection() {
         // when it lands (PlayerScreen::update -> pumpOnlineSubtitles).
         if (evo_osubs_fetch_async(kOnlineBase - trackId) != 0) {
             evo_feedback(EVO_FB_ERROR);
-            toast("SUBTITLES", "A DOWNLOAD IS ALREADY RUNNING");
+            toast(evo_tr("SUBTITLES"), "A DOWNLOAD IS ALREADY RUNNING");
             return;
         }
-        toast("SUBTITLES", "DOWNLOADING...");
+        toast(evo_tr("SUBTITLES"), "DOWNLOADING...");
     } else if (trackId == -2) {
         // Off
         prospero_subtitle_enabled = 0;
-        toast("SUBTITLES", "OFF");
+        toast(evo_tr("SUBTITLES"), evo_tr("OFF"));
     } else if (!prospero_subtitle_select_primary(trackId)) {
         evo_feedback(EVO_FB_ERROR);
         return;
     } else if (trackId == -1) {
-        toast("SUBTITLES", "EXTERNAL SRT");
+        toast(evo_tr("SUBTITLES"), evo_tr("EXTERNAL SRT"));
     }
     // An embedded track toasts its own language and codec as it opens.
 
@@ -455,7 +456,7 @@ void SubtitlePickerScreen::cycleSize() {
         prospero_subtitle_face = 2;              /* MEDIUM, the documented default */
     prospero_subtitle_face = (prospero_subtitle_face % PROSPERO_SUBTITLE_SIZES) + 1;
 
-    const char* names[] = { "SMALL", "MEDIUM", "LARGE", "EXTRA LARGE" };
+    const char* names[] = { evo_tr("SMALL"), evo_tr("MEDIUM"), "LARGE", "EXTRA LARGE" };
     toast("PRIMARY SIZE", names[prospero_subtitle_face - 1]);
     evo_feedback(EVO_FB_MOVE);
 }
@@ -465,7 +466,7 @@ void SubtitlePickerScreen::cycleSecondarySize() {
         prospero_secondary_face = 2;
     prospero_secondary_face = (prospero_secondary_face % PROSPERO_SUBTITLE_SIZES) + 1;
 
-    const char* names[] = { "SMALL", "MEDIUM", "LARGE", "EXTRA LARGE" };
+    const char* names[] = { evo_tr("SMALL"), evo_tr("MEDIUM"), "LARGE", "EXTRA LARGE" };
     toast("2ND SUBTITLE SIZE", names[prospero_secondary_face - 1]);
     evo_feedback(EVO_FB_MOVE);
 }
@@ -476,13 +477,13 @@ void SubtitlePickerScreen::OnWebSearchSubmitted(const char *text, void *userdata
     auto *self = static_cast<SubtitlePickerScreen *>(userdata);
     if (!self || !text || !text[0]) return;
     if (evo_websub_search_query(text) != 0) {
-        toast("SUBTITLES", "A SEARCH IS ALREADY RUNNING");
+        toast(evo_tr("SUBTITLES"), "A SEARCH IS ALREADY RUNNING");
         return;
     }
     self->refreshTracks();
     self->m_selectedIndex = 0;
     self->m_scrollOffset = 0;
-    toast("SUBTITLES", "SEARCHING...");
+    toast(evo_tr("SUBTITLES"), "SEARCHING...");
 }
 
 void SubtitlePickerScreen::rollRandomCues() {
@@ -514,13 +515,13 @@ bool SubtitlePickerScreen::handleInput(uint32_t pressed, uint32_t held, uint32_t
         if (pressed & PadButtons::Circle) {
             m_deleteMode = false;
             evo_feedback(EVO_FB_CANCEL);
-            toast("SUBTITLES", "DELETE MODE OFF");
+            toast(evo_tr("SUBTITLES"), "DELETE MODE OFF");
             return true;
         }
         if (pressed & PadButtons::R2) {
             m_deleteMode = false;
             evo_feedback(EVO_FB_CANCEL);
-            toast("SUBTITLES", "DELETE MODE OFF");
+            toast(evo_tr("SUBTITLES"), "DELETE MODE OFF");
             return true;
         }
         return true;
@@ -635,20 +636,20 @@ void SubtitlePickerScreen::deleteFocusedSubtitle() {
     if (loaded) {
         if (!prospero_subtitle_external_delete()) {
             evo_feedback(EVO_FB_ERROR);
-            toast("SUBTITLES", "NOTHING LOADED TO DELETE");
+            toast(evo_tr("SUBTITLES"), "NOTHING LOADED TO DELETE");
             return;
         }
     } else if (remove(path.c_str()) != 0) {
         evo_feedback(EVO_FB_ERROR);
-        toast("SUBTITLES", "COULD NOT DELETE THE FILE");
+        toast(evo_tr("SUBTITLES"), "COULD NOT DELETE THE FILE");
         return;
     }
     evo_feedback(EVO_FB_CONFIRM);
-    toast("SUBTITLES", "SUBTITLES DELETED");
+    toast(evo_tr("SUBTITLES"), "SUBTITLES DELETED");
     rebuildDeleteList();
     if (m_delList.empty()) {
         m_deleteMode = false;
-        toast("SUBTITLES", "DELETE MODE OFF - NOTHING MORE TO DELETE");
+        toast(evo_tr("SUBTITLES"), "DELETE MODE OFF - NOTHING MORE TO DELETE");
     }
     if (m_selectedIndex >= static_cast<int>(m_delList.size()))
         m_selectedIndex = static_cast<int>(m_delList.size()) - 1;
@@ -669,7 +670,7 @@ void SubtitlePickerScreen::update(double deltaMs) {
             rebuildDeleteList();
             if (m_delList.empty()) {
                 evo_feedback(EVO_FB_ERROR);
-                toast("SUBTITLES", "NO DOWNLOADED SUBS TO DELETE");
+                toast(evo_tr("SUBTITLES"), "NO DOWNLOADED SUBS TO DELETE");
             } else {
                 m_deleteMode = true;
                 m_selectedIndex = 0;
@@ -678,7 +679,7 @@ void SubtitlePickerScreen::update(double deltaMs) {
                 std::snprintf(msg, sizeof msg,
                               "DELETE MODE - %d TO DELETE, CROSS DELETES, CIRCLE CANCELS",
                               (int)m_delList.size());
-                toast("SUBTITLES", msg);
+                toast(evo_tr("SUBTITLES"), msg);
             }
         }
     } else {
@@ -695,9 +696,9 @@ void SubtitlePickerScreen::update(double deltaMs) {
     const int ws = mine ? evo_websub_status() : 0;
     if (ws != m_lastWebStatus) {
         if (m_lastWebStatus == 1 && ws == 2)
-            toast("SUBTITLES", evo_websub_stage());     /* "12 FOUND" */
+            toast(evo_tr("SUBTITLES"), evo_websub_stage());     /* "12 FOUND" */
         else if (m_lastWebStatus == 1 && ws == 3)
-            toast("SUBTITLES", "NO SUBS FOUND");
+            toast(evo_tr("SUBTITLES"), evo_tr("NO SUBS FOUND"));
         m_lastWebStatus = ws;
         const int keep = m_selectedIndex;
         refreshTracks();
@@ -716,17 +717,17 @@ void SubtitlePickerScreen::update(double deltaMs) {
         if (prospero_secondary_use_external)
             prospero_secondary_subtitle_select(PROSPERO_SECONDARY_NONE);
         if (prospero_subtitle_load_file_quiet(dpath) <= 0) {
-            toast("SUBTITLES", "THAT FILE HAS NO SUBTITLES");
+            toast(evo_tr("SUBTITLES"), "THAT FILE HAS NO SUBTITLES");
             return;
         }
         std::snprintf(prospero_subtitle_external_label,
                       sizeof prospero_subtitle_external_label, "%s",
-                      dlabel[0] ? dlabel : "WEB");
+                      dlabel[0] ? dlabel : evo_tr("WEB"));
         prospero_subtitle_use_external = 1;
         prospero_subtitle_enabled = 1;
         evo_feedback(EVO_FB_CONFIRM);
     } else if (dr < 0) {
-        toast("SUBTITLES", evo_websub_stage());
+        toast(evo_tr("SUBTITLES"), evo_websub_stage());
         return;
     }
 
@@ -742,7 +743,7 @@ void SubtitlePickerScreen::update(double deltaMs) {
             strcmp(ext_label, m_seenExtLabel) != 0) {
             char msg[128];
             std::snprintf(msg, sizeof msg, "%s LOADED", ext_label);
-            toast("SUBTITLES", msg);
+            toast(evo_tr("SUBTITLES"), msg);
         }
         m_seenExtCount = ext_count;
         m_seenExtActive = ext_active;
@@ -763,15 +764,15 @@ void SubtitlePickerScreen::render(uint32_t* framebuffer, int width, int height) 
                        ? (prospero_subtitle_face - 1) : 1;
     const int size2_idx = (prospero_secondary_face >= 1 && prospero_secondary_face <= PROSPERO_SUBTITLE_SIZES)
                         ? (prospero_secondary_face - 1) : 1;
-    const char* sizeNames[] = { "SMALL", "MEDIUM", "LARGE", "EXTRA LARGE" };
+    const char* sizeNames[] = { evo_tr("SMALL"), evo_tr("MEDIUM"), "LARGE", "EXTRA LARGE" };
     params.size_str = sizeNames[size_idx];
     params.size2_str = sizeNames[size2_idx];
 
     static char s_syncBuf[64];
     if (prospero_subtitle_delay_ms == 0) {
-        std::snprintf(s_syncBuf, sizeof(s_syncBuf), "SYNC: 0 ms");
+        std::snprintf(s_syncBuf, sizeof(s_syncBuf), evo_tr("SYNC: 0 ms"));
     } else {
-        std::snprintf(s_syncBuf, sizeof(s_syncBuf), "SYNC: %+d ms", prospero_subtitle_delay_ms);
+        std::snprintf(s_syncBuf, sizeof(s_syncBuf), evo_tr("SYNC: %+d ms"), prospero_subtitle_delay_ms);
     }
     if (prospero_subtitle_time_scale != 1.0) {
         // A framerate fix from AUTO-SYNC; the nudge still fine-tunes the offset.
@@ -788,7 +789,7 @@ void SubtitlePickerScreen::render(uint32_t* framebuffer, int width, int height) 
         if (prospero_secondary_delay_ms == 0)
             std::snprintf(s_sync2Buf, sizeof(s_sync2Buf), "2ND: 0 ms");
         else
-            std::snprintf(s_sync2Buf, sizeof(s_sync2Buf), "2ND: %+d ms", prospero_secondary_delay_ms);
+            std::snprintf(s_sync2Buf, sizeof(s_sync2Buf), evo_tr("2ND: %+d ms"), prospero_secondary_delay_ms);
         params.sync2_str = s_sync2Buf;
     } else {
         params.sync2_str = "";
@@ -809,8 +810,8 @@ void SubtitlePickerScreen::render(uint32_t* framebuffer, int width, int height) 
     params.cue_str = "";
 
     params.eyebrow = m_deleteMode ? "DELETE MODE - CROSS DELETES, CIRCLE CANCELS"
-                                  : "SUBTITLE CONFIGURATION";
-    params.title = m_deleteMode ? "DELETE SUBTITLES" : "SUBTITLE TRACKS";
+                                  : evo_tr("SUBTITLE CONFIGURATION");
+    params.title = m_deleteMode ? "DELETE SUBTITLES" : evo_tr("SUBTITLE TRACKS");
 
     /* DELETE MODE: the track list is replaced by everything EVO downloaded
      * for this movie, in red. */
@@ -865,9 +866,9 @@ void SubtitlePickerScreen::render(uint32_t* framebuffer, int width, int height) 
             current = false;
         params.tracks[i].is_current = current ? 1 : 0;
         // [PRIMARY] / [SECONDARY]: which line of dialogue each track is (#110).
-        params.tracks[i].tag = m_tracks[idx].isSecondary ? "SECONDARY"
+        params.tracks[i].tag = m_tracks[idx].isSecondary ? evo_tr("SECONDARY")
                              : (current && idx != 0 &&
-                                m_tracks[idx].trackId != kAutoSyncTrack) ? "PRIMARY" : "";
+                                m_tracks[idx].trackId != kAutoSyncTrack) ? evo_tr("PRIMARY") : "";
         if (m_tracks[idx].trackId == kLoadFileTrack) {
             params.tracks[i].is_current = 0;
             params.tracks[i].is_action = 1;

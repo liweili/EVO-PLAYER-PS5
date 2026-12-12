@@ -12,6 +12,7 @@
 #include <cmath>
 #include <cstdarg>
 #include <cstdio>
+#include "evo_i18n.h"
 
 namespace evo::kit
 {
@@ -38,12 +39,12 @@ constexpr float kCx = kStage.x + 418.0f;      /* the sweet spot */
 constexpr float kCy = kStage.y + 360.0f;
 
 const char *kActionLabel[EVO_RMLUI_SURROUND_ACTIONS] = {
-    "3D SOUND FIELD", "AUTO CALIBRATION (MIC)", "SPATIAL ORB - FREE ROAM", "360 ROTATION SWEEP",
-    "AUTO TEST 5.1",  "AUTO TEST 7.1",          "SPEAKER LAYOUT",          "SILENCE / STOP"};
+    evo_tr("3D SOUND FIELD"), evo_tr("AUTO CALIBRATION (MIC)"), evo_tr("SPATIAL ORB - FREE ROAM"), evo_tr("360 ROTATION SWEEP"),
+    evo_tr("AUTO TEST 5.1"),  evo_tr("AUTO TEST 7.1"),          evo_tr("SPEAKER LAYOUT"),          evo_tr("SILENCE / STOP")};
 const char *kActionSub[EVO_RMLUI_SURROUND_ACTIONS] = {
-    "INTERACTIVE SPATIAL AUDIO TEST", "DUALSENSE MICROPHONE CALIBRATION", "POSITIONING TEST",
-    "CIRCULAR SURROUND TEST",         "6-CHANNEL SEQUENCE",               "8-CHANNEL SEQUENCE",
-    "",                               "STOP ALL AUDIO OUTPUT"};
+    evo_tr("INTERACTIVE SPATIAL AUDIO TEST"), evo_tr("DUALSENSE MICROPHONE CALIBRATION"), evo_tr("POSITIONING TEST"),
+    evo_tr("CIRCULAR SURROUND TEST"),         evo_tr("6-CHANNEL SEQUENCE"),               evo_tr("8-CHANNEL SEQUENCE"),
+    "",                               evo_tr("STOP ALL AUDIO OUTPUT")};
 
 std::string fmt(const char *f, ...) __attribute__((format(printf, 1, 2)));
 std::string fmt(const char *f, ...)
@@ -128,8 +129,8 @@ void SurroundScreen::draw(DrawList &list, const Context &ctx) const
 
     /* header */
     draw_page_title(list, ctx, "Surround Sound Studio",
-                    fmt("%s \xC2\xB7 %s \xC2\xB7 48 KHZ \xC2\xB7 %s", is51 ? "5.1 SYSTEM" : "7.1 SYSTEM",
-                        is51 ? "6 CHANNELS" : "8 CHANNELS", is_120hz_ ? "120 HZ OUTPUT" : "60 HZ OUTPUT"),
+                    fmt("%s \xC2\xB7 %s \xC2\xB7 48 KHZ \xC2\xB7 %s", is51 ? evo_tr("5.1 SYSTEM") : evo_tr("7.1 SYSTEM"),
+                        is51 ? evo_tr("6 CHANNELS") : evo_tr("8 CHANNELS"), is_120hz_ ? evo_tr("120 HZ OUTPUT") : evo_tr("60 HZ OUTPUT")),
                     kOx + 2);
 
     draw_left(list, ctx);
@@ -146,27 +147,27 @@ void SurroundScreen::draw(DrawList &list, const Context &ctx) const
     auto add = [&](ui::Button b, const char *t) { hints[n++] = ui::Hint{b, t}; };
     if (v_cal)
     {
-        add(ui::Button::cross, p_.cal_phase == EVO_SURROUND_CAL_COMPLETE ? "Next" : "Start");
-        add(ui::Button::triangle, "Repeat");
-        add(ui::Button::square, "Apply");
-        add(ui::Button::circle, "Back");
+        add(ui::Button::cross, p_.cal_phase == EVO_SURROUND_CAL_COMPLETE ? evo_tr("Next") : evo_tr("Start"));
+        add(ui::Button::triangle, evo_tr("Repeat"));
+        add(ui::Button::square, evo_tr("Apply"));
+        add(ui::Button::circle, evo_tr("Back"));
     }
     else if (v_orb)
     {
-        add(ui::Button::cross, p_.tone_follow ? (p_.field_playing ? "Pause music" : "Play music") : "Test tone");
-        add(ui::Button::left_stick, "Move source");
-        add(ui::Button::l1, "Height");
-        add(ui::Button::triangle, "Change mode");
-        add(ui::Button::square, "Reset position");
-        add(ui::Button::circle, "Back");
+        add(ui::Button::cross, p_.tone_follow ? (p_.field_playing ? evo_tr("Pause music") : evo_tr("Play music")) : evo_tr("Test tone"));
+        add(ui::Button::left_stick, evo_tr("Move source"));
+        add(ui::Button::l1, evo_tr("Height"));
+        add(ui::Button::triangle, evo_tr("Change mode"));
+        add(ui::Button::square, evo_tr("Reset position"));
+        add(ui::Button::circle, evo_tr("Back"));
     }
     else
     {
-        add(ui::Button::cross, p_.selected_item >= EVO_RMLUI_SURROUND_ACTIONS ? "Test tone" : "Select");
-        add(ui::Button::dpad, "2D navigate");
+        add(ui::Button::cross, p_.selected_item >= EVO_RMLUI_SURROUND_ACTIONS ? evo_tr("Test tone") : evo_tr("Select"));
+        add(ui::Button::dpad, evo_tr("2D navigate"));
         add(ui::Button::square, "5.1 / 7.1");
-        add(ui::Button::triangle, "Silence");
-        add(ui::Button::circle, "Back");
+        add(ui::Button::triangle, evo_tr("Silence"));
+        add(ui::Button::circle, evo_tr("Back"));
     }
     draw_page_hints(list, fonts, hints, n);
 }
@@ -184,7 +185,7 @@ void SurroundScreen::draw_left(DrawList &list, const Context &ctx) const
     const int n_spk = std::min(p_.speaker_count, (int)EVO_RMLUI_SURROUND_SPEAKERS);
     const int running = v_cal ? 1 : (v_orb ? (p_.tone_follow ? 0 : 2) : -1);
 
-    label(list, fonts.semibold, "TESTS", kOx, kTop - 8, 16, pal.text_muted, Align::left, 1.6f);
+    label(list, fonts.semibold, evo_tr("TESTS"), kOx, kTop - 8, 16, pal.text_muted, Align::left, 1.6f);
     for (int i = 0; i < EVO_RMLUI_SURROUND_ACTIONS; ++i)
     {
         Rect r{kOx, kTop + i * 58.0f, 420, 52};
@@ -193,7 +194,7 @@ void SurroundScreen::draw_left(DrawList &list, const Context &ctx) const
         list.bordered_rect(r, page::kRadiusChip, focused ? Color::rgb(0xffcd00, 0.10f) : kPanel, focused ? 2.0f : 1.0f,
                            focused ? kYellow : (live ? kCyan : kEdge));
         label(list, fonts.semibold, kActionLabel[i], r.x + 18, r.y + 22, 17, focused || live ? kWhite : pal.text_muted);
-        std::string sub = (i == 6) ? std::string(is51 ? "CURRENT: 5.1 SURROUND" : "CURRENT: 7.1 SURROUND")
+        std::string sub = (i == 6) ? std::string(is51 ? evo_tr("CURRENT: 5.1 SURROUND") : evo_tr("CURRENT: 7.1 SURROUND"))
                                    : std::string(kActionSub[i]);
         label(list, fonts.regular, sub, r.x + 18, r.y + 43, 14, focused ? kYellow : (live ? kCyan : pal.text_faint),
               Align::left, 0.8f);
@@ -205,23 +206,23 @@ void SurroundScreen::draw_left(DrawList &list, const Context &ctx) const
     auto lab = [&](int ch) { return label_of(ch); };
     if (v_cal)
     {
-        title = "AUTO CALIBRATION";
+        title = evo_tr("AUTO CALIBRATION");
         l1 = "RECEIVER: DUALSENSE MIC @ SWEET SPOT";
-        l2 = fmt("SWEEPS: %d SPEAKERS + FRONT LEFT DRIFT CHECK", p_.cal_total);
-        static const char *kPhase[] = {"READY", "MIC CHECK", "MEASURING", "ANALYZING", "COMPLETE", "FAILED"};
+        l2 = fmt(evo_tr("SWEEPS: %d SPEAKERS + FRONT LEFT DRIFT CHECK"), p_.cal_total);
+        static const char *kPhase[] = {evo_tr("READY"), evo_tr("MIC CHECK"), evo_tr("MEASURING"), evo_tr("ANALYZING"), evo_tr("COMPLETE"), evo_tr("FAILED")};
         const int ph = std::max(0, std::min(5, p_.cal_phase));
         status = fmt("STATUS: [ %s ]", kPhase[ph]);
         live = ph >= 1 && ph <= 3;
     }
     else if (v_orb)
     {
-        static const char *kFlight[3] = {"MANUAL", "ORBIT", "FLYBY"};
-        title = p_.tone_follow ? "3D SOUND FIELD" : "SPATIAL ORB - FREE ROAM";
-        l1 = fmt("FLIGHT MODE: %s", kFlight[std::max(0, std::min(2, p_.flight_mode))]);
+        static const char *kFlight[3] = {evo_tr("MANUAL"), "ORBIT", evo_tr("FLYBY")};
+        title = p_.tone_follow ? evo_tr("3D SOUND FIELD") : evo_tr("SPATIAL ORB - FREE ROAM");
+        l1 = fmt(evo_tr("FLIGHT MODE: %s"), kFlight[std::max(0, std::min(2, p_.flight_mode))]);
         l2 = (p_.nearest_channel >= 0 && p_.nearest_channel < n_spk)
                  ? fmt("LOUDEST: %s (%s) \xC2\xB7 %d%% GAIN", name_of(p_.nearest_channel).c_str(),
                        lab(p_.nearest_channel).c_str(), (int)(p_.proximity[p_.nearest_channel] * 100.0f + 0.5f))
-                 : "NO SPEAKERS IN THIS LAYOUT";
+                 : evo_tr("NO SPEAKERS IN THIS LAYOUT");
         if (p_.tone_follow)
         {
             live = p_.field_playing != 0;
@@ -239,7 +240,7 @@ void SurroundScreen::draw_left(DrawList &list, const Context &ctx) const
         const int ch = p_.selected_item - EVO_RMLUI_SURROUND_ACTIONS;
         title = fmt("%s (%s)", name_of(ch).c_str(), lab(ch).c_str());
         l1 = fmt("TEST TONE: %.0f HZ \xC2\xB7 CHANNEL %d", ch < n_spk ? p_.speakers[ch].hz : 0.0, ch);
-        l2 = "D-PAD MOVES BETWEEN SPEAKERS BY ROOM POSITION";
+        l2 = evo_tr("D-PAD MOVES BETWEEN SPEAKERS BY ROOM POSITION");
         live = p_.active_channel == ch;
         status = live ? "STATUS: [ EMITTING TONE ]" : "STATUS: [ CROSS TO TEST ]";
     }
@@ -247,12 +248,12 @@ void SurroundScreen::draw_left(DrawList &list, const Context &ctx) const
     {
         const int a = std::max(0, std::min(EVO_RMLUI_SURROUND_ACTIONS - 1, p_.selected_item));
         title = kActionLabel[a];
-        l1 = (a == 6) ? std::string(is51 ? "LAYOUT: 5.1 (6 CHANNELS)" : "LAYOUT: 7.1 (8 CHANNELS)")
+        l1 = (a == 6) ? std::string(is51 ? evo_tr("LAYOUT: 5.1 (6 CHANNELS)") : evo_tr("LAYOUT: 7.1 (8 CHANNELS)"))
                       : std::string(kActionSub[a]);
-        l2 = "D-PAD RIGHT: SELECT A SPEAKER ON THE STAGE";
+        l2 = evo_tr("D-PAD RIGHT: SELECT A SPEAKER ON THE STAGE");
         live = p_.surround_mode == 1;
         const int now = p_.sweep_rotation ? p_.nearest_channel : p_.active_channel;
-        status = live ? fmt("STATUS: [ %s \xC2\xB7 %s ]", p_.sweep_rotation ? "SWEEPING" : "RUNNING", lab(now).c_str())
+        status = live ? fmt("STATUS: [ %s \xC2\xB7 %s ]", p_.sweep_rotation ? evo_tr("SWEEPING") : evo_tr("RUNNING"), lab(now).c_str())
                       : "STATUS: [ IDLE ]";
     }
     Rect m{kOx, kTop + 8 * 58.0f + 14, 420, 694 - 8 * 58.0f - 14};
@@ -307,12 +308,12 @@ void SurroundScreen::draw_stage(DrawList &list, const Context &ctx) const
 
     /* display bar + listener */
     list.rounded_rect({kStage.x + 238, kStage.y + 14, 360, 10}, 5, kCyan);
-    label(list, fonts.semibold, "FRONT DISPLAY", kStage.x + 418, kStage.y + 46, 13, Color::rgb(0x54708f),
+    label(list, fonts.semibold, evo_tr("FRONT DISPLAY"), kStage.x + 418, kStage.y + 46, 13, Color::rgb(0x54708f),
           Align::center, 1.4f);
     list.circle(kCx, kCy - 4.0f, 26.0f, Color::rgb(0x3d5a85, 0.35f));
     list.circle(kCx, kCy - 4.0f, 11.0f, v_cal ? kCyan : Color::rgb(0xe6f1ff));
     list.rounded_rect({kCx - 18, kCy + 8, 36, 20}, 8, v_cal ? kCyan : Color::rgb(0xe6f1ff));
-    label(list, fonts.regular, "0-DEG REFERENCE", kCx, kCy + 66, 13, pal.text_faint, Align::center, 1.0f);
+    label(list, fonts.regular, evo_tr("0-DEG REFERENCE"), kCx, kCy + 66, 13, pal.text_faint, Align::center, 1.0f);
 
     /* speakers */
     for (int i = 0; i < n_spk; ++i)
@@ -351,7 +352,7 @@ void SurroundScreen::draw_stage(DrawList &list, const Context &ctx) const
         label(list, fonts.semibold, labels_[i], cab.x + 48, cab.y + 28, 17, (tone || level > 0.6f) ? kCyan : kWhite);
         std::string sub = fmt("%.0f Hz", spk.hz);
         if (v_cal && p_.cal_phase == EVO_SURROUND_CAL_COMPLETE)
-            sub = !p_.cal_detected[i] ? "MISSED" : (spk.ch == 3) ? fmt("%.1f ms", p_.cal_delay_ms[i])
+            sub = !p_.cal_detected[i] ? evo_tr("MISSED") : (spk.ch == 3) ? fmt("%.1f ms", p_.cal_delay_ms[i])
                                                                   : fmt("%+.1f dB", p_.cal_trim_db[i]);
         else if (v_orb)
             sub = fmt("%d%%", (int)(gain * 100.0f + 0.5f));
@@ -414,7 +415,7 @@ void SurroundScreen::draw_stage(DrawList &list, const Context &ctx) const
     list.circle(gx, vy, od * 0.19f, kWhite);
     std::string tag;
     if (v_cal)
-        tag = "DUALSENSE MIC";
+        tag = evo_tr("DUALSENSE MIC");
     else if (v_orb && std::fabs(z) >= 0.005f)
         tag = fmt("Z %+.2f m", z);
     if (!tag.empty())
@@ -441,7 +442,7 @@ void SurroundScreen::draw_right(DrawList &list, const Context &ctx) const
         label(list, fonts.semibold, title, x + 20, kTop + top + 32, 16, pal.text_muted, Align::left, 2.0f);
     };
 
-    panel(0, 392, "CHANNEL LEVELS");
+    panel(0, 392, evo_tr("CHANNEL LEVELS"));
     for (int i = 0; i < p_.order_count && i < EVO_RMLUI_SURROUND_SPEAKERS; ++i)
     {
         const int ch = p_.order[i];
@@ -456,8 +457,8 @@ void SurroundScreen::draw_right(DrawList &list, const Context &ctx) const
               tone ? kYellow : pal.text_muted, Align::right);
     }
 
-    panel(404, 160, "QUICK MODES");
-    static const char *kModes[3] = {"MANUAL", "ORBIT", "FLYBY"};
+    panel(404, 160, evo_tr("QUICK MODES"));
+    static const char *kModes[3] = {evo_tr("MANUAL"), "ORBIT", evo_tr("FLYBY")};
     for (int i = 0; i < 3; ++i)
     {
         Rect r{x + 20 + i * 126.0f, kTop + 404 + 52, 116, 88};
@@ -468,13 +469,13 @@ void SurroundScreen::draw_right(DrawList &list, const Context &ctx) const
               Align::center, 1.0f);
     }
 
-    panel(576, 208, "OUTPUT");
+    panel(576, 208, evo_tr("OUTPUT"));
     label(list, fonts.regular,
           fmt("LAYOUT  %s \xC2\xB7 S16 \xC2\xB7 48 KHZ", is51 ? "5.1 \xC2\xB7 6 CH" : "7.1 \xC2\xB7 8 CH"), x + 20,
           kTop + 576 + 74, 18, pal.text_muted);
     label(list, fonts.regular, is_120hz_ ? "DISPLAY  120 HZ \xC2\xB7 8.33 MS" : "DISPLAY  60 HZ \xC2\xB7 16.67 MS",
           x + 20, kTop + 576 + 114, 18, is_120hz_ ? kCyan : pal.text_muted);
-    label(list, fonts.regular, p_.cal_profile_active ? "CALIBRATION  ACTIVE" : "CALIBRATION  NOT SET",
+    label(list, fonts.regular, p_.cal_profile_active ? "CALIBRATION  ACTIVE" : evo_tr("CALIBRATION  NOT SET"),
           x + 20, kTop + 576 + 154, 18, p_.cal_profile_active ? kCyan : pal.text_muted);
 }
 
@@ -484,7 +485,7 @@ void SurroundScreen::draw_calibration(DrawList &list, const Context &ctx) const
     const Palette &pal = ctx.palette;
     const float x = kOx + 1296.0f, w = 408.0f;
     list.bordered_rect({x, kTop, w, 784}, page::kRadiusTile, kPanel, 1.0f, kEdge);
-    label(list, fonts.semibold, "AUTO CALIBRATION", x + 18, kTop + 32, 16, pal.text_muted, Align::left, 1.6f);
+    label(list, fonts.semibold, evo_tr("AUTO CALIBRATION"), x + 18, kTop + 32, 16, pal.text_muted, Align::left, 1.6f);
 
     int cur = 0;
     switch (p_.cal_phase)
@@ -496,7 +497,7 @@ void SurroundScreen::draw_calibration(DrawList &list, const Context &ctx) const
     default: break;
     }
     const bool failed = p_.cal_phase == EVO_SURROUND_CAL_ERROR;
-    static const char *kStep[5] = {"PLACE", "MIC CHECK", "MEASURE", "ANALYZE", "DONE"};
+    static const char *kStep[5] = {evo_tr("PLACE"), evo_tr("MIC CHECK"), evo_tr("MEASURE"), evo_tr("ANALYZE"), evo_tr("DONE")};
     for (int s = 0; s < 5; ++s)
     {
         const bool done = s < cur, now = s == cur && !failed;
@@ -522,17 +523,17 @@ void SurroundScreen::draw_calibration(DrawList &list, const Context &ctx) const
     ui::paragraph(list, fonts.regular, body, x + 18, kTop + 212, 17, w - 36, 24, bc, 3);
 
     /* mic level */
-    label(list, fonts.semibold, "MIC", x + 18, kTop + 296, 14, pal.text_muted, Align::left, 1.4f);
+    label(list, fonts.semibold, evo_tr("MIC"), x + 18, kTop + 296, 14, pal.text_muted, Align::left, 1.4f);
     list.rounded_rect({x + 60, kTop + 286, 220, 10}, 5, Color::rgb(0x18263a));
     list.rounded_rect({x + 60, kTop + 286, 220 * clamp01(p_.cal_mic_level), 10}, 5, kCyan);
     if (p_.cal_noise_db > -119.0f)
-        label(list, fonts.regular, fmt("NOISE %.0f dBFS", p_.cal_noise_db), x + w - 18, kTop + 296, 14, pal.text_muted,
+        label(list, fonts.regular, fmt(evo_tr("NOISE %.0f dBFS"), p_.cal_noise_db), x + w - 18, kTop + 296, 14, pal.text_muted,
               Align::right);
 
     /* results table */
     const bool results = p_.cal_phase == EVO_SURROUND_CAL_COMPLETE;
     const float cols[4] = {18, 84, 196, 306};
-    static const char *kHead[4] = {"CH", "LEVEL", "PATH", "DELAY"};
+    static const char *kHead[4] = {evo_tr("CH"), evo_tr("LEVEL"), evo_tr("PATH"), evo_tr("DELAY")};
     for (int c = 0; c < 4; ++c)
         label(list, fonts.semibold, kHead[c], x + cols[c], kTop + 332, 13, pal.text_muted, Align::left, 1.2f);
     for (int i = 0; i < p_.order_count && i < EVO_RMLUI_SURROUND_SPEAKERS; ++i)
@@ -545,18 +546,18 @@ void SurroundScreen::draw_calibration(DrawList &list, const Context &ctx) const
         {
             if (p_.cal_detected[ch])
             {
-                c1 = (ch == 3) ? "NO TRIM" : fmt("%+.1f dB", p_.cal_trim_db[ch]);
+                c1 = (ch == 3) ? evo_tr("NO TRIM") : fmt("%+.1f dB", p_.cal_trim_db[ch]);
                 c2 = fmt("+%.2f m", p_.cal_path_m[ch]);
                 c3 = fmt("%.1f ms", p_.cal_delay_ms[ch]);
             }
             else
             {
-                c1 = "NOT HEARD";
+                c1 = evo_tr("NOT HEARD");
                 missed = true;
             }
         }
         else if (now)
-            c1 = "MEASURING";
+            c1 = evo_tr("MEASURING");
         const float y = kTop + 356.0f + i * 28.0f;
         label(list, fonts.semibold, label_of(ch), x + cols[0], y + 14, 15, now ? kYellow : kWhite);
         label(list, fonts.regular, c1, x + cols[1], y + 14, 15, now ? kYellow : (missed ? kRed : pal.text_muted));
@@ -583,10 +584,10 @@ void SurroundScreen::draw_telemetry(DrawList &list, const Context &ctx) const
     {
         const std::string near_ = p_.nearest_channel >= 0 ? label_of(p_.nearest_channel) : "-";
         const std::string cells[8][2] = {
-            {"AZIMUTH", fmt("%.0f\xC2\xB0", p_.azimuth_deg)},   {"ELEVATION", fmt("%.0f\xC2\xB0", p_.elevation_deg)},
-            {"DISTANCE", fmt("%.1f m", p_.distance_m)},         {"SOURCE", fmt("%.1f dBFS", p_.source_dbfs)},
+            {evo_tr("AZIMUTH"), fmt("%.0f\xC2\xB0", p_.azimuth_deg)},   {"ELEVATION", fmt("%.0f\xC2\xB0", p_.elevation_deg)},
+            {"DISTANCE", fmt("%.1f m", p_.distance_m)},         {evo_tr("SOURCE"), fmt("%.1f dBFS", p_.source_dbfs)},
             {"X", fmt("%+.2f m", p_.x_m)},                      {"Y", fmt("%+.2f m", p_.y_m)},
-            {"Z", fmt("%+.2f m", p_.orb_z_m)},                  {"LOUDEST", near_}};
+            {"Z", fmt("%+.2f m", p_.orb_z_m)},                  {evo_tr("LOUDEST"), near_}};
         const float cw = strip.w / 8.0f;
         for (int i = 0; i < 8; ++i)
         {
@@ -604,17 +605,17 @@ void SurroundScreen::draw_telemetry(DrawList &list, const Context &ctx) const
     switch (p_.cal_phase)
     {
     case EVO_SURROUND_CAL_MIC_CHECK:
-        line = "CHECKING MICROPHONE + ROOM NOISE...";
+        line = evo_tr("CHECKING MICROPHONE + ROOM NOISE...");
         frac = 0.05f;
         break;
     case EVO_SURROUND_CAL_MEASURING:
-        line = p_.cal_verifying ? fmt("VERIFYING: %s (CLOCK DRIFT CHECK)...", name_of(p_.cal_channel).c_str())
-                                : fmt("MEASURING: %s (%d/%d)...", name_of(p_.cal_channel).c_str(), p_.cal_step, p_.cal_total);
+        line = p_.cal_verifying ? fmt(evo_tr("VERIFYING: %s (CLOCK DRIFT CHECK)..."), name_of(p_.cal_channel).c_str())
+                                : fmt(evo_tr("MEASURING: %s (%d/%d)..."), name_of(p_.cal_channel).c_str(), p_.cal_step, p_.cal_total);
         frac = 0.1f + 0.8f * (p_.cal_total > 0 ? (float)(p_.cal_step - (p_.cal_verifying ? 0 : 1)) / p_.cal_total : 0.0f);
         color = kCyan;
         break;
     case EVO_SURROUND_CAL_ANALYZING:
-        line = "CALCULATING LEVELS, DISTANCES AND DELAYS...";
+        line = evo_tr("CALCULATING LEVELS, DISTANCES AND DELAYS...");
         frac = 0.95f;
         break;
     case EVO_SURROUND_CAL_COMPLETE:

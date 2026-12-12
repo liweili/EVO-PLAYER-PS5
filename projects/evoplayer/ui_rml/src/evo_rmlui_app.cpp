@@ -343,9 +343,7 @@ bool EvoRmlApp::Initialize(int width, int height) {
              * non-Latin text). NotoSans covers Latin-ext / Cyrillic / Greek /
              * Vietnamese; DejaVuSans adds Hebrew / Arabic / Armenian / Georgian
              * and more. RmlUi's default FreeType engine has no complex shaping
-             * or BiDi, so Arabic renders unjoined and Hebrew LTR, and there is
-             * still no CJK face - those are subtitle follow-ups (#42/#43). What
-             * this does fix outright: the #35 "every non-ASCII char -> ?" fold. */
+             * or BiDi, so Arabic renders unjoined and Hebrew LTR. */
             Rml::LoadFontFace(p + "NotoSans-Regular.ttf", true);
             Rml::LoadFontFace(p + "NotoSans-Bold.ttf", true);
             Rml::LoadFontFace(p + "DejaVuSans.ttf", true);
@@ -353,12 +351,12 @@ bool EvoRmlApp::Initialize(int width, int height) {
             /* Thai: neither Noto Sans nor DejaVu has it. */
             Rml::LoadFontFace(p + "NotoSansThai-Regular.ttf", true);
             Rml::LoadFontFace(p + "NotoSansThai-Bold.ttf", true);
-            /* CJK is 4-8 MB a script, too big to embed in the binary: load
-             * whichever Noto Sans CJK subset files are in the data folder
-             * (/data/evoplayer/fonts/NotoSansSC-Regular.otf, ...JP, ...KR). */
+            /* Simplified Chinese is embedded with the other assets, so both
+             * RmlUi text and subtitles work without a separate font install. */
+            Rml::LoadFontFace(p + "NotoSansSC-Regular.otf", true);
 #if defined(EVO_AGC_DEVICE)
-            for (const char* cjk : { "NotoSansSC-Regular.otf", "NotoSansJP-Regular.otf",
-                                     "NotoSansKR-Regular.otf" }) {
+            /* Japanese and Korean remain optional external faces. */
+            for (const char* cjk : { "NotoSansJP-Regular.otf", "NotoSansKR-Regular.otf" }) {
                 const std::string path = std::string(evo_data_path("fonts/")) + cjk;
                 if (access(path.c_str(), R_OK) == 0 && Rml::LoadFontFace(path, true))
                     EVO_LOGI("rmlui", "loaded CJK face %s", path.c_str());
