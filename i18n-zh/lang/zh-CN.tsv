@@ -1,7 +1,129 @@
-# zh-CN.tsv (v0.13.7 合并后 1190 条)
+# EVO Player 简体中文词表：英文<TAB>中文。
+# 运行时可放到 /data/evoplayer/lang/zh-CN.tsv 覆盖内置表。
+   Next: 	   接下来： 
+  +  2ND TRACK	  +  第二音轨
+  -  HLS	  -  HLS
+  -  PLAYING	  -  播放中
+ AUTO	 自动
+ CATEGORIES	 分类
+ CHANNELS	 频道
+ GB	 GB
+
+# v0.14.0 新增（仅含空格长标签 + 品牌名保留原文）
+Plex	Plex
+plex.tv/link	plex.tv/link
+plex.direct	plex.direct
+SubDL	SubDL
+OpenSubtitles	OpenSubtitles
+FSRCNNX	FSRCNNX
+Pro	Pro
+PRO	PRO
+pro	pro
+ASS	ASS
+Download subtitles	下载字幕
+Download Subtitles	下载字幕
+Downloaded subtitles	已下载字幕
+Holding R2 deletes	按住R2删除
+Circle cancels	圆圈取消
+Opening file	打开文件
+Remove from Home	从主页移除
+Subtitle picker	字幕选择器
+Subtitle Picker	字幕选择器
+Subtitle file	字幕文件
+Subtitle File	字幕文件
+Subtitle language	字幕语言
+Subtitle Language	字幕语言
+Subtitle size	字幕大小
+Subtitle Size	字幕大小
+File name	文件名
+File Name	文件名
+Sign-in code	登录码
+Sign-In Code	登录码
+Link code	链接码
+Link Code	链接码
+Your code	你的码
+ GROUPS	 分组
+ ITEM	 项目
+ ITEMS	 项目
+ MB	 MB
+%.0f MB	%.0f MB
+%.1f dBFS	%.1f dBFS
+%.1f GB	%.1f GB
+%.1f GIB - PRO MODE	%.1f GIB - 专业模式
+%.1f GIB - STANDARD	%.1f GIB - 标准
+%.1f MB / %.1f MB	%.1f MB / %.1f MB
+%.1f/10 IMDb	%.1f/10 IMDb
+%.2f GB / %.2f GB	%.2f GB / %.2f GB
+%d CUES	%d 个提示点
+%d FPS	%d FPS
+%d ITEMS	%d 项
+%d SETTING%s	%d 项设置%s
+%s - CROSS TO TRY AGAIN	%s - 按 × 键重试
+%s - PS5 PRO: GET THE PRO BUILD FOR +1.2 GIB	%s - PS5 Pro：获取 Pro 版安装包，多占 1.2 GIB
+%s AVAILABLE (%llu MB) - CROSS TO DOWNLOAD	%s 可用（%llu MB）- 按 × 键下载
+%s VERIFIED - CROSS TO INSTALL AND CLOSE EVO	%s 校验通过 - 按 × 键安装并关闭 EVO
+%s/10 IMDb	%s/10 IMDb
+(TorBox, Real-Debrid) in the stream addon	（TorBox、Real-Debrid）位于串流插件中
+(Torrentio, AIOStreams...) %s	（Torrentio、AIOStreams...）%s
++ Add FTP Server	+ 添加 FTP 服务器
++100 ms	+100 ms
++150 ms	+150 ms
++200 ms	+200 ms
++250 ms	+250 ms
++300 ms	+300 ms
++350 ms	+350 ms
++400 ms	+400 ms
++450 ms	+450 ms
++50 ms	+50 ms
++500 ms	+500 ms
++PLAYING	+播放中
+-100 ms	-100 ms
+-150 ms	-150 ms
+-200 ms	-200 ms
+-250 ms	-250 ms
+-300 ms	-300 ms
+-350 ms	-350 ms
+-400 ms	-400 ms
+-450 ms	-450 ms
+-50 ms	-50 ms
+-500 ms	-500 ms
+-500..+500 (step 50)	-500..+500（步进 50）
+0 ms	0 ms
+0-DEG REFERENCE	0 度基准
+0.0 MB/s	0.0 MB/s
+1080p (%dx%d)	1080p (%dx%d)
+1080p FHD	1080p FHD
+120 HZ	120 HZ
+120 HZ OUTPUT	120 Hz 输出
+1440p QHD	1440p QHD
+24 fps film plays more evenly on a 120 Hz output. The TV goes black briefly on each switch.	24 fps 影片在 120 Hz 输出下播放更平滑。每次切换时电视会短暂黑屏。
+24/7 Series Marathon	24/7 剧集马拉松
+24P / 50 HZ OUTPUT DURING PLAYBACK - FALLS BACK TO 120 HZ OR 60 HZ	播放时采用 24P / 50 Hz 输出 - 无法支持时回退到 120 Hz 或 60 Hz
+2D navigate	2D 导航
+2ND: 	第二轨: 
+2ND: %+d ms	第二轨: %+d ms
+2ND: 0 ms	第二轨: 0 ms
+360 ROTATION SWEEP	360 度旋转扫频
+3D SOUND FIELD	3D 声场
+48 kHz	48 kHz
+4K UHD	4K UHD
+4K UHD (%dx%d)	4K UHD (%dx%d)
+5.1 & 7.1 SPEAKER CHANNEL VERIFICATION	5.1 与 7.1 扬声器声道校验
+5.1 Surround	5.1 环绕声
+5.1 SYSTEM	5.1 系统
+6 CHANNELS	6 声道
+6-CHANNEL SEQUENCE	6 声道序列
+60 FPS	60 FPS
+60 HZ	60 HZ
+60 HZ OUTPUT	60 Hz 输出
+7.1 Surround	7.1 环绕声
+7.1 SYSTEM	7.1 系统
+720p (%dx%d)	720p (%dx%d)
+720p HD	720p HD
+8 CHANNELS	8 声道
+8-CHANNEL SEQUENCE	8 声道序列
 A bigger network gives a sharper picture but is heavier. Maximum is for PS5 Pro.	更大的网络更清晰，但更吃性能。最高档仅适用于 PS5 Pro。
 A different colour keeps the two lines apart.	用不同颜色可区分两条字幕。
-A film starts with this track	以此音轨开场的影片
 A short sweep plays from each speaker in turn. Stay still and keep the room quiet.	依次从每个扬声器播放一段短扫频。请保持静止，并保持房间安静。
 A soft click when you move and press buttons.	移动和按键时发出轻微点击声。
 ABOUT	关于
@@ -27,6 +149,7 @@ AI	AI
 AI (Large)	AI（大）
 AI (Maximum)	AI（最高）
 AI (Standard)	AI（标准）
+AI NETWORK	AI 网络
 AI UPSCALE	AI 超分
 AI UPSCALE · LARGE	AI 超分 · 大
 AI UPSCALE · MAX	AI 超分 · 最高
@@ -64,7 +187,6 @@ AUTO SUBTITLES	自动字幕
 AUTO TEST 5.1	自动测试 5.1
 AUTO TEST 7.1	自动测试 7.1
 AUTO-SYNC	自动同步
-Auto: jumps over intros without asking	自动跳过片头
 Automatic	自动
 AUTOMATICALLY LOAD SUBTITLES ON PLAYBACK	播放时自动加载字幕
 AV1	AV1
@@ -76,7 +198,6 @@ AVC 10-BIT	AVC 10 位
 AZIMUTH	方位角
 BACK	返回
 Back	返回
-Back to Start Page	回到起始页
 Backspace	退格
 Bare-Metal AGC	裸金属 AGC
 Behaviour	行为
@@ -88,9 +209,6 @@ BITSTREAM	比特流
 BITSTREAM DOLBY & DTS TO RECEIVER OVER HDMI	通过 HDMI 将 Dolby 与 DTS 比特流输出到接收机
 BOLD	粗体
 Book	书籍
-Bookmark removed	已取消收藏
-Bookmark this page	收藏此网页
-Bookmarks	书签
 Bright areas keep their detail	亮部保留细节
 BROWSE	浏览
 Browse	浏览
@@ -105,8 +223,6 @@ BT.2020 / ST 2084 (HDR10)	BT.2020 / ST 2084（HDR10）
 BT.709 (10-bit SDR)	BT.709（10 位 SDR）
 BT.709 (SDR)	BT.709（SDR）
 BUFFER %.1f s	缓冲 %.1f 秒
-Buffer rides out the drop	缓冲顶住卡顿
-Buffer runs out: playback stalls	缓冲耗尽，播放卡住
 BUFFERING...	缓冲中...
 CALCULATING LEVELS, DISTANCES AND DELAYS...	正在计算电平、距离和延迟...
 CALIBRATION  ACTIVE ON PLAYBACK	校准  播放时生效
@@ -114,7 +230,6 @@ CALIBRATION  NOT SET	校准  未设置
 Can't get data from the server - retrying...	无法从服务器获取数据 - 正在重试...
 CANCEL	取消
 CANCELLED	已取消
-Cancelled	已取消
 Cancelling...	正在取消...
 Cannot create folder here	无法在此创建文件夹
 Cannot paste at root	无法粘贴到根目录
@@ -128,7 +243,6 @@ Changes the colours of the whole app.	更改整个应用的配色。
 CHANNEL GUIDE	频道指南
 Channel guide	频道指南
 CHANNEL LEVELS	声道电平
-Channels	频道
 Chapter list	章节列表
 CHAPTERS	章节
 Chapters	章节
@@ -153,9 +267,7 @@ Closing. Open EVO again from the Games row	即将关闭。请从游戏行重新�
 Code	代码
 Codec	编解码器
 COLOR PALETTE & ACCENTS	调色板与强调色
-COLOUR	颜色
 Colour / HDR	颜色 / HDR
-Community	社区
 COMPATIBILITY REPORT	兼容性报告
 COMPLETE	完成
 COMPLETED	已完成
@@ -168,7 +280,6 @@ Connecting to live stream...	正在连接直播流...
 Connecting to Xtream server...	正在连接 Xtream 服务器...
 CONNECTION	连接
 CONNECTION LOST	连接已断开
-Connection Status: Failed	连接状态：失败
 CONSOLE	主机
 Container	封装格式
 Continue from previous position?	从上次位置继续播放？
@@ -176,7 +287,6 @@ CONTINUE WATCHING	继续观看
 Continue Watching	继续观看
 Continues from 42:10	从 42:10 继续
 CONTROLLER LIGHTBAR	手柄灯条
-Controller Shortcuts Guide	控制器快捷键指南
 CONTROLS	控制
 Copied: 	已复制: 
 Copy	复制
@@ -233,12 +343,10 @@ DEVELOPER TOOLS	开发者工具
 DIAGNOSTICS & SYSTEM MANAGEMENT	诊断与系统管理
 DIR	目录
 Direct	直连
-Director	导演
 Directory	目录
 Disable subtitles	关闭字幕
 Dismiss menu and return to browser	关闭菜单并返回浏览器
 DISPLAY OR HDMI SINK DOES NOT SUPPORT 120 HZ	显示器或 HDMI 接收端不支持 120 Hz
-DISTANCE	距离
 DOLBY / DTS	DOLBY / DTS
 Dolby Digital	Dolby Digital
 Dolby Digital Plus	Dolby Digital Plus
@@ -247,26 +355,19 @@ DOLBY VISION	DOLBY VISION
 Dolby Vision	Dolby Vision
 DONE	完成
 Done	完成
-Download	下载
 Download it again	重新下载
 DOWNLOADING %s: %d%% - CROSS TO CANCEL	正在下载 %s：%d%% - 按 × 键取消
-Downloads	下载
 DTS	DTS
-DualSense Controller Guide	DualSense 手柄指南
-DualSense Controller Shortcuts	DualSense 手柄快捷键
 DUALSENSE LIGHT FOLLOWS THE THEME ACCENT	DualSense 灯效跟随主题强调色
 DUALSENSE MIC	DualSense 麦克风
 DUALSENSE MICROPHONE CALIBRATION	DualSense 麦克风校准
-Duration	时长
 Dutch	荷兰语
 Edit playlist	编辑播放列表
 Edit server	编辑服务器
 ELEVATED PRIVILEGES NEEDED	需要更高权限
-ELEVATION	提权
 EMBEDDED	内嵌
 Embedded Stream	内嵌流
 Emby Server	Emby 服务器
-Engine: PlayStation 5 system WebKit	引擎：PS5 系统 WebKit
 English	英语
 ENTER ADDRESS	输入地址
 Enter FTP Host (e.g. 192.168.0.10:21)...	输入 FTP 主机（例如 192.168.0.10:21）...
@@ -290,7 +391,6 @@ EVO Player	EVO Player
 EVO UPDATED	EVO 已更新
 EXPERIMENTAL	实验性
 Experimental	实验性
-EXTERNAL	外部
 EXTERNAL SRT	外部 SRT
 External SRT	外部 SRT
 Extra smooth, like a video call or sports	格外平滑，适合视频通话或体育赛事
@@ -303,7 +403,6 @@ FAVORITE	收藏
 Favorite	收藏
 FAVORITES	收藏
 Favorites	收藏
-Favourites	收藏
 Favourites only	仅收藏
 FFmpeg	FFmpeg
 FILE	文件
@@ -391,11 +490,9 @@ High	高
 Highlight EVO Player and close it from the options menu.	高亮 EVO Player，然后从选项菜单中关闭它。
 Highlights like the sun and lamps get brighter without clipping. Needs an HDR10 TV.	太阳、灯光等高光更亮且不过曝。需要支持 HDR10 的电视。
 Hindi	印地语
-History	历史
 HLG	HLG
 HLS	HLS
 HLS (Adaptive)	HLS（自适应）
-HLS Fallback	HLS 回退
 Home	主页
 How far ahead network streams load. A bigger buffer rides out Wi-Fi drops but uses more memory, and very high bitrate files get less than you pick. Applies from the next file.	网络流预加载的提前量。缓冲区越大越能扛住 Wi-Fi 掉线，但占用更多内存，且码率很高的文件实际可用量会低于你的设定。从下一个文件起生效。
 HOW FAR AHEAD STREAMS LOAD. HIGH BITRATE FILES GET LESS	流预加载的提前量。高码率文件可用量更少
@@ -405,6 +502,7 @@ HUD OFF	HUD 关闭
 HUD ON	HUD 开启
 IMDb 	IMDb 
 IMPROVED	已改进
+in OPTIONS	在选项中
 In progress...	进行中...
 IN USE	使用中
 IN:	输入：
@@ -437,9 +535,7 @@ KEEPS THE TWO LINES APART	保持两行间距
 KEYBOARD INPUT	键盘输入
 L1 / R1  HEIGHT	L1 / R1  高度
 Language	语言
-LANGUAGES	语言
 Languages	语言
-LARGE	大
 Large	大
 LAYOUT: 5.1 (6 CHANNELS)	布局：5.1（6 声道）
 LAYOUT: 7.1 (8 CHANNELS)	布局：7.1（8 声道）
@@ -469,7 +565,6 @@ Logo	标志
 Look for 	查找 
 Looking for %s on your network...	正在你的网络上查找 %s...
 LOUDEST	最响
-LOW	低
 Low	低
 Makes quiet files louder. Very loud passages are cut off cleanly instead of wrapping into noise. Has no effect on Dolby/DTS passthrough.	让安静的文件更响。极响的片段会被干净地削掉，而不会失真成噪声。对 Dolby/DTS 直通无效果。
 MANUAL	手动
@@ -680,7 +775,6 @@ Plays right away	立即播放
 Please sign in again	请重新登录
 Polish	波兰语
 Portuguese	葡萄牙语
-POSITION	位置
 POSITIONING TEST	定位测试
 PREFERENCES	偏好
 PREFERENCES & APPEARANCE	偏好与外观
@@ -694,7 +788,6 @@ PREVIEW	预览
 PRIMARY	主要
 Primary	主要
 Processing...	正在处理…
-PROJECT	项目
 PROVIDER	影视源
 Provider media	影视源媒体
 PROVIDERS	影视源
@@ -738,6 +831,7 @@ RELEASE EVERYTHING, THEN CLOSE FROM THE SWITCHER	释放所有资源，然后从�
 Release year	发行年份
 Releases everything, then close EVO from the switcher.	释放所有资源，然后从切换器关闭 EVO。
 REMEMBER PLAYBACK POSITION	记住播放位置
+REMOVE	移除
 Remove 	移除 
 Remove addon	移除插件
 Remove from favourites	从收藏中移除
@@ -758,7 +852,6 @@ RENDER	渲染
 RENDER %d fps  /  DECODE %d fps  /  DROPPED %llu	渲染 %d fps  /  解码 %d fps  /  丢帧 %llu
 Renderer	渲染器
 Repeat	重复
-REPORT	报告
 Report saved to USB0	报告已保存到 USB0
 Reset position	重置位置
 Resolution	分辨率
@@ -797,7 +890,6 @@ Searching	正在搜索
 Season	季
 Season %d	第 %d 季
 SECONDARY	次要
-Secondary	副字幕
 SECONDARY SUBTITLE COLOUR	次要字幕颜色
 SECONDARY SUBTITLE POSITION	次要字幕位置
 SEE ALL	查看全部
@@ -808,7 +900,6 @@ Select	选择
 SELECT PLAYLIST SOURCE	选择播放列表源
 Select the audio stream for this file	选择此文件的音频流
 Sends Dolby and DTS untouched to your receiver over HDMI.	通过 HDMI 将 Dolby 与 DTS 原样发送到接收器。
-Series	剧集
 SERVER	服务器
 Server	服务器
 Server removed	服务器已移除
@@ -891,6 +982,7 @@ Sports 1	体育 1
 SQUARE  5.1 / 7.1	□ 键  5.1 / 7.1
 SRT	SRT
 STACKED ABOVE	上方叠加
+STANDARD	标准
 Standard	标准
 Starred channels	标星频道
 STARRING	主演
@@ -926,7 +1018,6 @@ Studios	工作室
 SUB	字幕
 SUBS  %s  /  %s%s	字幕  %s  /  %s%s
 Subs: 	字幕： 
-Subtitle	字幕
 SUBTITLE CONFIGURATION	字幕设置
 SUBTITLE SIZE	字幕大小
 Subtitle track	字幕轨
@@ -1096,161 +1187,3 @@ YELLOW	黄色
 Your current position will be saved automatically.	当前位置会自动保存。
 Your own: 	自定义： 
 Your sign-in on this console is forgotten too.	此主机上的登录信息也会被清除。
-   Next: 	   接下来： 
-  +  2ND TRACK	  +  第二音轨
-  -  HLS	  -  HLS
-  -  PLAYING	  -  播放中
- AUTO	 自动
- CATEGORIES	 分类
- CHANNELS	 频道
- GB	 GB
- GROUPS	 分组
- ITEM	 项目
- ITEMS	 项目
- MB	 MB
-%.0f MB	%.0f MB
-%.1f dBFS	%.1f dBFS
-%.1f GB	%.1f GB
-%.1f GIB - PRO MODE	%.1f GIB - 专业模式
-%.1f GIB - STANDARD	%.1f GIB - 标准
-%.1f MB / %.1f MB	%.1f MB / %.1f MB
-%.1f/10 IMDb	%.1f/10 IMDb
-%.2f GB / %.2f GB	%.2f GB / %.2f GB
-%d CUES	%d 个提示点
-%d FPS	%d FPS
-%d ITEMS	%d 项
-%d SETTING%s	%d 项设置%s
-%s - CROSS TO TRY AGAIN	%s - 按 × 键重试
-%s - PS5 PRO: GET THE PRO BUILD FOR +1.2 GIB	%s - PS5 Pro：获取 Pro 版安装包，多占 1.2 GIB
-%s AVAILABLE (%llu MB) - CROSS TO DOWNLOAD	%s 可用（%llu MB）- 按 × 键下载
-%s VERIFIED - CROSS TO INSTALL AND CLOSE EVO	%s 校验通过 - 按 × 键安装并关闭 EVO
-%s/10 IMDb	%s/10 IMDb
-(TorBox, Real-Debrid) in the stream addon	（TorBox、Real-Debrid）位于串流插件中
-(Torrentio, AIOStreams...) %s	（Torrentio、AIOStreams...）%s
-+ Add FTP Server	+ 添加 FTP 服务器
-+100 ms	+100 ms
-+150 ms	+150 ms
-+200 ms	+200 ms
-+250 ms	+250 ms
-+300 ms	+300 ms
-+350 ms	+350 ms
-+400 ms	+400 ms
-+450 ms	+450 ms
-+50 ms	+50 ms
-+500 ms	+500 ms
-+PLAYING	+播放中
--100 ms	-100 ms
--150 ms	-150 ms
--200 ms	-200 ms
--250 ms	-250 ms
--300 ms	-300 ms
--350 ms	-350 ms
--400 ms	-400 ms
--450 ms	-450 ms
--50 ms	-50 ms
--500 ms	-500 ms
--500..+500 (step 50)	-500..+500（步进 50）
-0 ms	0 ms
-0-DEG REFERENCE	0 度基准
-0.0 MB/s	0.0 MB/s
-1080p (%dx%d)	1080p (%dx%d)
-1080p FHD	1080p FHD
-120 HZ	120 HZ
-120 HZ OUTPUT	120 Hz 输出
-1440p QHD	1440p QHD
-24 fps film plays more evenly on a 120 Hz output. The TV goes black briefly on each switch.	24 fps 影片在 120 Hz 输出下播放更平滑。每次切换时电视会短暂黑屏。
-24/7 Series Marathon	24/7 剧集马拉松
-24P / 50 HZ OUTPUT DURING PLAYBACK - FALLS BACK TO 120 HZ OR 60 HZ	播放时采用 24P / 50 Hz 输出 - 无法支持时回退到 120 Hz 或 60 Hz
-2D navigate	2D 导航
-2ND: 	第二轨: 
-2ND: %+d ms	第二轨: %+d ms
-2ND: 0 ms	第二轨: 0 ms
-360 ROTATION SWEEP	360 度旋转扫频
-3D SOUND FIELD	3D 声场
-48 kHz	48 kHz
-4K UHD	4K UHD
-4K UHD (%dx%d)	4K UHD (%dx%d)
-5.1 & 7.1 SPEAKER CHANNEL VERIFICATION	5.1 与 7.1 扬声器声道校验
-5.1 Surround	5.1 环绕声
-5.1 SYSTEM	5.1 系统
-6 CHANNELS	6 声道
-6-CHANNEL SEQUENCE	6 声道序列
-60 FPS	60 FPS
-60 HZ	60 HZ
-60 HZ OUTPUT	60 Hz 输出
-7.1 Surround	7.1 环绕声
-7.1 SYSTEM	7.1 系统
-720p (%dx%d)	720p (%dx%d)
-720p HD	720p HD
-8 CHANNELS	8 声道
-8-CHANNEL SEQUENCE	8 声道序列
-address	地址
-in OPTIONS	在选项中
-
-Address	地址
-Address bar	地址栏
-Address Bar	地址栏
-Web page	网页
-Clear cache	清缓存
-Clear Cache	清缓存
-Clear all	清空
-Remote	远程
-YouTube	YouTube
-Buffer	缓冲
-Buffering	缓冲中
-Resume	继续
-failed	失败
-Failed	失败
-Connected	已连接
-Connection	连接
-Connection failed	连接失败
-Network buffer	网络缓冲
-Watched only	仅已观看
-Controller	手柄
-Cover Art	封面图
-Picture preview	画质预览
-resume	继续
-filter	筛选
-buffer	缓冲
-rating	分级
-remote	远程
-history	历史
-bookmarks	书签
-connection failed	连接失败
-FILTER	筛选
-ADDRESS	地址
-BOOKMARKS	书签
-YOUTUBE	YouTube
-
-Plex	Plex
-plex.tv/link	plex.tv/link
-plex.direct	plex.direct
-SubDL	SubDL
-OpenSubtitles	OpenSubtitles
-Download subtitles	下载字幕
-Download Subtitles	下载字幕
-Downloaded subtitles	已下载字幕
-Holding R2 deletes	按住R2删除
-FSRCNNX	FSRCNNX
-Circle cancels	圆圈取消
-Opening file	打开文件
-Remove from Home	从主页移除
-Pro	Pro
-PRO	PRO
-pro	pro
-Subtitle picker	字幕选择器
-Subtitle Picker	字幕选择器
-Subtitle file	字幕文件
-Subtitle File	字幕文件
-Subtitle language	字幕语言
-Subtitle Language	字幕语言
-Subtitle size	字幕大小
-Subtitle Size	字幕大小
-File name	文件名
-File Name	文件名
-Sign-in code	登录码
-Sign-In Code	登录码
-Link code	链接码
-Link Code	链接码
-Your code	你的码
-ASS	ASS
