@@ -848,7 +848,9 @@ void PlayerScreen::feedPerformanceHud() {
     static char l_perf[160], l_queues[160], l_clocks[160];
     static char l_source[160], l_pipeline[160];
 
-    char vcodec[48] = evo_tr("NONE"), acodec[48] = evo_tr("NONE"), alang[24] = "und";
+    char vcodec[48], acodec[48], alang[24] = "und";
+    std::snprintf(vcodec, sizeof(vcodec), "%s", evo_tr("NONE"));
+    std::snprintf(acodec, sizeof(acodec), "%s", evo_tr("NONE"));
     const char *hdrName = "SDR";
     int vw = 0, vh = 0, ach = 0, arate = detected_audio_rate;
 
@@ -915,7 +917,8 @@ void PlayerScreen::feedPerformanceHud() {
     }
     fmtRead.release();
     play_fmt = nullptr;
-    char where[48] = evo_tr("LOCAL FILE");
+    char where[48];
+    std::snprintf(where, sizeof(where), "%s", evo_tr("LOCAL FILE"));
     if (auto pb = Application::getInstance().getPlaybackController()) {
         const PlaybackSource &srcInfo = pb->getSource();
         if (srcInfo.isProvider()) {

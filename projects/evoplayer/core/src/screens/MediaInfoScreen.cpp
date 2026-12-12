@@ -102,8 +102,10 @@ void MediaInfoScreen::render(uint32_t* framebuffer, int width, int height) {
     char hdrBadge[32] = "";
     char codecBadge[32] = "";
     char fpsBadge[32] = "";
-    char colorHdr[64] = evo_tr("BT.709 (SDR)");
-    char decoderBadge[64] = evo_tr("Software (FFmpeg)");
+    char colorHdr[64];
+    char decoderBadge[64];
+    std::snprintf(colorHdr, sizeof(colorHdr), "%s", evo_tr("BT.709 (SDR)"));
+    std::snprintf(decoderBadge, sizeof(decoderBadge), "%s", evo_tr("Software (FFmpeg)"));
     char outputStr[64] = "";
     char channelsStr[64] = "";
     char rateStr[32] = "48 kHz";

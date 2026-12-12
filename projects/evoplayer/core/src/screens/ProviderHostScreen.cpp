@@ -2263,8 +2263,7 @@ void ProviderHostScreen::openGuidePicker()
 
     pb.show("OPTIONS  ›  ", evo_tr("CHANNEL GUIDE"), evo_tr("Channel guide"), evo_tr("For ") + pl,
             evo_tr("Guides are not part of a playlist."),
-            evo_tr("Pick one once and EVO remembers it for this playlist. Put .xml guides on your ")
-            evo_tr("USB stick and they show up here."),
+            evo_tr("Pick one once and EVO remembers it for this playlist. Put .xml guides on your USB stick and they show up here."),
             evo_tr("USE THIS GUIDE"), evo_tr("BACK"), focus);
 }
 

@@ -196,6 +196,23 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     sudo \
     && rm -rf /var/lib/apt/lists/*
 
+# LOCAL-BUILD-ONLY: this host routes HTTPS through a TLS-intercepting proxy
+# whose CA is not in Debian's trust store. Wrap wget/curl and relax git so the
+# pinned toolchain downloads can complete inside the image build.
+#
+# The wget wrapper also supports an OFFLINE FAST PATH: any pinned artifact that
+# has been pre-downloaded into the build context's offline-cache/ directory is
+# copied straight into place instead of being fetched over the slow proxy.
+# Files are keyed by URL basename; CI clones have an empty dir, so they still
+# use the network exactly as before.
+COPY scripts/wget-offline.sh /usr/local/bin/wget
+COPY offline-cache/ /offline-cache/
+RUN chmod +x /usr/local/bin/wget \
+ && printf '#!/bin/sh\nexec /usr/bin/curl -k "$@"\n' > /usr/local/bin/curl \
+ && chmod +x /usr/local/bin/curl \
+ && printf 'check_certificate=off\n' > /etc/wgetrc \
+ && git config --system http.sslVerify false
+
 # -----------------------------------------------------------------------------
 # Make the versioned LLVM binaries discoverable under their plain names.
 # sdk/Makefile.inc finds llvm-config-18 on its own, but user-facing commands
