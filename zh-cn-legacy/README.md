@@ -1,5 +1,11 @@
 # EVO Player 简体中文补丁
 
+> **⚠️ 本目录为历史归档，已停止维护。**
+> 现行方案是源码级 i18n + 内嵌中文字体的单文件 `.ffpfsc`（v0.14.0-zhCN），
+> 已真机验证并正式发布：<https://github.com/liweili/EVO-PLAYER-PS5/releases/tag/v0.14.0-zhCN>
+> 新旧方案差异、词表继承关系与归档内容索引见 [MIGRATION.md](MIGRATION.md)。
+> 下文全部是 v0.13.x 文件夹版 / `eboot.bin` 等长替换时代的说明，仅供参考。
+
 给 [EVO-PLAYER-PS5](https://github.com/sainsaji/EVO-PLAYER-PS5)（PS5 越狱主机原生媒体播放器）做的简体中文化补丁：**一个 `i18n-zh/` 文件夹，拷进源码树、加一行 include，重新编译就是中文界面。**
 
 > 官方的 `PPSA99039.ffpfsc` 是编译好的只读镜像，文本常量已经固化在二进制里，**没法对安装包打补丁**。中文界面必须带着本补丁重新编译一次——本仓库提供的就是这次编译所需的全部材料。
