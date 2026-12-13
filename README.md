@@ -1,408 +1,96 @@
-# EVO Player
+# EVO Player 简体中文版（PS5）
 
-**A native media player for jailbroken PlayStation 5.**
+基于 [EVO-PLAYER-PS5](https://github.com/sainsaji/EVO-PLAYER-PS5) v0.14.0 的**完整简体中文汉化版**：
+界面文案、词表和 Noto Sans SC 中文字体全部内嵌，一个 `.ffpfsc` 文件装上去就是中文界面，
+不用额外传字体、不用装语言包、不用改主机上的任何配置。
 
-Plays video from USB drives (exFAT, FAT32 and read-only NTFS), internal storage, network shares (SMB and FTP), Live TV (IPTV / M3U / Xtream), and media servers (Emby, Jellyfin, Plex, Stremio, Nuvio). Video decodes on the console's own hardware decoder at up to 4K with 10-bit HDR and Dolby Vision, the interface renders directly on the GPU via bare-metal `sceAgc`, and everything is built from the ground up for the DualSense controller and the big screen.
-
-![Playback on EVO Player: 4K HDR10 over hardware decode, chapter marks, captions and the Skip intro button](docs/images/player.png)
-
-*A real capture from the console: 4K HDR10 HEVC on the hardware decoder, chapter ticks on the seek bar, and the new **Skip intro** button.*
-
-![EVO Player home screen: Continue Watching, Jump back in and the library](docs/images/launch.png)
-
-**[Download the latest release](https://github.com/sainsaji/EVO-PLAYER-PS5/releases/latest)** · **[Install from ProsperoStore](https://github.com/blackbearreloaded/ProsperoStore)** · **[Join the Discord](https://discord.gg/47Nc8WtXh)**
+> **下载 / 更新**：https://github.com/liweili/EVO-PLAYER-PS5/releases/tag/v0.14.0-zhCN
+> （标准版、PS5 Pro 版、文件夹版 zip 与 SHA256SUMS 都在这一页）
+> **已在 PS5 真机验证通过。**
 
 ---
 
-## What's New in v0.14.0
+## 为什么要做这个版本
 
-- **Plex works again (#222):** sign in at plex.tv/link and EVO finds your server on your home network, even with Remote Access off. Guide: [Set up a local Plex server](https://github.com/sainsaji/EVO-PLAYER-PS5/wiki/Local-Plex-Server).
-- **Download subtitles from the web (#290):** SubDL, and OpenSubtitles with your own key, from the subtitle picker; saved next to the movie.
-- **Auto play next (#267):** the next file in the folder plays when one ends.
-- **AI NETWORK = LIVE ACTION (#123):** FSRCNNX upscaling for films and TV (thanks @Andrea17982).
-- **No more freeze when opening a file (#215):** an Opening spinner, and Circle cancels.
-- **Better passthrough (#247, #251):** TrueHD and DTS-HD MA reach the receiver whole and keep going after a damaged frame (thanks @Arrdee81).
-- **Rename network servers, audio delay on the player bar, no VRR flicker in dark scenes, AVI and picture-subtitle fixes**, a smoother Home and faster provider browsing (thanks @Andrea17982). Options on a Home tile removes it (thanks @jet2230).
-- **Known issue (#295):** media servers get your position when you stop, not while a video plays.
+上游 EVO Player 是 PS5 越狱主机上体验最好的原生播放器之一，但界面只有英文。
+早先的汉化只能对编译好的 `eboot.bin` 做**等长二进制替换**：中文 UTF-8 每字 3 字节，
+短标签和长句塞不进英文原槽位，v0.13.7 上 1094 条词表实际只替换了 546 处 / 513 条，
+约一半仍是英文；字体还得单独放进 `/data/evoplayer/fonts/`，漏放就是满屏 `?`。
 
-Full notes: [CHANGELOG.md](CHANGELOG.md).
+这个版本从源码层解决问题：把界面文案包进翻译层重新编译，覆盖率不再受字节长度约束，
+字体直接打进资源包。已在真机上跑通，是目前最完整、也最省事的中文方案。
 
-### Highlights from v0.13.5
+## 汉化内容
 
-- **Skip intros & credits:** a **Skip intro** / **Skip credits** / **Next episode** button appears while the playhead is inside one, and **TRIANGLE** presses it. **Settings → Video & Display → Skip intros & credits** is Off, Ask (default) or Auto. It works for every file whose chapters are named Intro, Opening, OP, Recap, Credits, Ending, ED or Outro, and uses the media server's own marks on Jellyfin and Emby.
-- **NTFS USB drives:** open read-only. Browse, play, view pictures and load subtitles from them.
-- **Load subtitles from file:** the subtitle picker browses the video's folder, any USB or NTFS drive, or internal storage.
-- **Add Server flow for SMB and FTP:** address, Guest or Account, a login test with a plain error, a share picker, and Online / Offline status on every server card.
-- **Movie and show detail page:** Overview, Cast and Details tabs, a stream picker, and a resume prompt (Continue / Restart / Cancel).
-- **Stremio account:** native sign-in, a ranked automatic stream pick, and PGS picture subtitles on streams.
-- **True HDR colour:** HDR10, HLG and Dolby Vision are no longer washed out, plus an **HDR PEAK** setting that fits Dolby Vision to your TV shot by shot.
-- **Safer network use:** TLS certificate verification, a dead server fails in 3 seconds instead of 75, and no passwords or keys in logs.
-- **Diagnostics:** a phone and PC log viewer with live playback health, a kept log of the last run, and **Report a problem**, which opens a GitHub issue already filled in.
+| 项 | 说明 |
+| --- | --- |
+| 界面词表 | **1220 条**，覆盖导航、文件浏览、播放 OSD、字幕、六大设置分组、媒体服务器、IPTV、对话框与提示 |
+| 翻译层 | `projects/evoplayer/i18n-zh/`：`evo_tr()` 查表 + 内置表，未收录的文案自动回退英文，不空白、不崩溃 |
+| 中文字体 | Noto Sans SC Regular 内嵌进 RML 资源包，随镜像一起分发 |
+| 词表校验 | 占位符与格式串（`%s`、`%d%%` 等）逐条比对，英文 key 与译文一一对应 |
+| 运行时覆盖 | 把 `英文<TAB>中文` 的 `zh-CN.tsv` 放到 `/data/evoplayer/lang/zh-CN.tsv`，重启即可改任意译文，无需重刷镜像 |
 
-![The new resume prompt on a Jellyfin episode: Continue, Restart or Cancel](docs/images/resume.png)
+## 兼容性
 
-Full notes: [CHANGELOG.md](CHANGELOG.md).
+- **与上游完全同源**：基于 v0.14.0 源码，保留全部播放功能、硬件解码、外观与操作逻辑，不是魔改分支。
+- **主机与固件**：PS5 越狱环境、固件低于 13.60；标准版给普通 PS5，Pro 版给 PS5 Pro（多申请约 1.2 GiB 显存）。
+- **安装方式不变**：ShadowMountPlus 识别 `.ffpfsc`，或解压文件夹版 zip 用常规 homebrew 启动器，从 **Games** 行启动；与原有工具链、目录布局兼容。
+- **格式支持不变**：4K HDR10 / HLG / Dolby Vision、HEVC / H.264 / VP9 / AV1、TrueHD / DTS-HD MA 等硬件解码与音频透传能力原样保留。
+- **向后兼容**：上游日后新增而词表未收录的文案显示英文，不影响功能；可用运行时词表随时补齐。
+- **三种产物任选**：单文件 `.ffpfsc`（标准版 / Pro 版）、文件夹版 `.zip`，与上游发布形态一致。
 
-### Highlights from v0.13.0
+## 优化效果
 
-- **In-app updater:** a side card offers the new version, downloads and verifies it, installs it with one rename, and closes EVO.
-- **Chapters:** L1 / R1 jump between chapters, the seek bar shows chapter ticks, R3 opens a chapter picker. The OSD shows when the video ends and the time remaining.
-- **Volume boost, audio delay and network buffer:** new settings, plus a playback diagnostics panel with HDR, audio output and dropped frames.
-- **Shelves for every provider:** one home layout for Jellyfin, Emby, Stremio, Nuvio and Plex, with a details block (description, rating, cast), and an Xtream TV guide.
-- **Better pickers and keyboard:** stream and audio pickers with pills and a details card, a native-style virtual keyboard, PGS picture subtitles, and a preview card for every setting.
-- **Fixes:** VP9 Profile 2 on hardware, AAC without silence, low frame rate video at the right speed, and a pad scrub that always commits.
-- **Scrolling changelog:** the right stick scrolls a long release in the in-app changelog.
+- **覆盖率**：源码级包裹，不受等长替换的字节数限制；旧方案受长度约束放不下的短词与长句，现在全部可以翻译。
+- **安装步骤**：从「文件夹 + 替换 eboot + 单独传字体」压缩为**传一个文件**。
+- **中文渲染**：字体内嵌，中文走 FreeType + HarfBuzz 合成与 SDF 图集，不再依赖主机目录探测；遇到缺字形也不会变成 `?` 满屏。
+- **译法一致性**：统一术语表约定，占位符、格式符、大小写形态逐条校验，避免机器批量替换常见的串位与误替换。
+- **构建质量**：CI 用固定工具链（clang 18 / PS5 Payload SDK v0.42 / FFmpeg 7.1.1）可复现构建，签名与镜像完整性校验通过，附 `SHA256SUMS.txt`；**已在 PS5 真机验证通过**。
 
-Full notes: [CHANGELOG.md](CHANGELOG.md).
+## 安装（三步）
 
-### Highlights from v0.12.5
+1. 从 [Release 页面](https://github.com/liweili/EVO-PLAYER-PS5/releases/tag/v0.14.0-zhCN) 下载对应的 `.ffpfsc`（普通 PS5 用标准版，PS5 Pro 用 `-pro` 版，二选一）。
+2. 退出正在运行的 EVO（PS 键关闭，或 **设置 → 系统与诊断 → 退出 EVO**；文件被占用会覆盖失败）。
+3. 用 FTP 把文件放到主机 `/data/homebrew/`，ShadowMountPlus 检测到变化会自动挂载；否则从 **Games** 行手动启动。
 
-- **Native Plex Integration:** PIN-based linking via `plex.tv/link`, automatic local LAN server discovery, native library/episode browsing, direct stream playback, and timeline watched status reporting.
-- **Multiple USB & M.2 Drives:** Detects `/mnt/usb0`–`/mnt/usb7` and `/mnt/ext0`–`/mnt/ext1`. Displays a drive picker when multiple drives are connected and provides cross-drive search.
-- **Keyboard Caret Navigation:** L1 and R1 move a UTF-8 aware cursor to edit text in place without clearing the entire line.
-- **Home Screen Provider Media:** Provider media resumes directly from the Home screen with asynchronous backdrop and poster cover art decodes.
-- **Local Nuvio App:** Nuvio web app bundled directly in the package (`local:nuvio`) for offline use without requiring external hosts.
-- **Thai Subtitles & CJK Fallback:** Embedded Noto Sans Thai fonts for subtitle rendering, plus runtime CJK font loading from `/data/evoplayer/fonts/`.
+更细的说明与校验和见 [Release 正文](https://github.com/liweili/EVO-PLAYER-PS5/releases/tag/v0.14.0-zhCN)。
+当前内存模式可在 **设置 → 系统与诊断 → 内存** 里确认。
 
-Full notes: [CHANGELOG.md](CHANGELOG.md).
+## 自定义译文
 
-### Highlights from v0.12.0
+内置词表已覆盖 1220 条；想改某句译文，不必重编译、也不必重刷镜像：
 
-- **Audio Passthrough:** Settings → Audio → `AUDIO PASSTHROUGH` sends Dolby Digital, Dolby Digital Plus (including Atmos), DTS and AAC over HDMI untouched, so your soundbar or receiver does the decoding. Dolby TrueHD is included as an experimental option.
-- **Type from your phone:** server addresses, playlist URLs and addon links can be sent from a phone browser on the same network. The keyboard shows the link (user-settable port, default 9780) and QR code to open; nothing to install.
-- **Stremio Addons:** renamed from "Addons", with a `Remove` row for every saved addon, and addresses may be typed without `http://`.
-- **Match video frame rate (experimental):** asks the display for the video's own rate, with a fall-back to 119.88 Hz for film on firmware 12.70.
+```
+英文<TAB>中文
+```
 
-### Highlights from v0.11.0
+按此格式写 `zh-CN.tsv`，放到 `/data/evoplayer/lang/zh-CN.tsv`，重启 EVO 生效。
+运行时词表优先于内置词表，改坏了删掉文件即可回到默认中文。
 
-- **Live TV & IPTV:** Plug in a USB stick with an M3U playlist or enter a URL. Full channel guide with XMLTV EPG (NOW / NEXT), 2×4 channel logo grid, L1/R1 fast paging, and Xtream Codes accounts.
-- **Media Servers (Emby, Jellyfin, Stremio):** Native EVO screens for libraries, poster grids, seasons, episodes, and Continue Watching. Supports Jellyfin Quick Connect and multi-version stream selection.
-- **Real-Time AI Upscaling:** Sub-4K media is upscaled in real time using AMD FSR 1 spatial sharpening (`Sharp`) or Anime4K convolutional neural networks (`AI` — Standard, Large, and Maximum for PS5 Pro).
-- **Dolby Vision Profile 5 & AV1:** Reshaped on the GPU from the RPU for accurate color tonemapping. AV1 hardware/software decode support up to 4K 10-bit.
-- **Surround Sound Studio & DualSense Auto-Calibration:** Interactive 2.5D soundstage with sound orb navigation, discrete 5.1 & 7.1 Linear PCM output, and automatic room acoustic calibration using the DualSense controller microphone.
-- **Built-in File Manager & Full FTP Support:** Press Options on any file or folder to copy, move, rename (with the on-screen virtual keyboard), or delete, with live transfer speed (MB/s) and ETA. Features **automatic detection of the PS5 internal FTP server** (`127.0.0.1:2121`), high-speed loopback file delegation, and easy mounting of remote FTP/NAS shares right from the sidebar.
-- **Subtitles & Auto-Sync:** Acoustic speech auto-sync, concurrent dual subtitle tracks (bottom primary + top secondary), and on-the-fly timing adjustment via DualSense trackpad swipe.
-- **120 Hz Output & Motion Smoothing:** HDMI 2.1 120 Hz output for judder-free 5:5 pulldown on 24 fps cinema content, plus experimental 24 → 60 fps GPU motion smoothing.
-
----
-
-## Installation
-
-EVO Player is a **game-category app module** (`PPSA99039`). It installs as a single `.ffpfsc` image and launches from the **Games** row, like any other title.
-
-### 简体中文支持（本分支）
-
-本分支默认启用简体中文界面，并内嵌 Noto Sans SC 中文字体。原生界面、RmlUi 文本和字幕均可显示中文；未收录的文案会回退为英文，不会显示为空白。
-
-安装方式不变：只需安装一个 **`PPSA99039.ffpfsc`**。词表和字体已包含在该包内，**无需再向 `/data/evoplayer/fonts/` 上传字体，也无需额外安装语言包**。如需调整个别译文，可将 `英文<TAB>中文` 格式的 `zh-CN.tsv` 放到 `/data/evoplayer/lang/` 覆盖内置词表；这只是可选定制，不是安装步骤。
-
-### Prerequisites
-
-- A jailbroken PS5 on firmware **13.60 or below**. Developed and tested on a PS5 Pro on 13.60 (earlier releases were measured on 12.70).
-- **ShadowMountPlus** on the console to mount and manage the app image.
-- An FTP server on the console (the usual jailbreak payloads provide one on port `2121`).
-- *(For USB playback)* a USB drive formatted **exFAT** or **FAT32**, or **NTFS** (read-only).
-
-### Easiest: install from ProsperoStore
-
-**[ProsperoStore](https://github.com/blackbearreloaded/ProsperoStore)**, the native PS5 app store for the [homebrew.page](https://homebrew.page) catalog, installs and updates EVO Player from the console itself, with no PC and no FTP. Find EVO Player in the store, install it, and launch it from the **Games** row.
-
-### Install Steps (manual)
-
-1. Download **`PPSA99039.ffpfsc`** from the latest **[GitHub Release](https://github.com/sainsaji/EVO-PLAYER-PS5/releases/latest)**.
-2. Copy it to `/data/homebrew/` on the console over FTP.
-3. ShadowMountPlus mounts and auto-launches it on file change. Otherwise launch **EVO Player** from the **Games** row.
-
-> [!IMPORTANT]
-> **Close EVO before installing a new version.** The app slot stays resident, and replacing the image underneath a running instance — or stacking a second launch on top of one — can panic the console. Use **QUIT EVO** (from the nav rail or **Settings → System & Diagnostics**) to release the decoders and GPU, then close it from the switcher.
-
----
-
-## Features
-
-### Hardware Video Decode, HDR & Dolby Vision
-
-Video decodes on the console's own `sceVideodec2` hardware decoder — **H.264, HEVC and VP9 at up to 4K** — with resident per-codec decoders created once at boot. Clips outside hardware limits fall back to FFmpeg automatically.
-
-- **10-bit HDR (HDR10 / PQ and HLG):** Decodes on the hardware decoder. **Settings → Video & Display → HDR OUTPUT** chooses how it is presented: **Auto** matches the display, **Off** tone-maps to SDR using a BT.2390 curve (BT.2020 → BT.709).
-- **Dolby Vision Profile 5:** Correct IPT color tonemapping reshaped on the GPU from the RPU data, eliminating magenta/green discoloration.
-- **AV1 Support:** Decodes AV1 up to 4K 10-bit via optimized libdav1d.
-
-![Media Info for a 4K HDR10 HEVC clip: hardware decoder, BT.2020 / ST 2084, 60 fps](docs/images/mediainfo.png)
-
-Press **OPTIONS** during playback for the diagnostics panel: codec, HDR, audio output, render and decode rate, dropped frames, queue depth, A/V clock delta and GPU / RAM / CPU graphs.
-
-![Playback diagnostics panel over 4K HDR10 video](docs/images/stats.png)
-
-#### Video Codecs
-
-| Codec | Decoder | Up to | Verified |
-|---|---|---|---|
-| **HEVC / H.265 Main (8-bit)** | hardware (`sceVideodec2`) | 4K 60fps, real time | yes |
-| **HEVC Main 10 (HDR10 & HLG)** | hardware (`sceVideodec2`) | 4K 60fps, real time | yes |
-| **Dolby Vision Profile 5** | hardware + GPU tonemap | 4K 60fps, real time | yes |
-| **H.264 / AVC High** | hardware (`sceVideodec2`) | 4K 30fps / 1080p 60fps | yes |
-| **VP9 Profile 0 & Profile 2** | hardware (`sceVideodec2`) | 4K (Profile 0) / 1080p (Profile 2) | yes |
-| **AV1 (10-bit)** | software (libdav1d) | 4K, real time | yes |
-| **MPEG-2, MPEG-4 Part 2, VC-1** | software | 1080p | yes |
-
-#### Audio Codecs & Surround Output
-
-Multichannel sources decode to discrete **Linear PCM 5.1 & 7.1** over HDMI, or fold down cleanly to stereo for headphones and TV speakers.
-
-| Codec | Decoder | Channels | Verified |
-|---|---|---|---|
-| **Linear PCM** | hardware / passthrough | 2.0, 5.1, 7.1 discrete | yes |
-| **Dolby TrueHD** | software decode | 5.1, 7.1 | yes |
-| **Dolby Digital (AC-3) & E-AC-3** | software decode | 5.1, 7.1 (Atmos bed) | yes |
-| **DTS-HD Master Audio & DTS core** | software decode | 5.1, 7.1 | yes |
-| **DTS:X (bed)** | software decode | 7.1.4 | yes |
-| **FLAC & ALAC** | software decode | Up to 192 kHz / 24-bit (5.1, 7.1) | yes |
-| **AAC / AAC-LATM / MP3 / Opus** | software decode | Stereo & multichannel | yes |
-
----
-
-### Real-Time AI Upscaling
-
-Anything below 4K can be upscaled in real time using console compute shaders:
-
-- **Sharp (AMD FSR 1):** Edge-adaptive directional spatial reconstruction filter. Extremely lightweight (~1.2 ms frame overhead), ideal for broadcast TV, sports, and live-action films.
-- **AI (Anime4K Neural Networks):** Deep convolutional neural network (CNN) inference running live on the GPU. Reconstructs sharp linework and fine textures.
-  - **Standard:** Balanced neural pass with minimal overhead.
-  - **Large:** Multi-pass refinement for animation and clean digital content.
-  - **Maximum:** Extreme multi-stage network inference (optimized for PS5 Pro).
-
-Select your preferred engine under **Settings → Video & Display → Upscaling**. The on-screen display (OSD) shows real-time badge confirmation during playback.
-
----
-
-### Live TV & IPTV
-
-Full-featured IPTV playback built right into EVO's native screens:
-
-- **Automatic M3U Discovery:** Drop an `iptv.m3u` file onto a USB drive and EVO finds it automatically, or specify a remote URL.
-- **XMLTV Channel Guide:** Electronic program guide (EPG) displaying current (`NOW`) and upcoming (`NEXT`) broadcast schedules with channel logos.
-- **Navigation:** 2×4 channel logo grid with fast L1 / R1 paging and real-time search.
-- **Xtream Codes API:** Native account support for Live Streams, VOD, and Series categories.
-- **Live Stream Switcher:** Press **R2** during playback to swap video streams, quality renditions, or audio tracks on the fly.
-
-![Live TV channel guide and EPG](docs/images/iptv.png)
-
----
-
-### Media Servers: Emby, Jellyfin, Plex, Stremio & Nuvio
-
-Connect your media servers directly to EVO without leaving the native interface:
-
-- **Native Libraries:** One shelf layout for every provider: Continue Watching, Next Up, posters, a details block with description, rating and cast, TV series, seasons, and episode tracking. Watched status and playback positions sync back to the server.
-- **Jellyfin Quick Connect and Plex PIN link:** Sign in with a code instead of typing passwords on a controller.
-- **LAN Discovery:** Automatically finds Emby, Jellyfin and Plex servers on your local network.
-- **Multi-Version Selector:** If a movie or episode has multiple releases (e.g. 4K HDR Remux, 1080p SDR, Web-DL), EVO lets you choose which version to play.
-- **Stremio and Nuvio:** addons and accounts in EVO's own screens, with a ranked pick that plays the best stream at once, or a picker if you turn that off.
-- **Skip intro and credits:** Jellyfin and Emby segment marks drive the Skip button, and "Next episode" starts the following episode.
-
-![Providers hub](docs/images/providers.png)
-
----
-
-### Chapters, Skip Intro & Credits
-
-![The chapter list on a clip with Intro, Fractal Dive and Credits chapters](docs/images/chapters.png)
-
-- **Chapter navigation:** **L1 / R1** jump between chapters, the seek bar shows a tick at each one, the OSD names the current chapter, and the **right stick** opens the chapter list.
-- **Skip button:** inside an intro or credits, a **Skip intro**, **Skip credits** or **Next episode** button shows for 8 seconds and **TRIANGLE** presses it, with the controls hidden or not.
-- **Three modes:** **Settings → Video & Display → Skip intros & credits** is **Off**, **Ask** (the default, the button) or **Auto** (skips once and says so; TRIANGLE goes back). Auto never skips a stretch you seeked or resumed into.
-- **Any source:** chapter titles with the whole word Intro, Opening, OP, Recap, Credits, Ending, ED or Outro count on every file, whether it plays from USB, NTFS, SMB, FTP, Plex or Stremio. Media server marks win when both exist.
-
----
-
-### Surround Sound Studio & DualSense Auto-Calibration
-
-A 2.5D visual soundstage (**Settings → Audio → Surround Sound Test**) to configure and test multichannel speaker setups:
-
-- **Interactive Sound Stage:** Free-roam 3D sound orb controllable via the analog stick, trackpad, or D-pad.
-- **Real-Time VU Meters & Test Chirps:** Individual channel tones for `FL`, `FC`, `FR`, `LFE`, `SL`, `SR`, `BL`, `BR`.
-- **DualSense Mic Auto-Calibration:** Place the DualSense controller at your primary listening position and let EVO emit swept-sine acoustic chirps. The controller's microphone array captures room impulses to calculate:
-  - Precise speaker distance trims (cm / ms).
-  - Sub-millisecond phase arrival alignment.
-  - Channel gain loudness balance.
-- **Clean Stereo Downmix:** Phase-accurate folding of 5.1 and 7.1 content to 2.0 stereo under **Settings → Audio → Output Channels**.
-
-![Surround Sound Studio](docs/images/surround.png)
-
----
-
-### File Operations & Network Storage (SMB / FTP)
-
-Manage your storage directly on the PS5 with native file operations, integrated Samba/Windows sharing, and FTP:
-
-- **Samba / Windows Shares (SMB):** Connect directly to Windows shared folders, Samba servers, and NAS appliances (`smb://host/Share` or `user:pass@host/Share`) via **+ Add Server**: type the address, pick Guest or Account, and EVO tests the login before saving. Server cards show Online (with ms), Offline or Checking.
-- **Direct Network Streaming:** Media streams directly over SMB via `libsmb2` and custom AVIO pipelines (`evo_smb_io`) with zero local caching or download delay.
-- **Server Options & Management:** Press **OPTIONS** on any configured network share to Open, **Edit Server** (pre-fills connection details on the on-screen keyboard), or **Remove Server** (with confirmation dialog). Shortcut **TRIANGLE** opens the remove confirmation directly.
-- **File Manager:** Press **OPTIONS** on any file or folder to Copy, Cut, Paste, Rename (using the on-screen virtual keyboard), Delete, or create folders.
-- **Asynchronous Transfers:** File operations run on a dedicated background thread with real-time transfer speed (MB/s), bytes copied, and remaining ETA.
-- **Instant Filter Chips:** Press **Up** from the top row to filter the current folder by video, audio, or images without rescanning the drive.
-- **Automatic PS5 Internal FTP Detection:** EVO Player automatically detects and connects to the console's resident jailbreak FTP payload on loopback (`127.0.0.1:2121`). Pre-configured as **PS5 Local FTP** in the browser sidebar, giving you immediate access to explore and manage the entire console filesystem (`/`) without typing IP addresses or credentials.
-- **High-Speed Loopback Delegation:** Large internal file transfers (>64 MB) automatically stream through the loopback FTP daemon to bypass per-process application write throttling, sustaining full drive speeds (~80+ MB/s).
-- **Remote FTP / NAS Mounting:** Add remote FTP servers from your home network in the sidebar to stream media directly or transfer files between your PC/NAS and console without leaving the sofa.
-- **NTFS USB drives:** an NTFS drive is not mounted by the PS5, so EVO reads the raw disk itself, read-only: browse, play, view pictures and load subtitles from it ([docs/hardware/ntfs.md](docs/hardware/ntfs.md)).
-- **Cover art:** FTP and SMB folders show posters from `poster.jpg`, `folder.jpg` and `<name>.jpg` files beside the video.
-
-![Browsing a folder](docs/images/browse.png)
-
-![Network Storage: Add Server, the console's own FTP (Online, 1 ms) and an SMB server that is Offline](docs/images/network.png)
-
----
-
-### Subtitles & Audio Auto-Sync
-
-- **Experimental Audio Auto-Sync:** Analyzes spoken audio in real time to calculate acoustic timing offsets and synchronize subtitle tracks automatically.
-- **Concurrent Dual Subtitles:** Display two subtitle languages simultaneously — primary at the bottom, secondary at the top of the screen.
-- **Live Touchpad Sync Nudge:** Swipe horizontally or click left/right on the DualSense trackpad (or press **L2**) during playback to nudge timing in ±50 ms increments without pausing.
-- **Broad Format Support:** Styled ASS / SSA with full styling and positioning, SRT, SubRip, WebVTT and PGS picture subtitles.
-- **Load from file:** the picker's **Load from file** row browses the video's folder, any USB or NTFS drive, or internal storage for an `.srt`. Online subtitles can be fetched too.
-- **Preferred languages:** **Settings → Audio** and **Subtitles** pick the audio and subtitle language to start on.
-
-![Subtitle track picker with Auto-Sync](docs/images/picker.png)
-
----
-
-### 120 Hz Output & Motion Smoothing
-
-- **120 Hz High Frame Rate (HDMI 2.1):** Enables clean 5:5 pulldown for 24.000 / 23.976 fps cinema film content, eliminating 3:2 pulldown judder. Options: Off, Auto, or Playback Only under **Settings → Video & Display**.
-- **Experimental Motion Smoothing:** Real-time 24 → 60 fps frame interpolation synthesised on the GPU under **Settings → Experimental**.
-
----
-
-### GPU-Rendered Interface (`sceAgc`)
-
-The entire user interface is rendered on the GPU through bare-metal `sceAgc` at the panel's native resolution:
-- Locked 60 fps navigation with minimal frame times.
-- Renders only when state changes, maintaining near-zero idle GPU load.
-- Four built-in color themes (Midnight is the default, then Carbon, Ember and Aurora) plus your own `.theme` files, under **Settings → Interface & Storage → Theme** ([docs/ui/theming.md](docs/ui/theming.md)).
-- A preview card beside every setting shows what it does before you change it.
-
-![Settings: Video & Display, with the preview card for each row](docs/images/settings.png)
-
-<table>
-  <tr>
-    <td><img src="docs/images/settings_audio.png" alt="Settings: Audio, with volume boost, delay, channels and passthrough"></td>
-    <td><img src="docs/images/settings_subtitles.png" alt="Settings: Subtitles, with a live caption preview"></td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/settings_interface.png" alt="Settings: Interface and Storage, with the four built-in themes"></td>
-    <td><img src="docs/images/settings_experimental.png" alt="Settings: Experimental, with motion smoothing, match frame rate and deep blacks"></td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <td><img src="docs/images/about.png" alt="About: what EVO decodes, renders and targets"></td>
-    <td><img src="docs/images/changelog.png" alt="The in-app changelog, one release at a time"></td>
-  </tr>
-</table>
-
----
-
-## Controls Reference
-
-| Button | In Menus & File Browser | During Playback | On-Screen Keyboard |
-|---|---|---|---|
-| **CROSS ✕** | Select / Open | Play / Pause | Type character |
-| **CIRCLE ○** | Back | Stop playback (with prompt) | Cancel |
-| **TRIANGLE △** | Toggle favourite / Web view / Remove network server | **Skip intro / credits** while the button shows, otherwise cycle Aspect Ratio (Fit / Fill / Stretch) | Space |
-| **SQUARE □** | File details / Provider settings | Media Info (Codec, Resolution, Decoder) | Backspace |
-| **OPTIONS** | File operations (Copy, Move, Rename, Delete) / Server options (Edit, Remove) | Playback settings menu | Done |
-| **D-Pad / Left Stick** | Move focus, hold to scroll | Scrub seek bar (hold for high-speed) | Move between keys (up from the top row: the clear X) |
-| **LEFT** | Open navigation rail | — | — |
-| **UP** | Instant folder filter chips | Toggle OSD overlay | — |
-| **DOWN** | — | Open subtitle track picker | — |
-| **L1 / R1** | Page up / Page down | Previous / next chapter (±30 s without chapters) | Move the text cursor left / right |
-| **L2 / R2** | Jump alphabetically (A–Z) | **L2:** Subtitle sync ±50ms<br>**R2:** Live stream quality & audio picker | **L2:** Shift (press again: Caps Lock)<br>**R2:** Done |
-| **Trackpad Swipe** | — | Live subtitle sync offset nudge | — |
-| **L3 / R3** | Take screenshot (to `/mnt/usb0`, or `/data/evoplayer` with no stick) | **L3:** screenshot<br>**R3:** chapter list (a file with chapters) | — |
-
----
-
-## Building from Source
-
-Builds inside a pinned Docker toolchain:
+## 自己构建
 
 ```bash
-git clone --recursive https://github.com/sainsaji/EVO-PLAYER-PS5
+git clone -b zhCN-v0.14.0 https://github.com/liweili/EVO-PLAYER-PS5.git
 cd EVO-PLAYER-PS5
-echo "PS5_HOST=192.168.0.10" > .env      # your console's IP
-
 docker compose build
+docker compose run --rm ps5-dev bash -lc \
+  './scripts/build-ffmpeg.sh --profile minimal --install && ./scripts/package-app.sh --ffpfsc'
 ```
 
-Package and deploy the app module:
+构建会拉起固定工具链容器；大体积工具链包可预置到 `offline-cache/` 走本地缓存（见该目录 `README.txt`）。
+也可用 `package-app.sh --ffpfsc --pro-memory` 打 Pro 内存版。
 
-```bash
-docker compose run --rm ps5-dev bash -lc '
-  ./scripts/package-app.sh --ffpfsc
-  ./scripts/deploy-app.sh --ffpfsc'
-```
+## 项目结构与历史
 
-*Note: `deploy-app.sh` requires EVO to be closed before updating. Use `--force` if the app slot is already cleared.*
+- `projects/evoplayer/i18n-zh/` — 现行翻译层、词表与 Makefile 集成
+- `zh-cn-legacy/` — 早期 v0.13.x 文件夹版 / `eboot.bin` 等长替换方案的完整归档，演进说明见 [MIGRATION.md](zh-cn-legacy/MIGRATION.md)
+- `.github/workflows/release.yml` — tag 触发的 CI 构建与发布
 
-简体中文词表位于 `projects/evoplayer/i18n-zh/lang/zh-CN.tsv`。修改后运行 `python projects/evoplayer/i18n-zh/tools/gen_table.py` 重新生成内置表；`scripts/package-app.sh` 会自动将中文字体和其他资源嵌入安装包。
+## 关于上游与许可
 
-Render UI screens on PC without hardware:
+本项目是 [sainsaji/EVO-PLAYER-PS5](https://github.com/sainsaji/EVO-PLAYER-PS5) 的汉化 fork，
+遵循 **GPL-3.0-or-later**。播放器本身、硬件解码与界面框架的全部功劳属于原作者及
+ps5-payload-dev、ProsperoPlayer、ps5-homebrew-ui 等上游贡献者；这里只增加简体中文翻译层、
+中文字体资源与相应的构建/发布配置。
 
-```bash
-./tools/uiview.sh --all                  # Outputs to output/uiview/
-./tools/uiplay.sh                        # Contact sheet of all screens
-```
-
-Run test suite:
-
-```bash
-docker compose run --rm ps5-dev ./tests/run_tests.sh
-```
-
----
-
-## Documentation
-
-| Document | Purpose |
-|---|---|
-| [docs/README.md](docs/README.md) | The index of everything below |
-| [docs/build/building.md](docs/build/building.md) | Build environment, SDK, FFmpeg, shaders |
-| [docs/build/packaging.md](docs/build/packaging.md) | Packaging the app module and deploying it |
-| [docs/console/hardware-cycle.md](docs/console/hardware-cycle.md) | Running a build on the console safely |
-| [docs/architecture/architecture.md](docs/architecture/architecture.md) | Core architecture and module boundaries |
-| [docs/hardware/codec-support.md](docs/hardware/codec-support.md) | Codec, container and hardware decoding matrix |
-| [docs/hardware/video-decode.md](docs/hardware/video-decode.md) | Hardware decode via `sceVideodec2` |
-| [docs/hardware/agc-runtime.md](docs/hardware/agc-runtime.md) | Bare-metal `sceAgc` GPU rendering |
-| [docs/ui/hui-kit.md](docs/ui/hui-kit.md) | The interface: EVO's screens on the ps5-homebrew-ui kit |
-| [docs/ui/settings.md](docs/ui/settings.md) | Every setting |
-| [docs/providers/architecture.md](docs/providers/architecture.md) | Network providers and runtime UI bundles |
-| [docs/ui/theming.md](docs/ui/theming.md) | Theme tokens and the `.theme` format |
-| [CHANGELOG.md](CHANGELOG.md) | Complete version history |
-
----
-
-## Community
-
-Questions, bug reports, feature requests and early test builds: join the **[EVO Player Discord](https://discord.gg/47Nc8WtXh)**. Many of 0.11.0's features started as requests there.
-
-To report a bug or send a pull request, read **[CONTRIBUTING.md](CONTRIBUTING.md)** first.
-
----
-
-## Credits & License
-
-EVO Player is licensed under **GPL-3.0-or-later** (see [COPYRIGHT.md](COPYRIGHT.md)). The initial idea came from [ProsperoPlayer](https://github.com/KINGDKAK/ProsperoPlayer) by KINGDKAK; thank you.
-
-If EVO helps your project, a credit mention would be great: a request, not a licence condition ([details](COPYRIGHT.md#credit-is-appreciated)).
-
-- [ps5-payload-dev](https://github.com/ps5-payload-dev) (John Törnblom) — SDK and toolchain
-- [KINGDKAK](https://github.com/KINGDKAK) — ProsperoPlayer
-- [zecoxao/sce_symbols](https://github.com/zecoxao/sce_symbols) — NID symbol database
-- [BlackBearReloaded](https://github.com/blackbearreloaded) — [ps5-homebrew-ui](https://github.com/blackbearreloaded/ps5-homebrew-ui), the UI kit EVO's interface is built on
-- Adobe / The Noto Project — Noto Sans SC, embedded under the SIL Open Font License ([license](projects/evoplayer/assets/fonts/NotoSansSC-OFL.txt))
-- [mihawk-99](https://github.com/mihawk-99) — [PS5_VulkanTemplate](https://github.com/mihawk-99/PS5_VulkanTemplate), whose [1 GiB flexible-memory change](https://github.com/mihawk-99/PS5_VulkanTemplate/commit/04aa411deb9d9d12b40cc2afb479a328394da4ca) EVO's app module uses
-- PS5 developers **Philow**, **sword** and **0xManuel** — for their help and research
-
-*EVO Player is independent homebrew software and is not affiliated with, endorsed by, or associated with Sony Interactive Entertainment. All PlayStation trademarks belong to their respective owners.*
+有问题或想补译文，欢迎提 Issue（本仓库已开启 Issues）。
