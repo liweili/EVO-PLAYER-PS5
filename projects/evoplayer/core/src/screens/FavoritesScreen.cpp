@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include "evo_i18n.h"
 
 namespace evo {
 
@@ -86,7 +87,7 @@ bool FavoritesScreen::handleInput(uint32_t pressed, uint32_t held, uint32_t rele
         if (m_selectedIndex >= 0 && m_selectedIndex < favorite_count) {
             favorites_remove(favorite_files[m_selectedIndex].path);
             favorites_save();
-            toast("FAVORITES", "Removed");
+            toast(evo_tr("FAVORITES"), evo_tr("Removed"));
             evo_feedback(EVO_FB_CANCEL);
             if (m_selectedIndex >= favorite_count && m_selectedIndex > 0) {
                 m_selectedIndex--;
@@ -119,13 +120,13 @@ void FavoritesScreen::render(uint32_t* framebuffer, int width, int height) {
         railFocused = sm->isRailFocused();
     }
 
-    params.title = "FAVORITES";
-    params.subtitle = "MEDIA YOU SAVED FOR LATER";
+    params.title = evo_tr("FAVORITES");
+    params.subtitle = evo_tr("MEDIA YOU SAVED FOR LATER");
     params.total_count = favorite_count;
     params.cursor_index = m_selectedIndex;
     params.is_empty = (favorite_count == 0);
-    params.empty_title = "NO FAVORITES YET";
-    params.empty_hint = "Press Triangle in the browser to add favorites";
+    params.empty_title = evo_tr("NO FAVORITES YET");
+    params.empty_hint = evo_tr("Press Triangle in the browser to add favorites");
     params.rail_focused = railFocused ? 1 : 0;
 
     int rowsToDisplay = std::min(EVO_RMLUI_LIST_ROWS, std::max(0, favorite_count - m_scrollOffset));
@@ -142,7 +143,7 @@ void FavoritesScreen::render(uint32_t* framebuffer, int width, int height) {
         params.rows[i].title = safeTitles[i];
         params.rows[i].detail = safeDetails[i];
         params.rows[i].icon_path = "../icons/icon_favorites.png";
-        params.rows[i].badge = "FAVORITE";
+        params.rows[i].badge = evo_tr("FAVORITE");
         params.rows[i].progress = -1;
         params.rows[i].is_focused = (!railFocused && idx == m_selectedIndex);
     }

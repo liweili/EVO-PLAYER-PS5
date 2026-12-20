@@ -11,6 +11,7 @@
 #include <cstring>
 #include <algorithm>
 #include <utility>
+#include "evo_i18n.h"
 
 namespace evo {
 
@@ -59,11 +60,11 @@ void AudioTrackPickerScreen::refreshTracks() {
         Entry a;
         a.kind = KindAuto;
         a.streamIndex = -1;
-        a.label = "AUTO";
-        a.detail = "EVO picks the best quality available";
-        a.badge = pinned ? "" : "PLAYING";
+        a.label = evo_tr("AUTO");
+        a.detail = evo_tr("EVO picks the best quality available");
+        a.badge = pinned ? "" : evo_tr("PLAYING");
         a.pills = pinned ? "BEST QUALITY" : "+PLAYING\tBEST QUALITY";
-        a.facts = {{"Mode", "Automatic"}, {"Behaviour", "EVO picks the best quality available"}};
+        a.facts = {{evo_tr("Mode"), evo_tr("Automatic")}, {evo_tr("Behaviour"), evo_tr("EVO picks the best quality available")}};
         if (!pinned) m_activeIndex = static_cast<int>(m_tracks.size());
         m_tracks.push_back(std::move(a));
 
@@ -97,7 +98,7 @@ void AudioTrackPickerScreen::refreshTracks() {
                 d += part;
             }
             e.detail = d;
-            e.badge = (v.streamIndex == activeVideo) ? "PLAYING" : "";
+            e.badge = (v.streamIndex == activeVideo) ? evo_tr("PLAYING") : "";
 
             {
                 std::string codec = v.codecName;
@@ -110,19 +111,19 @@ void AudioTrackPickerScreen::refreshTracks() {
                 if (!codec.empty()) e.pills += "\t" + codec;
                 e.pills += "\t";
                 e.pills += b;
-                e.facts.emplace_back("Resolution", b);
-                if (!codec.empty()) e.facts.emplace_back("Codec", codec);
+                e.facts.emplace_back(evo_tr("Resolution"), b);
+                if (!codec.empty()) e.facts.emplace_back(evo_tr("Codec"), codec);
                 if (v.bitrate > 0) {
                     std::snprintf(b, sizeof(b), "%.1f Mbps", static_cast<double>(v.bitrate) / 1e6);
                     e.pills += "\t";
                     e.pills += b;
-                    e.facts.emplace_back("Bitrate", b);
+                    e.facts.emplace_back(evo_tr("Bitrate"), b);
                 }
                 if (v.fps > 0.5) {
                     std::snprintf(b, sizeof(b), "%.0f fps", v.fps);
                     e.pills += "\t";
                     e.pills += b;
-                    e.facts.emplace_back("Frame rate", b);
+                    e.facts.emplace_back(evo_tr("Frame rate"), b);
                 }
             }
 
@@ -149,7 +150,7 @@ void AudioTrackPickerScreen::refreshTracks() {
         if (native) {
             e.label = native;
         } else if (langUnset) {
-            e.label = "Unknown language - track " + std::to_string(audioOrdinal);
+            e.label = evo_tr("Unknown language - track ") + std::to_string(audioOrdinal);
         } else {
             e.label = t.language;
         }
@@ -166,7 +167,7 @@ void AudioTrackPickerScreen::refreshTracks() {
         if (t.channels > 6)      std::snprintf(badge, sizeof(badge), "7.1");
         else if (t.channels > 2) std::snprintf(badge, sizeof(badge), "5.1");
         else if (t.channels == 2)std::snprintf(badge, sizeof(badge), "STEREO");
-        else                     std::snprintf(badge, sizeof(badge), "MONO");
+        else                     std::snprintf(badge, sizeof(badge), evo_tr("MONO"));
         e.badge = badge;
 
         {
@@ -191,7 +192,7 @@ void AudioTrackPickerScreen::refreshTracks() {
             if (t.sampleRate > 0) std::snprintf(rate, sizeof(rate), "%g kHz", t.sampleRate / 1000.0);
 
             const bool live = (t.streamIndex == active);
-            if (live) e.pills = "+PLAYING";
+            if (live) e.pills = evo_tr("+PLAYING");
             auto chip = [&e](const std::string& s) {
                 if (s.empty()) return;
                 if (!e.pills.empty()) e.pills += "\t";
@@ -201,17 +202,17 @@ void AudioTrackPickerScreen::refreshTracks() {
             chip(layout);
             chip(rate);
 
-            e.facts.emplace_back("Language", native ? std::string(native)
-                                              : (langUnset ? std::string("Not set in the file") : t.language));
-            if (!t.title.empty()) e.facts.emplace_back("Track title", t.title);
-            if (!codec_full.empty()) e.facts.emplace_back("Codec", codec_full);
-            if (!layout.empty()) e.facts.emplace_back("Channels", layout);
-            if (rate[0]) e.facts.emplace_back("Sample rate", rate);
-            if (live) e.facts.emplace_back("Status", "Playing now");
+            e.facts.emplace_back(evo_tr("Language"), native ? std::string(native)
+                                              : (langUnset ? std::string(evo_tr("Not set in the file")) : t.language));
+            if (!t.title.empty()) e.facts.emplace_back(evo_tr("Track title"), t.title);
+            if (!codec_full.empty()) e.facts.emplace_back(evo_tr("Codec"), codec_full);
+            if (!layout.empty()) e.facts.emplace_back(evo_tr("Channels"), layout);
+            if (rate[0]) e.facts.emplace_back(evo_tr("Sample rate"), rate);
+            if (live) e.facts.emplace_back(evo_tr("Status"), evo_tr("Playing now"));
         }
 
         if (t.streamIndex == active) {
-            e.detail += "  -  PLAYING";
+            e.detail += evo_tr("  -  PLAYING");
             /* With a quality section the cursor starts on the playing quality;
              * without one it starts on the playing audio track, as before. */
             if (!m_hasQuality) m_activeIndex = static_cast<int>(m_tracks.size());
@@ -265,7 +266,7 @@ void AudioTrackPickerScreen::activateSelection() {
     pthread_attr_destroy(&attr);
     if (rc != 0) {
         m_switchState = 0;
-        toast(e.kind == KindAudio ? "AUDIO TRACK" : "QUALITY", "SWITCH FAILED");
+        toast(e.kind == KindAudio ? evo_tr("AUDIO TRACK") : evo_tr("QUALITY"), evo_tr("SWITCH FAILED"));
         return;
     }
     m_threadLive = true;
@@ -323,11 +324,11 @@ void AudioTrackPickerScreen::update(double deltaMs) {
         }
         m_switchState = 0;
         const bool audio = m_switchEntry.kind == KindAudio;
-        const char* what = audio ? "AUDIO TRACK" : "QUALITY";
+        const char* what = audio ? evo_tr("AUDIO TRACK") : evo_tr("QUALITY");
         if (st == 2) {
-            toast(what, m_switchEntry.kind == KindAuto ? "AUTO" : m_switchEntry.label.c_str());
+            toast(what, m_switchEntry.kind == KindAuto ? evo_tr("AUTO") : m_switchEntry.label.c_str());
         } else {
-            toast(what, "SWITCH FAILED");
+            toast(what, evo_tr("SWITCH FAILED"));
         }
         goBack();
     }
@@ -337,9 +338,9 @@ void AudioTrackPickerScreen::render(uint32_t* framebuffer, int width, int height
     evo_rmlui_list_params_t params;
     std::memset(&params, 0, sizeof(params));
 
-    params.title = m_hasQuality ? "QUALITY & AUDIO" : "AUDIO TRACKS";
-    params.subtitle = m_hasQuality ? "Pick the video quality and the audio track"
-                                   : "Select the audio stream for this file";
+    params.title = m_hasQuality ? evo_tr("QUALITY & AUDIO") : evo_tr("AUDIO TRACKS");
+    params.subtitle = m_hasQuality ? evo_tr("Pick the video quality and the audio track")
+                                   : evo_tr("Select the audio stream for this file");
     params.section = -1;          /* not a rail destination */
     params.rail_focused = 0;
 
@@ -349,8 +350,8 @@ void AudioTrackPickerScreen::render(uint32_t* framebuffer, int width, int height
 
     if (total == 0) {
         params.is_empty = 1;
-        params.empty_title = "No audio tracks";
-        params.empty_hint = "This file has no decodable audio stream.";
+        params.empty_title = evo_tr("No audio tracks");
+        params.empty_hint = evo_tr("This file has no decodable audio stream.");
         params.empty_icon = "../icons/icon_folder.png";
     } else {
         int rowsToDisplay = std::min(EVO_RMLUI_LIST_ROWS, std::max(0, total - m_scrollOffset));
@@ -381,21 +382,21 @@ void AudioTrackPickerScreen::render(uint32_t* framebuffer, int width, int height
                 ++n;
             }
             params.panel_count = n;
-            params.panel_eyebrow = sel.kind == KindAudio ? "TRACK DETAILS" : "QUALITY DETAILS";
+            params.panel_eyebrow = sel.kind == KindAudio ? evo_tr("TRACK DETAILS") : evo_tr("QUALITY DETAILS");
             params.panel_title = sel.label.c_str();
         }
     }
 
     if (m_switchState == 1) {
         params.loading = 1;
-        params.loading_text = m_switchEntry.kind == KindAudio ? "Switching audio..." : "Switching quality...";
+        params.loading_text = m_switchEntry.kind == KindAudio ? evo_tr("Switching audio...") : evo_tr("Switching quality...");
     }
 
     params.hint_count = 2;
     params.hints[0].glyph_path = "../icons/btn_cross.png";
-    params.hints[0].label = "SELECT";
+    params.hints[0].label = evo_tr("SELECT");
     params.hints[1].glyph_path = "../icons/btn_circle.png";
-    params.hints[1].label = "BACK";
+    params.hints[1].label = evo_tr("BACK");
 
     evo_rmlui_update_list(&params);
     evo_rmlui_render_list(framebuffer, width, height);

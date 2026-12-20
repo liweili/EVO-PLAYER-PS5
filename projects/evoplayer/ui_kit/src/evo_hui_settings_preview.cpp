@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include "evo_i18n.h"
 
 namespace evo::kit
 {
@@ -45,7 +46,7 @@ Area begin_card(DrawList &list, const Context &ctx, const Rect &box, const Setti
     list.rounded_rect(box, 24, kWhite.with_alpha(0.05f));
     list.bordered_rect(box, 24, Color::rgb(0x000000, 0.0f), 1.0f, p.border);
     Area a{box, box.x + 24.0f, box.w - 48.0f, box.y + 112.0f};
-    ui::text(list, fonts.semibold, "PREVIEW", a.x, box.y + 40, 16, p.text_muted, Align::left, 2.0f);
+    ui::text(list, fonts.semibold, evo_tr("PREVIEW"), a.x, box.y + 40, 16, p.text_muted, Align::left, 2.0f);
     /* A long title ("SECONDARY SUBTITLE POSITION") steps down instead of being cut. */
     float ts = 32.0f;
     while (ts > 22.0f && fonts.display.measure(pv.title, ts) > a.w)
@@ -77,7 +78,7 @@ void tag_right(DrawList &list, const Context &ctx, const Rect &frame, const std:
 /* Small photo credit line above the DETAILS block. */
 void credit_line(DrawList &list, const Context &ctx, const Rect &box, const Area &a)
 {
-    ui::text(list, ctx.fonts.regular, "Photos: NASA (public domain)", a.x, box.y + box.h - 146.0f, 12, ctx.palette.text_faint);
+    ui::text(list, ctx.fonts.regular, evo_tr("Photos: NASA (public domain)"), a.x, box.y + box.h - 146.0f, 12, ctx.palette.text_faint);
 }
 
 /* A frame border: thin for the baseline, accent for the result. */
@@ -165,7 +166,7 @@ std::vector<std::string> chip_labels(const SettingsPreview &pv)
             out.push_back(ui::upper(c));
         return out;
     }
-    return {"OFF", "ON"};
+    return {evo_tr("OFF"), evo_tr("ON")};
 }
 
 /* Mock still: sky, moon, three ridges, foreground. `dark` 0..1 pulls the lifted
@@ -237,7 +238,7 @@ void draw_deep_blacks(DrawList &list, const Context &ctx, const Rect &box, const
     frame_border(list, ctx, l, false);
     frame_border(list, ctx, r, true);
     const auto labels = chip_labels(pv);
-    tag(list, ctx, l, "OFF", false);
+    tag(list, ctx, l, evo_tr("OFF"), false);
     tag(list, ctx, r, labels[std::min<size_t>(lvl, labels.size() - 1)], true);
     const float y = chips(list, ctx, a, bottom + 28.0f, labels, pv.index);
     benefit(list, ctx, a, y + 40.0f, pv.benefit);
@@ -256,12 +257,12 @@ void draw_upscaling(DrawList &list, const Context &ctx, const Rect &box, const S
 
     std::vector<std::string> labels = pv.choices;
     if (labels.empty())
-        labels = {"OFF", "SHARP", "AI"};
+        labels = {evo_tr("OFF"), evo_tr("SHARP"), "AI"};
     for (std::string &l : labels)
         l = ui::upper(l);
 
     const int sel = std::clamp(pv.index, 0, 2);
-    const std::string choice_name = (sel < static_cast<int>(labels.size())) ? labels[sel] : (sel == 1 ? "SHARP" : "AI");
+    const std::string choice_name = (sel < static_cast<int>(labels.size())) ? labels[sel] : (sel == 1 ? evo_tr("SHARP") : "AI");
     const bool is_off = (sel == 0);
 
     const float img_w = a.w;
@@ -271,7 +272,7 @@ void draw_upscaling(DrawList &list, const Context &ctx, const Rect &box, const S
     const std::uint32_t tex_off = ctx.textures.icon(kUpImages[0]);
     const std::uint32_t tex_sel = ctx.textures.icon(kUpImages[sel]);
 
-    draw_photo_wipe(list, ctx, img_rect, tex_off, tex_sel, "OFF", choice_name, !is_off);
+    draw_photo_wipe(list, ctx, img_rect, tex_off, tex_sel, evo_tr("OFF"), choice_name, !is_off);
 
     const int count = 3;
     const float gap = 12.0f;
@@ -291,14 +292,14 @@ void draw_upscaling(DrawList &list, const Context &ctx, const Rect &box, const S
         if (sel_thumb)
             list.glow(thumb_r, 6.0f, 6.0f, ctx.palette.accent.with_alpha(0.35f));
 
-        const std::string &lbl = (i < static_cast<int>(labels.size())) ? labels[i] : (i == 0 ? "OFF" : (i == 1 ? "SHARP" : "AI"));
+        const std::string &lbl = (i < static_cast<int>(labels.size())) ? labels[i] : (i == 0 ? evo_tr("OFF") : (i == 1 ? evo_tr("SHARP") : "AI"));
         ui::text(list, ctx.fonts.semibold, lbl, thumb_r.cx(), thumb_y + thumb_h + 18.0f, 15,
                  sel_thumb ? ctx.palette.accent : ctx.palette.text_muted, Align::center);
     }
 
     /* The photo credit sits on the picture: under the labels there is no room. */
     {
-        const char *credit = "Photos: NASA (public domain)";
+        const char *credit = evo_tr("Photos: NASA (public domain)");
         const float cw = ctx.fonts.regular.measure(credit, 12) + 16.0f;
         const Rect cr{img_rect.x + img_rect.w - cw - 8.0f, img_rect.y + img_rect.h - 30.0f, cw, 22.0f};
         list.rounded_rect(cr, 11.0f, Color::rgb(0x000000, 0.55f));
@@ -315,13 +316,13 @@ void draw_ai_network(DrawList &list, const Context &ctx, const Rect &box, const 
     const ui::Fonts &fonts = ctx.fonts;
     const Palette &p = ctx.palette;
 
-    ui::text(list, fonts.semibold, "DETAIL", a.x, a.top + 16.0f, 16, p.text_muted, Align::left, 2.0f);
+    ui::text(list, fonts.semibold, evo_tr("DETAIL"), a.x, a.top + 16.0f, 16, p.text_muted, Align::left, 2.0f);
     const float base1 = a.top + 105.0f;
     list.line(a.x, base1 + 1.0f, a.x + a.w, base1 + 1.0f, 1.0f, kWhite.with_alpha(0.08f));
     constexpr int kBars = 5;
     const float h1[kBars] = {25.0f, 45.0f, 65.0f, 85.0f, 80.0f};
 
-    ui::text(list, fonts.semibold, "GPU COST", a.x, a.top + 135.0f, 16, p.text_muted, Align::left, 2.0f);
+    ui::text(list, fonts.semibold, evo_tr("GPU COST"), a.x, a.top + 135.0f, 16, p.text_muted, Align::left, 2.0f);
     const float base2 = a.top + 215.0f;
     list.line(a.x, base2 + 1.0f, a.x + a.w, base2 + 1.0f, 1.0f, kWhite.with_alpha(0.08f));
     const float h2[kBars] = {14.0f, 30.0f, 55.0f, 85.0f, 65.0f};
@@ -372,9 +373,9 @@ void draw_hdr(DrawList &list, const Context &ctx, const Rect &box, const Setting
     draw_photo_wipe(list, ctx, img_rect, tex_sdr, tex_hdr, "SDR", "HDR", is_hdr);
 
     const float l1_y = img_rect.y + img_rect.h + 34.0f;
-    ui::text(list, ctx.fonts.regular, "Bright areas keep their detail", a.x, l1_y, 16, kWhite);
+    ui::text(list, ctx.fonts.regular, evo_tr("Bright areas keep their detail"), a.x, l1_y, 16, kWhite);
     const float l2_y = l1_y + 22.0f;
-    ui::text(list, ctx.fonts.regular, "Needs an HDR10 TV", a.x, l2_y, 15, ctx.palette.text_faint);
+    ui::text(list, ctx.fonts.regular, evo_tr("Needs an HDR10 TV"), a.x, l2_y, 15, ctx.palette.text_faint);
 
     std::vector<std::string> clean_labels;
     for (const std::string &l : raw_labels)
@@ -387,7 +388,7 @@ void draw_hdr(DrawList &list, const Context &ctx, const Rect &box, const Setting
             clean_labels.push_back(l);
     }
     if (clean_labels.empty())
-        clean_labels = {"OFF", "AUTO"};
+        clean_labels = {evo_tr("OFF"), evo_tr("AUTO")};
 
     chips(list, ctx, a, l2_y + 14.0f, clean_labels, pv.index);
 
@@ -412,7 +413,7 @@ void draw_motion(DrawList &list, const Context &ctx, const Rect &box, const Sett
     if (on)
         list.glow(screen, 12.0f, 10.0f, p.accent.with_alpha(0.18f));
 
-    tag(list, ctx, screen, on ? "SMOOTHING ON" : "SMOOTHING OFF", on);
+    tag(list, ctx, screen, on ? evo_tr("SMOOTHING ON") : evo_tr("SMOOTHING OFF"), on);
 
     /* Ball motion track inside the screen */
     list.push_clip(screen);
@@ -498,12 +499,12 @@ void draw_motion(DrawList &list, const Context &ctx, const Rect &box, const Sett
     const float cap_y = screen.y + screen.h + 20.0f;
     if (!on)
     {
-        ui::text(list, fonts.semibold, "Normal film motion", a.x, cap_y, 16, kWhite, Align::left);
+        ui::text(list, fonts.semibold, evo_tr("Normal film motion"), a.x, cap_y, 16, kWhite, Align::left);
     }
     else
     {
-        ui::text(list, fonts.semibold, "Extra smooth, like a video call or sports", a.x, cap_y, 16, p.accent, Align::left);
-        ui::text(list, fonts.regular, "Films can look too smooth", a.x, cap_y + 22.0f, 14, p.text_muted, Align::left);
+        ui::text(list, fonts.semibold, evo_tr("Extra smooth, like a video call or sports"), a.x, cap_y, 16, p.accent, Align::left);
+        ui::text(list, fonts.regular, evo_tr("Films can look too smooth"), a.x, cap_y + 22.0f, 14, p.text_muted, Align::left);
     }
 
     const auto labels = chip_labels(pv);
@@ -621,10 +622,10 @@ void draw_refresh(DrawList &list, const Context &ctx, const Rect &box, const Set
     };
 
     /* Top lane: 60 Hz */
-    draw_lane(lane1, "60 HZ", "Slight stutter in films", !is_120, true);
+    draw_lane(lane1, "60 HZ", evo_tr("Slight stutter in films"), !is_120, true);
 
     /* Bottom lane: 120 Hz */
-    draw_lane(lane2, "120 HZ", "Even and smooth", is_120, false);
+    draw_lane(lane2, "120 HZ", evo_tr("Even and smooth"), is_120, false);
 
     const auto labels = chip_labels(pv);
     const float chips_y = lane2.y + lane2.h + 24.0f;
@@ -675,7 +676,7 @@ void draw_match_rate(DrawList &list, const Context &ctx, const Rect &box, const 
     /* TV top bar: left status indicator */
     list.circle(screen.x + 16.0f, screen.y + 20.0f, 3.5f,
                 on ? (in_switched_state ? p.accent : Color::rgb(0xffa500)) : p.text_muted);
-    ui::text(list, fonts.semibold, on ? "HDMI 1 (24P FILM)" : "HDMI 1",
+    ui::text(list, fonts.semibold, on ? evo_tr("HDMI 1 (24P FILM)") : "HDMI 1",
              screen.x + 26.0f, screen.y + 24.0f, 11, p.text_muted, Align::left, 1.5f);
 
     /* Mode Badge on the top right */
@@ -683,19 +684,19 @@ void draw_match_rate(DrawList &list, const Context &ctx, const Rect &box, const 
     bool badge_accent = false;
     if (!on)
     {
-        badge_label = "TV stays at 60 Hz";
+        badge_label = evo_tr("TV stays at 60 Hz");
         badge_accent = false;
     }
     else
     {
         if (in_switched_state)
         {
-            badge_label = "TV matches the film";
+            badge_label = evo_tr("TV matches the film");
             badge_accent = true;
         }
         else
         {
-            badge_label = "TV stays at 60 Hz";
+            badge_label = evo_tr("TV stays at 60 Hz");
             badge_accent = false;
         }
     }
@@ -785,12 +786,12 @@ void draw_match_rate(DrawList &list, const Context &ctx, const Rect &box, const 
     /* Primary caption below TV */
     const float note_y = tv.y + tv.h + 20.0f;
     if (!on)
-        ui::text(list, fonts.semibold, "Films can judder slightly", a.x, note_y, 16, kWhite, Align::left);
+        ui::text(list, fonts.semibold, evo_tr("Films can judder slightly"), a.x, note_y, 16, kWhite, Align::left);
     else
-        ui::text(list, fonts.semibold, "Perfectly even motion", a.x, note_y, 16, p.accent, Align::left);
+        ui::text(list, fonts.semibold, evo_tr("Perfectly even motion"), a.x, note_y, 16, p.accent, Align::left);
 
     /* Plain note */
-    ui::text(list, fonts.regular, "The screen blinks briefly when it switches", a.x, note_y + 22.0f, 14,
+    ui::text(list, fonts.regular, evo_tr("The screen blinks briefly when it switches"), a.x, note_y + 22.0f, 14,
              p.text_muted, Align::left);
 
     const auto labels = chip_labels(pv);
@@ -857,7 +858,7 @@ void draw_aspect(DrawList &list, const Context &ctx, const Rect &box, const Sett
     list.pop_clip();
 
     const auto labels = chip_labels(pv);
-    const std::string tag_lbl = (pv.index < static_cast<int>(labels.size())) ? labels[pv.index] : "FIT";
+    const std::string tag_lbl = (pv.index < static_cast<int>(labels.size())) ? labels[pv.index] : evo_tr("FIT");
     tag(list, ctx, screen, tag_lbl, true);
 
     const float y = chips(list, ctx, a, screen.y + screen.h + 28.0f, labels, pv.index);
@@ -875,7 +876,7 @@ void draw_sub_auto(DrawList &list, const Context &ctx, const Rect &box, const Se
     mock_scene(list, frame, 0.0f, false);
     const bool on = (pv.index == 1);
     frame_border(list, ctx, frame, on);
-    tag(list, ctx, frame, on ? "ON" : "OFF", on);
+    tag(list, ctx, frame, on ? evo_tr("ON") : evo_tr("OFF"), on);
 
     if (on)
     {
@@ -887,7 +888,7 @@ void draw_sub_auto(DrawList &list, const Context &ctx, const Rect &box, const Se
     }
     else
     {
-        ui::text(list, fonts.semibold, "NO SUBTITLES", frame.cx(), frame.y + frame.h - 24.0f, 16, p.text_muted, Align::center);
+        ui::text(list, fonts.semibold, evo_tr("NO SUBTITLES"), frame.cx(), frame.y + frame.h - 24.0f, 16, p.text_muted, Align::center);
     }
 
     const auto labels = chip_labels(pv);
@@ -906,7 +907,7 @@ void draw_sub_font(DrawList &list, const Context &ctx, const Rect &box, const Se
     frame_border(list, ctx, frame, true);
 
     const auto labels = chip_labels(pv);
-    const std::string tag_lbl = (pv.index < static_cast<int>(labels.size())) ? labels[pv.index] : "STANDARD";
+    const std::string tag_lbl = (pv.index < static_cast<int>(labels.size())) ? labels[pv.index] : evo_tr("STANDARD");
     tag(list, ctx, frame, tag_lbl, true);
 
     const char *line = "You were right about the lighthouse.";
@@ -1220,7 +1221,7 @@ void draw_lightbar(DrawList &list, const Context &ctx, const Rect &box, const Se
         }
     }
 
-    tag(list, ctx, c_rect, on ? "ON" : "OFF", on);
+    tag(list, ctx, c_rect, on ? evo_tr("ON") : evo_tr("OFF"), on);
 
     const auto labels = chip_labels(pv);
     const float y = chips(list, ctx, a, c_rect.y + c_rect.h + 20.0f, labels, pv.index);
@@ -1245,7 +1246,7 @@ float draw_living_room_audio(DrawList &list, const Context &ctx, const Area &a, 
     const Rect tv_rect{cx - 100.0f, room.y + 12.0f, 200.0f, 18.0f};
     list.rounded_rect(tv_rect, 5.0f, Color::rgb(0x2a3242));
     list.bordered_rect(tv_rect, 5.0f, Color::rgb(0, 0), 1.0f, Color::rgb(0x4a5772));
-    ui::text(list, fonts.semibold, "TV", cx, tv_rect.cy() + 5.0f, 13, kWhite.with_alpha(0.9f), Align::center);
+    ui::text(list, fonts.semibold, evo_tr("TV"), cx, tv_rect.cy() + 5.0f, 13, kWhite.with_alpha(0.9f), Align::center);
 
     // Sofa facing the TV, back of the sofa at the bottom
     const Rect sofa{cx - 80.0f, room.y + 150.0f, 160.0f, 64.0f};
@@ -1280,11 +1281,11 @@ float draw_living_room_audio(DrawList &list, const Context &ctx, const Area &a, 
         {"FL",  cx - 195.0f, room.y + 46.0f,  0, false,   0.0f,  30.0f, Align::center},
         {"FR",  cx + 195.0f, room.y + 46.0f,  0, false,   0.0f,  30.0f, Align::center},
         {"C",   cx,          room.y + 62.0f,  1, false,   0.0f,  30.0f, Align::center},
-        {"SUB", cx - 105.0f, room.y + 64.0f,  1, true,    0.0f,  32.0f, Align::center},
+        {evo_tr("SUB"), cx - 105.0f, room.y + 64.0f,  1, true,    0.0f,  32.0f, Align::center},
         {"SL",  cx - 232.0f, room.y + 134.0f, 1, false,   0.0f,  30.0f, Align::center},
         {"SR",  cx + 232.0f, room.y + 134.0f, 1, false,   0.0f,  30.0f, Align::center},
-        {"RL",  cx - 135.0f, room.y + 206.0f, 2, false,   0.0f, -20.0f, Align::center},
-        {"RR",  cx + 135.0f, room.y + 206.0f, 2, false,   0.0f, -20.0f, Align::center},
+        {evo_tr("RL"),  cx - 135.0f, room.y + 206.0f, 2, false,   0.0f, -20.0f, Align::center},
+        {evo_tr("RR"),  cx + 135.0f, room.y + 206.0f, 2, false,   0.0f, -20.0f, Align::center},
     };
 
     for (const auto &spk : speakers)
@@ -1393,7 +1394,7 @@ void draw_passthrough(DrawList &list, const Context &ctx, const Rect &box, const
     const float a1_end = a1_start + 70.0f;
     list.line(a1_start, row1.cy(), a1_end, row1.cy(), 2.0f, col1);
     list.triangle({a1_end - 6.0f, row1.cy() - 6.0f, 8.0f, 12.0f}, col1, 0.0f, 1.5708f);
-    ui::text(list, fonts.semibold, "DECODES", (a1_start + a1_end) * 0.5f, row1.cy() - 8.0f, 12, col1, Align::center);
+    ui::text(list, fonts.semibold, evo_tr("DECODES"), (a1_start + a1_end) * 0.5f, row1.cy() - 8.0f, 12, col1, Align::center);
 
     Rect b2{a1_end + 12.0f, row1.cy() - 20.0f, 95.0f, 40.0f};
     list.rounded_rect(b2, 8, col1.with_alpha(!on ? 0.25f : 0.08f));
@@ -1408,7 +1409,7 @@ void draw_passthrough(DrawList &list, const Context &ctx, const Rect &box, const
     Rect b3{a2_end + 12.0f, row1.cy() - 20.0f, row1.x + row1.w - 16.0f - (a2_end + 12.0f), 40.0f};
     list.rounded_rect(b3, 8, col1.with_alpha(!on ? 0.25f : 0.08f));
     list.bordered_rect(b3, 8, Color::rgb(0,0), 1.0f, col1);
-    ui::text(list, fonts.semibold, "RECEIVER", b3.cx(), b3.cy() + 6.0f, 16, ink1, Align::center);
+    ui::text(list, fonts.semibold, evo_tr("RECEIVER"), b3.cx(), b3.cy() + 6.0f, 16, ink1, Align::center);
 
     // Row 2: ON
     list.rounded_rect(row2, 12, kWhite.with_alpha(0.04f));
@@ -1425,7 +1426,7 @@ void draw_passthrough(DrawList &list, const Context &ctx, const Rect &box, const
     const float r2_a_end = row2.x + row2.w - 180.0f - 14.0f;
     list.line(r2_a_start, row2.cy(), r2_a_end, row2.cy(), 2.0f, col2);
     list.triangle({r2_a_end - 6.0f, row2.cy() - 6.0f, 8.0f, 12.0f}, col2, 0.0f, 1.5708f);
-    ui::text(list, fonts.semibold, "BITSTREAM", (r2_a_start + r2_a_end) * 0.5f, row2.cy() - 8.0f, 12, col2, Align::center);
+    ui::text(list, fonts.semibold, evo_tr("BITSTREAM"), (r2_a_start + r2_a_end) * 0.5f, row2.cy() - 8.0f, 12, col2, Align::center);
 
     Rect r2_b2{r2_a_end + 14.0f, row2.cy() - 20.0f, 166.0f, 40.0f};
     list.rounded_rect(r2_b2, 8, col2.with_alpha(on ? 0.25f : 0.08f));
@@ -1448,7 +1449,7 @@ void draw_surround(DrawList &list, const Context &ctx, const Rect &box, const Se
     const float room_bottom = draw_living_room_audio(list, ctx, a, 2);
 
     const float line_y = room_bottom + 16.0f;
-    ui::text(list, fonts.semibold, "Press X to play the test tones.", a.x + a.w * 0.5f, line_y, 18, p.text_muted, Align::center);
+    ui::text(list, fonts.semibold, evo_tr("Press X to play the test tones."), a.x + a.w * 0.5f, line_y, 18, p.text_muted, Align::center);
     benefit(list, ctx, a, line_y + 36.0f, pv.benefit);
 }
 
@@ -1466,7 +1467,7 @@ void draw_resume(DrawList &list, const Context &ctx, const Rect &box, const Sett
 
     list.gradient_rect(frame, 0, Color::rgb(0x1e2536), Color::rgb(0x0c0e16));
     frame_border(list, ctx, frame, on);
-    tag(list, ctx, frame, on ? "RESUME ON" : "FROM START", on);
+    tag(list, ctx, frame, on ? evo_tr("RESUME ON") : evo_tr("FROM START"), on);
 
     // Center play glyph: translucent circle with a right-pointing play triangle inside
     const float cx = frame.cx(), cy = frame.cy();
@@ -1495,7 +1496,7 @@ void draw_resume(DrawList &list, const Context &ctx, const Rect &box, const Sett
 
     // Caption
     const float cap_y = bar_y + bar_h + 20.0f;
-    ui::text(list, ctx.fonts.semibold, on ? "Continues from 42:10" : "Starts from 0:00", fx, cap_y, 18, on ? p.accent : kWhite);
+    ui::text(list, ctx.fonts.semibold, on ? evo_tr("Continues from 42:10") : evo_tr("Starts from 0:00"), fx, cap_y, 18, on ? p.accent : kWhite);
 
     const float y = chips(list, ctx, a, cap_y + 24.0f, chip_labels(pv), pv.index);
     benefit(list, ctx, a, y + 24.0f, pv.benefit);
@@ -1528,7 +1529,7 @@ void draw_decoder(DrawList &list, const Context &ctx, const Rect &box, const Set
 
     // Row 1: CPU use
     const float r1_y = panel.y + 16.0f;
-    ui::text(list, ctx.fonts.semibold, "TYPICAL CPU USE", panel.x + 16.0f, r1_y + 12.0f, 14, p.text_muted, Align::left, 1.5f);
+    ui::text(list, ctx.fonts.semibold, evo_tr("TYPICAL CPU USE"), panel.x + 16.0f, r1_y + 12.0f, 14, p.text_muted, Align::left, 1.5f);
     char cpu_str[16];
     std::snprintf(cpu_str, sizeof(cpu_str), "%d %%", static_cast<int>(cpu_pct * 100.0f));
     ui::text(list, ctx.fonts.semibold, cpu_str, panel.x + panel.w - 16.0f, r1_y + 12.0f, 15, bar_col, Align::right);
@@ -1540,8 +1541,8 @@ void draw_decoder(DrawList &list, const Context &ctx, const Rect &box, const Set
 
     // Row 2: Heat
     const float r2_y = r1_y + 44.0f;
-    ui::text(list, ctx.fonts.semibold, "TYPICAL HEAT", panel.x + 16.0f, r2_y + 12.0f, 14, p.text_muted, Align::left, 1.5f);
-    ui::text(list, ctx.fonts.semibold, is_sw ? "HIGH" : "LOW", panel.x + panel.w - 16.0f, r2_y + 12.0f, 15, bar_col, Align::right);
+    ui::text(list, ctx.fonts.semibold, evo_tr("TYPICAL HEAT"), panel.x + 16.0f, r2_y + 12.0f, 14, p.text_muted, Align::left, 1.5f);
+    ui::text(list, ctx.fonts.semibold, is_sw ? evo_tr("HIGH") : "LOW", panel.x + panel.w - 16.0f, r2_y + 12.0f, 15, bar_col, Align::right);
 
     const Rect heat_bg{panel.x + 16.0f, r2_y + 20.0f, bw, 8.0f};
     list.rounded_rect(heat_bg, 4.0f, kWhite.with_alpha(0.10f));
@@ -1552,16 +1553,16 @@ void draw_decoder(DrawList &list, const Context &ctx, const Rect &box, const Set
     const Rect v_pill{a.x, v_y, a.w, 36.0f};
     list.rounded_rect(v_pill, 10.0f, bar_col.with_alpha(0.12f));
     list.bordered_rect(v_pill, 10.0f, Color::rgb(0, 0), 1.0f, bar_col);
-    const char *verdict = is_sw ? "Uses the CPU. Only for files hardware can't play"
-                          : (sel == 0) ? "Hardware when it can, software when it must"
-                                       : "Uses the video chip. Light on the CPU";
+    const char *verdict = is_sw ? evo_tr("Uses the CPU. Only for files hardware can't play")
+                          : (sel == 0) ? evo_tr("Hardware when it can, software when it must")
+                                       : evo_tr("Uses the video chip. Light on the CPU");
     ui::text(list, ctx.fonts.semibold, ctx.fonts.semibold.font->fit(verdict, 16, v_pill.w - 24.0f), v_pill.cx(),
              v_pill.cy() + 6.0f, 16, bar_col, Align::center);
-    ui::text(list, ctx.fonts.regular, "Meters show typical values, not live ones", a.x, v_pill.y + v_pill.h + 18.0f, 13,
+    ui::text(list, ctx.fonts.regular, evo_tr("Meters show typical values, not live ones"), a.x, v_pill.y + v_pill.h + 18.0f, 13,
              p.text_faint);
 
     // Clean choice chips: short names so chips never wrap or overflow
-    static const std::vector<std::string> kDecoderLabels = {"AUTO", "HARDWARE", "SOFTWARE"};
+    static const std::vector<std::string> kDecoderLabels = {evo_tr("AUTO"), evo_tr("HARDWARE"), evo_tr("SOFTWARE")};
     const float y = chips(list, ctx, a, v_y + 76.0f, kDecoderLabels, sel);
     benefit(list, ctx, a, y + 24.0f, pv.benefit);
 }
@@ -1648,7 +1649,7 @@ void draw_nav_sounds(DrawList &list, const Context &ctx, const Rect &box, const 
 
     // Caption
     const float cap_y = panel.y + panel.h + 18.0f;
-    ui::text(list, ctx.fonts.semibold, on ? "Click when you move" : "Silent", a.x, cap_y, 18, on ? p.accent : p.text_muted);
+    ui::text(list, ctx.fonts.semibold, on ? evo_tr("Click when you move") : evo_tr("Silent"), a.x, cap_y, 18, on ? p.accent : p.text_muted);
 
     const float y = chips(list, ctx, a, cap_y + 24.0f, chip_labels(pv), pv.index);
     benefit(list, ctx, a, y + 24.0f, pv.benefit);
@@ -1665,9 +1666,9 @@ void draw_folders_first(DrawList &list, const Context &ctx, const Rect &box, con
 
     // ON: folders first, then files
     static const Item kItemsOn[6] = {
-        {"Action Movies", true, "DIR"},
-        {"Cartoons", true, "DIR"},
-        {"Subtitles", true, "DIR"},
+        {evo_tr("Action Movies"), true, evo_tr("DIR")},
+        {evo_tr("Cartoons"), true, evo_tr("DIR")},
+        {evo_tr("Subtitles"), true, evo_tr("DIR")},
         {"Holiday.mp4", false, "MP4"},
         {"Sample.mkv", false, "MKV"},
         {"Trailer.mp4", false, "MP4"}
@@ -1675,11 +1676,11 @@ void draw_folders_first(DrawList &list, const Context &ctx, const Rect &box, con
 
     // OFF: mixed alphabetical order
     static const Item kItemsOff[6] = {
-        {"Action Movies", true, "DIR"},
-        {"Cartoons", true, "DIR"},
+        {evo_tr("Action Movies"), true, evo_tr("DIR")},
+        {evo_tr("Cartoons"), true, evo_tr("DIR")},
         {"Holiday.mp4", false, "MP4"},
         {"Sample.mkv", false, "MKV"},
-        {"Subtitles", true, "DIR"},
+        {evo_tr("Subtitles"), true, evo_tr("DIR")},
         {"Trailer.mp4", false, "MP4"}
     };
 
@@ -1741,7 +1742,7 @@ void draw_keyboard(DrawList &list, const Context &ctx, const Rect &box, const Se
     if (sel_l)
         list.glow(p_left, 12.0f, 6.0f, p.accent.with_alpha(0.35f));
 
-    ui::text(list, ctx.fonts.semibold, "EVO KEYBOARD", p_left.cx(), p_left.y + 24.0f, 14,
+    ui::text(list, ctx.fonts.semibold, evo_tr("EVO KEYBOARD"), p_left.cx(), p_left.y + 24.0f, 14,
              sel_l ? p.accent : p.text_faint, Align::center);
 
     // 3 rows of drawn key caps
@@ -1773,14 +1774,14 @@ void draw_keyboard(DrawList &list, const Context &ctx, const Rect &box, const Se
     if (sel_r)
         list.glow(p_right, 12.0f, 6.0f, p.accent.with_alpha(0.35f));
 
-    ui::text(list, ctx.fonts.semibold, "PS5 KEYBOARD", p_right.cx(), p_right.y + 24.0f, 14,
+    ui::text(list, ctx.fonts.semibold, evo_tr("PS5 KEYBOARD"), p_right.cx(), p_right.y + 24.0f, 14,
              sel_r ? p.accent : p.text_faint, Align::center);
 
     // Text field at upper area
     const Rect tf{p_right.x + 16.0f, p_right.y + 40.0f, pw - 32.0f, 24.0f};
     list.rounded_rect(tf, 4.0f, Color::rgb(0x181e2a, sel_r ? 1.0f : 0.4f));
     list.bordered_rect(tf, 4.0f, Color::rgb(0, 0), 1.0f, sel_r ? p.accent.with_alpha(0.6f) : p.border);
-    ui::text(list, ctx.fonts.regular, "Search...", tf.x + 8.0f, tf.y + 16.0f, 12, sel_r ? p.text_muted : p.text_faint);
+    ui::text(list, ctx.fonts.regular, evo_tr("Search..."), tf.x + 8.0f, tf.y + 16.0f, 12, sel_r ? p.text_muted : p.text_faint);
 
     // System keyboard bar at the bottom with a row of keys
     const Rect bar{p_right.x + 12.0f, p_right.y + 80.0f, pw - 24.0f, 72.0f};
@@ -1803,7 +1804,7 @@ void draw_keyboard(DrawList &list, const Context &ctx, const Rect &box, const Se
         list.rounded_rect(p_right, 12.0f, Color::rgb(0x000000, 0.45f));
 
     // Choice chips
-    static const std::vector<std::string> kKbLabels = {"VIRTUAL KEYBOARD", "NATIVE PS5 IME"};
+    static const std::vector<std::string> kKbLabels = {evo_tr("VIRTUAL KEYBOARD"), evo_tr("NATIVE PS5 IME")};
     const float y = chips(list, ctx, a, a.top + ph + 24.0f, kKbLabels, sel);
     benefit(list, ctx, a, y + 24.0f, pv.benefit);
 }
@@ -1961,13 +1962,13 @@ void draw_ask_stream(DrawList &list, const Context &ctx, const Rect &box, const 
     // Red "LIVE" pill
     const Rect live_pill{tile.x + 10.0f, tile.y + 10.0f, 40.0f, 18.0f};
     list.rounded_rect(live_pill, 4.0f, Color::rgb(0xef4444));
-    ui::text(list, ctx.fonts.semibold, "LIVE", live_pill.cx(), live_pill.cy() + 4.5f, 10, kWhite, Align::center);
+    ui::text(list, ctx.fonts.semibold, evo_tr("LIVE"), live_pill.cx(), live_pill.cy() + 4.5f, 10, kWhite, Align::center);
 
     // Play glyph
     const float tcx = tile.cx(), tcy = tile.cy() + 4.0f;
     list.circle(tcx, tcy, 18.0f, kWhite.with_alpha(0.12f));
     list.triangle({tcx - 8.0f, tcy - 8.0f, 20.0f, 16.0f}, p.accent, 0.0f, 1.5708f);
-    ui::text(list, ctx.fonts.semibold, "Sports 1", tcx, tile.y + tile_h - 14.0f, 12, p.text_muted, Align::center);
+    ui::text(list, ctx.fonts.semibold, evo_tr("Sports 1"), tcx, tile.y + tile_h - 14.0f, 12, p.text_muted, Align::center);
 
     // Arrow to target
     const float arrow_x1 = tile.x + tile_w + 10.0f;
@@ -1986,9 +1987,9 @@ void draw_ask_stream(DrawList &list, const Context &ctx, const Rect &box, const 
         list.rounded_rect(dialog, 12.0f, Color::rgb(0x1a1e2a));
         frame_border(list, ctx, dialog, true);
 
-        ui::text(list, ctx.fonts.semibold, "Choose quality", dialog.x + 14.0f, dialog.y + 22.0f, 15, kWhite);
+        ui::text(list, ctx.fonts.semibold, evo_tr("Choose quality"), dialog.x + 14.0f, dialog.y + 22.0f, 15, kWhite);
 
-        static const char *const kQualities[3] = {"Auto", "1080p", "720p"};
+        static const char *const kQualities[3] = {evo_tr("Auto"), "1080p", "720p"};
         for (int r = 0; r < 3; ++r)
         {
             const float qy = dialog.y + 36.0f + static_cast<float>(r) * 34.0f;
@@ -2010,7 +2011,7 @@ void draw_ask_stream(DrawList &list, const Context &ctx, const Rect &box, const 
 
         list.circle(player.cx(), player.cy() - 10.0f, 20.0f, kWhite.with_alpha(0.12f));
         list.triangle({player.cx() - 6.0f, player.cy() - 18.0f, 16.0f, 16.0f}, kWhite, 0.0f, 1.5708f);
-        ui::text(list, ctx.fonts.semibold, "Plays right away", player.cx(), player.y + player.h - 16.0f, 15,
+        ui::text(list, ctx.fonts.semibold, evo_tr("Plays right away"), player.cx(), player.y + player.h - 16.0f, 15,
                  p.accent, Align::center);
     }
 
@@ -2031,7 +2032,7 @@ void draw_debug_overlay(DrawList &list, const Context &ctx, const Rect &box, con
 
     mock_scene(list, frame, 0.2f, false);
     frame_border(list, ctx, frame, on);
-    tag_right(list, ctx, frame, on ? "HUD ON" : "HUD OFF", on);
+    tag_right(list, ctx, frame, on ? evo_tr("HUD ON") : evo_tr("HUD OFF"), on);
 
     if (on)
     {
@@ -2045,12 +2046,12 @@ void draw_debug_overlay(DrawList &list, const Context &ctx, const Rect &box, con
         const float buf_sec = 1.2f + 0.1f * std::cos(ctx.time * 2.5f);
         const int mem = 61 + static_cast<int>(std::sin(ctx.time * 1.5f) * 1.5f);
         std::snprintf(buf_fps, sizeof(buf_fps), "FPS %.1f", fps);
-        std::snprintf(buf_buf, sizeof(buf_buf), "BUFFER %.1f s", buf_sec);
-        std::snprintf(buf_mem, sizeof(buf_mem), "MEMORY %d %%", mem);
+        std::snprintf(buf_buf, sizeof(buf_buf), evo_tr("BUFFER %.1f s"), buf_sec);
+        std::snprintf(buf_mem, sizeof(buf_mem), evo_tr("MEMORY %d %%"), mem);
 
         const float sy = stats.y + 18.0f;
         ui::text(list, ctx.fonts.semibold, buf_fps, stats.x + 10.0f, sy, 13, p.accent);
-        ui::text(list, ctx.fonts.regular, "DECODE HW", stats.x + 10.0f, sy + 20.0f, 13, kWhite);
+        ui::text(list, ctx.fonts.regular, evo_tr("DECODE HW"), stats.x + 10.0f, sy + 20.0f, 13, kWhite);
         ui::text(list, ctx.fonts.regular, buf_buf, stats.x + 10.0f, sy + 40.0f, 13, kWhite);
         ui::text(list, ctx.fonts.regular, buf_mem, stats.x + 10.0f, sy + 60.0f, 13, kWhite);
     }
@@ -2303,7 +2304,7 @@ static void draw_skip_segments(DrawList &list, const Context &ctx, const Rect &b
     /* ASK: "Skip intro" pill button in the bottom right of the frame */
     if (sel == 1)
     {
-        const std::string btn = "Skip intro";
+        const std::string btn = evo_tr("Skip intro");
         const float bw = fonts.semibold.measure(btn, 14) + 24.0f;
         Rect pill{frame.x + frame.w - bw - 10.0f, frame.y + frame.h - 38.0f, bw, 28.0f};
         list.rounded_rect(pill, 14.0f, p.accent);
@@ -2411,7 +2412,7 @@ static void draw_audio_language(DrawList &list, const Context &ctx, const Rect &
     list.rounded_rect(card, 12.0f, kWhite.with_alpha(0.04f));
     frame_border(list, ctx, card, false);
 
-    ui::text(list, fonts.semibold, "AUDIO TRACKS", card.x + 16.0f, card.y + 22.0f, 13, p.text_muted, Align::left, 1.5f);
+    ui::text(list, fonts.semibold, evo_tr("AUDIO TRACKS"), card.x + 16.0f, card.y + 22.0f, 13, p.text_muted, Align::left, 1.5f);
 
     /* Determine which row to highlight based on chosen language (AUTO highlights the first) */
     int highlight = 0;
@@ -2452,7 +2453,7 @@ static void draw_sub_language(DrawList &list, const Context &ctx, const Rect &bo
     list.rounded_rect(card, 12.0f, kWhite.with_alpha(0.04f));
     frame_border(list, ctx, card, false);
 
-    ui::text(list, fonts.semibold, "SUBTITLES", card.x + 16.0f, card.y + 22.0f, 13, p.text_muted, Align::left, 1.5f);
+    ui::text(list, fonts.semibold, evo_tr("SUBTITLES"), card.x + 16.0f, card.y + 22.0f, 13, p.text_muted, Align::left, 1.5f);
 
     int highlight = 0;
     std::string sel = (!pv.choices.empty() && pv.index >= 0 && pv.index < static_cast<int>(pv.choices.size()))

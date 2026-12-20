@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include "evo_i18n.h"
 
 namespace evo {
 
@@ -41,7 +42,7 @@ void ChapterPickerScreen::refresh() {
         std::snprintf(num, sizeof(num), "%zu. ", i + 1);
         e.label = num + ch->title;
         e.detail = startText(ch->startTimeSeconds);
-        e.badge = (static_cast<int>(i) == active) ? "PLAYING" : "";
+        e.badge = (static_cast<int>(i) == active) ? evo_tr("PLAYING") : "";
         m_rows.push_back(std::move(e));
     }
     m_selectedIndex = std::min(active, std::max(0, static_cast<int>(m_rows.size()) - 1));
@@ -106,8 +107,8 @@ void ChapterPickerScreen::render(uint32_t* framebuffer, int width, int height) {
     evo_rmlui_list_params_t params;
     std::memset(&params, 0, sizeof(params));
 
-    params.title = "CHAPTERS";
-    params.subtitle = "Jump to a chapter";
+    params.title = evo_tr("CHAPTERS");
+    params.subtitle = evo_tr("Jump to a chapter");
     params.section = -1;
     params.rail_focused = 0;
 
@@ -117,8 +118,8 @@ void ChapterPickerScreen::render(uint32_t* framebuffer, int width, int height) {
 
     if (total == 0) {
         params.is_empty = 1;
-        params.empty_title = "No chapters";
-        params.empty_hint = "This file has no chapter marks.";
+        params.empty_title = evo_tr("No chapters");
+        params.empty_hint = evo_tr("This file has no chapter marks.");
         params.empty_icon = "../icons/icon_folder.png";
     } else {
         const int rowsToDisplay = std::min(EVO_RMLUI_LIST_ROWS, std::max(0, total - m_scrollOffset));
@@ -137,9 +138,9 @@ void ChapterPickerScreen::render(uint32_t* framebuffer, int width, int height) {
 
     params.hint_count = 2;
     params.hints[0].glyph_path = "../icons/btn_cross.png";
-    params.hints[0].label = "JUMP";
+    params.hints[0].label = evo_tr("JUMP");
     params.hints[1].glyph_path = "../icons/btn_circle.png";
-    params.hints[1].label = "BACK";
+    params.hints[1].label = evo_tr("BACK");
 
     evo_rmlui_update_list(&params);
     evo_rmlui_render_list(framebuffer, width, height);

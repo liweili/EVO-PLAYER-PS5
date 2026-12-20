@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <cstring>
 #include <algorithm>
+#include "evo_i18n.h"
 
 namespace evo {
 
@@ -80,7 +81,7 @@ void TextReaderScreen::cycleFace() {
         if (wrapW <= 0) wrapW = 1400;
         evo_text_wrap(&s_doc, wrapW, ReaderMeasure);
     }
-    const char* names[] = { "SMALL", "MEDIUM", "LARGE" };
+    const char* names[] = { evo_tr("SMALL"), evo_tr("MEDIUM"), "LARGE" };
     toast("TEXT SIZE", names[m_fontFace % 3]);
 }
 

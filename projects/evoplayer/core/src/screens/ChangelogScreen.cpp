@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <cstring>
 #include <algorithm>
+#include "evo_i18n.h"
 
 namespace evo {
 
@@ -78,13 +79,13 @@ void ChangelogScreen::update(double deltaMs) {
 
 void ChangelogScreen::render(uint32_t* framebuffer, int width, int height) {
     static const char* kindLabel[] = {
-        "NEW", "FIXED", "IMPROVED", "REMOVED", "VERSION"
+        evo_tr("NEW"), evo_tr("FIXED"), evo_tr("IMPROVED"), evo_tr("REMOVED"), evo_tr("VERSION")
     };
 
     evo_rmlui_changelog_params_t p;
     std::memset(&p, 0, sizeof(p));
 
-    p.title = "Changelog";
+    p.title = evo_tr("Changelog");
     p.subtitle = "WHAT CHANGED IN EACH RELEASE";
     p.rail_focused = 0;
     p.release_total = EVO_CHANGELOG_RELEASE_COUNT;

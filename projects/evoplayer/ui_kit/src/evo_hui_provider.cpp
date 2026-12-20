@@ -15,6 +15,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include "evo_i18n.h"
 
 namespace evo::kit
 {
@@ -447,12 +448,12 @@ bool ProviderGridScreen::focus(FocusInfo *out) const
     }
     if (detail_.open)
     {
-        static const char *kTabs[4] = {"Overview", "Cast", "Details", "Episodes"};
+        static const char *kTabs[4] = {evo_tr("Overview"), evo_tr("Cast"), evo_tr("Details"), evo_tr("Episodes")};
         if (detail_.zone == EVO_HUI_DETAIL_ZONE_BUTTONS)
         {
             const int kind = detail_.is_show ? 0 : (detail_.button == 0 ? 0 : (detail_.has_restart && detail_.button == 1 ? 1 : 2));
             out->id = kind == 1 ? "detail-restart" : (kind == 2 ? "detail-pick" : "detail-play");
-            out->text = kind == 1 ? "Restart" : (kind == 2 ? "Choose stream" : (detail_.is_show ? "Episodes" : "Play"));
+            out->text = kind == 1 ? evo_tr("Restart") : (kind == 2 ? evo_tr("Choose stream") : (detail_.is_show ? evo_tr("Episodes") : evo_tr("Play")));
             out->index = detail_.button + 1;
             out->total = detail_.is_show ? 1 : (detail_.has_restart ? 3 : 2);
         }
@@ -573,7 +574,7 @@ void ProviderGridScreen::draw_poster_card(DrawList &list, const Context &ctx, co
         const std::uint32_t chev = ctx.textures.icon("../icons/icon_chevron.png");
         if (chev)
             list.image(chev, {poster.cx() - 22, poster.cy() - 40, 44, 44}, ::hui::gfx::kFullUv, kWhite.with_alpha(0.85f));
-        ui::text(list, fonts.semibold, "SEE ALL", poster.cx(), poster.cy() + 38, 18, kWhite, Align::center, 2.0f);
+        ui::text(list, fonts.semibold, evo_tr("SEE ALL"), poster.cx(), poster.cy() + 38, 18, kWhite, Align::center, 2.0f);
         return;
     }
     /* A channel: its logo whole, on a plate, in the same card size as a poster. */
@@ -583,14 +584,14 @@ void ProviderGridScreen::draw_poster_card(DrawList &list, const Context &ctx, co
     {
         Rect pill{poster.x + 8, poster.y + 8, 48, 22};
         list.rounded_rect(pill, 11, kLive);
-        ui::text(list, fonts.semibold, "LIVE", pill.cx(), pill.y + 16, 12, kWhite, Align::center, 1.2f);
+        ui::text(list, fonts.semibold, evo_tr("LIVE"), pill.cx(), pill.y + 16, 12, kWhite, Align::center, 1.2f);
     }
     if (row.played)
     {
-        const float w2 = fonts.semibold.measure("WATCHED", 12, 1.2f) + 16;
+        const float w2 = fonts.semibold.measure(evo_tr("WATCHED"), 12, 1.2f) + 16;
         Rect pill{poster.x + 8, poster.y + 8, w2, 22};
         list.rounded_rect(pill, 11, kBlack.with_alpha(0.62f));
-        ui::text(list, fonts.semibold, "WATCHED", pill.cx(), pill.y + 16, 12, kWhite, Align::center, 1.2f);
+        ui::text(list, fonts.semibold, evo_tr("WATCHED"), pill.cx(), pill.y + 16, 12, kWhite, Align::center, 1.2f);
     }
     if (row.progress > 0)
     {
@@ -658,7 +659,7 @@ void ProviderGridScreen::draw_details(DrawList &list, const Context &ctx) const
     if (!sel_cast_.empty())
     {
         y += 10.0f;
-        const float lw = ui::text(list, fonts.semibold, "STARRING", x, y, 14, pal.text_faint, Align::left, 2.0f);
+        const float lw = ui::text(list, fonts.semibold, evo_tr("STARRING"), x, y, 14, pal.text_faint, Align::left, 2.0f);
         ui::text(list, fonts.regular, fonts.regular.font->fit(sel_cast_, 20, w - lw - 20.0f), x + lw + 16.0f, y + 1.0f,
                  20, kWhite.with_alpha(0.9f));
     }
@@ -691,14 +692,14 @@ void ProviderGridScreen::draw_selected_line(DrawList &list, const Context &ctx) 
     std::string line = sel_sub_;
     if (!sel_now_.empty())
     {
-        line = "Now: " + sel_now_;
+        line = evo_tr("Now: ") + sel_now_;
         if (!sel_next_.empty())
-            line += "   Next: " + sel_next_;
+            line += evo_tr("   Next: ") + sel_next_;
     }
     if (!sel_resume_.empty())
         line += (line.empty() ? "" : "  -  ") + sel_resume_;
     else if (sel_played_)
-        line += (line.empty() ? "" : "  -  ") + std::string("Watched");
+        line += (line.empty() ? "" : "  -  ") + std::string(evo_tr("Watched"));
     ui::text(list, fonts.regular, fonts.regular.font->fit(line, 19, 760.0f), rx, 162, 19, pal.text_muted, Align::right);
 }
 
@@ -709,11 +710,11 @@ void ProviderGridScreen::draw_setup(DrawList &list, const Context &ctx) const
     const bool xt = variant_ == EVO_HUI_PROVIDER_XTREAM;
     const float cx = (kGridX + 1824.0f) * 0.5f;
 
-    ui::text(list, fonts.display, xt ? "SETUP XTREAM CODES ACCOUNT" : "SELECT PLAYLIST SOURCE", cx, 270, 38, kWhite,
+    ui::text(list, fonts.display, xt ? evo_tr("SETUP XTREAM CODES ACCOUNT") : evo_tr("SELECT PLAYLIST SOURCE"), cx, 270, 38, kWhite,
              Align::center);
     ui::text(list, fonts.regular,
-             xt ? "Connect to your Xtream Codes subscription for Live TV, Movies & Series"
-                : "Choose how you would like to load your television channels",
+             xt ? evo_tr("Connect to your Xtream Codes subscription for Live TV, Movies & Series")
+                : evo_tr("Choose how you would like to load your television channels"),
              cx, 312, 20, pal.text_muted, Align::center);
     if (!setup_account_.empty())
         ui::text(list, fonts.semibold, setup_account_, cx, 346, 17, pal.accent, Align::center, 0.8f);
@@ -721,19 +722,19 @@ void ProviderGridScreen::draw_setup(DrawList &list, const Context &ctx) const
     std::vector<SetupCard> cards;
     if (xt)
     {
-        cards.push_back({"../icons/icon_settings.png", "ENTER SERVER & CREDENTIALS",
-                         "Type http://user:pass@host:port or get.php URL", "SETUP ACCOUNT"});
-        cards.push_back({"../icons/icon_browse_usb.png", "LOAD FROM USB", "Open an M3U exported from your Xtream account",
-                         "READ USB"});
+        cards.push_back({"../icons/icon_settings.png", evo_tr("ENTER SERVER & CREDENTIALS"),
+                         evo_tr("Type http://user:pass@host:port or get.php URL"), evo_tr("SETUP ACCOUNT")});
+        cards.push_back({"../icons/icon_browse_usb.png", evo_tr("LOAD FROM USB"), evo_tr("Open an M3U exported from your Xtream account"),
+                         evo_tr("READ USB")});
         if (setup_configured_)
-            cards.push_back({"../icons/icon_power.png", "SIGN OUT", "Remove this account from EVO", "SIGN OUT"});
+            cards.push_back({"../icons/icon_power.png", evo_tr("SIGN OUT"), evo_tr("Remove this account from EVO"), evo_tr("SIGN OUT")});
     }
     else
     {
-        cards.push_back({"../icons/icon_settings.png", "ENTER URL MANUALLY",
-                         "Type an HTTP or HTTPS stream address using the on-screen keyboard", "ENTER ADDRESS"});
-        cards.push_back({"../icons/icon_browse_usb.png", "BROWSE FROM USB",
-                         "Scan connected USB storage (/mnt/usb0, /mnt/usb1) for M3U playlists", "BROWSE USB"});
+        cards.push_back({"../icons/icon_settings.png", evo_tr("ENTER URL MANUALLY"),
+                         evo_tr("Type an HTTP or HTTPS stream address using the on-screen keyboard"), evo_tr("ENTER ADDRESS")});
+        cards.push_back({"../icons/icon_browse_usb.png", evo_tr("BROWSE FROM USB"),
+                         evo_tr("Scan connected USB storage (/mnt/usb0, /mnt/usb1) for M3U playlists"), evo_tr("BROWSE USB")});
     }
     const int n = static_cast<int>(cards.size());
     const float w = 380.0f, gap = 28.0f;
@@ -961,7 +962,7 @@ void ProviderGridScreen::draw_stream_picker(DrawList &list, const Context &ctx) 
     if (!d.meta.empty())
         ui::text(list, fonts.regular, fonts.regular.font->fit(d.meta, 22, kDetRightW), kDetRightX + 4.0f, 243.0f, 22,
                  pal.text_muted);
-    const float hx = kDetRightX + ui::text(list, fonts.semibold, "CHOOSE A STREAM", kDetRightX + 2.0f, 322.0f, 18, pal.accent,
+    const float hx = kDetRightX + ui::text(list, fonts.semibold, evo_tr("CHOOSE A STREAM"), kDetRightX + 2.0f, 322.0f, 18, pal.accent,
                                            Align::left, 2.4f) + 22.0f;
     std::string right = d.pick_note;
     if (right.empty() && d.stream_total > 1)
@@ -1016,7 +1017,7 @@ void ProviderGridScreen::draw_stream_picker(DrawList &list, const Context &ctx) 
         const float fx = kDetRightX + kPickRowW + 30.0f;
         const Rect card{fx, kDetBodyY + 8.0f, 1824.0f - fx, 600.0f};
         list.rounded_rect(card, page::kRadiusCard, kWhite.with_alpha(0.07f));
-        ui::text(list, fonts.semibold, "STREAM DETAILS", card.x + 28.0f, card.y + 44.0f, 15, pal.accent, Align::left, 2.0f);
+        ui::text(list, fonts.semibold, evo_tr("STREAM DETAILS"), card.x + 28.0f, card.y + 44.0f, 15, pal.accent, Align::left, 2.0f);
         ui::text(list, fonts.display, fonts.display.font->fit(d.fact_title, 26, card.w - 56.0f), card.x + 28.0f, card.y + 88.0f, 26,
                  kWhite);
         float y = card.y + 134.0f;
@@ -1037,9 +1038,9 @@ void ProviderGridScreen::draw_stream_picker(DrawList &list, const Context &ctx) 
     list.bordered_rect(ring.inset(-5), page::kRadiusTile + 5, Color::rgb(0x000000, 0.0f), 4, kWhite);
 
     std::vector<ui::Hint> hints;
-    hints.push_back({ui::Button::cross, "Play"});
-    hints.push_back({ui::Button::circle, "Back"});
-    hints.push_back({ui::Button::dpad, "Navigate"});
+    hints.push_back({ui::Button::cross, evo_tr("Play")});
+    hints.push_back({ui::Button::circle, evo_tr("Back")});
+    hints.push_back({ui::Button::dpad, evo_tr("Navigate")});
     draw_page_hints(list, fonts, hints.data(), static_cast<int>(hints.size()));
 }
 
@@ -1070,7 +1071,7 @@ void ProviderGridScreen::draw_detail_page(DrawList &list, const Context &ctx) co
         const bool lit = d.zone == EVO_HUI_DETAIL_ZONE_BUTTONS && d.button == i;
         list.rounded_rect(b, kDetBtnH * 0.5f, primary ? pal.accent : kWhite.with_alpha(lit ? 0.22f : 0.12f));
         const int kind = d.is_show ? 0 : (i == 0 ? 0 : (d.has_restart && i == 1 ? 1 : 2));
-        const char *label = kind == 1 ? "RESTART" : (kind == 2 ? "CHOOSE STREAM" : (d.is_show ? "EPISODES" : "PLAY"));
+        const char *label = kind == 1 ? evo_tr("RESTART") : (kind == 2 ? evo_tr("CHOOSE STREAM") : (d.is_show ? evo_tr("EPISODES") : evo_tr("PLAY")));
         ui::text(list, fonts.semibold, label, b.cx(), b.y + 41.0f, 24, primary ? kBlack : kWhite, Align::center, 2.0f);
     }
     if (!d.resume.empty() && !d.is_show)
@@ -1102,7 +1103,7 @@ void ProviderGridScreen::draw_detail_page(DrawList &list, const Context &ctx) co
 
     /* tabs */
     list.push_opacity(tween::stagger(detail_age_, 2, 0.08f, 0.5f));
-    static const char *kTabs[4] = {"OVERVIEW", "CAST", "DETAILS", "EPISODES"};
+    static const char *kTabs[4] = {evo_tr("OVERVIEW"), evo_tr("CAST"), evo_tr("DETAILS"), evo_tr("EPISODES")};
     const int tabs = d.is_show ? 4 : 3;
     for (int i = 0; i < tabs; ++i)
     {
@@ -1182,9 +1183,9 @@ void ProviderGridScreen::draw_detail_page(DrawList &list, const Context &ctx) co
     /* the button bar */
     {
         std::vector<ui::Hint> hints;
-        hints.push_back({ui::Button::cross, d.zone == EVO_HUI_DETAIL_ZONE_BUTTONS ? (d.is_show ? "Open" : (d.button == 0 ? "Play" : (d.has_restart && d.button == 1 ? "Restart" : "Choose"))) : "Select"});
-        hints.push_back({ui::Button::circle, "Back"});
-        hints.push_back({ui::Button::dpad, "Navigate"});
+        hints.push_back({ui::Button::cross, d.zone == EVO_HUI_DETAIL_ZONE_BUTTONS ? (d.is_show ? evo_tr("Open") : (d.button == 0 ? evo_tr("Play") : (d.has_restart && d.button == 1 ? evo_tr("Restart") : evo_tr("Choose")))) : evo_tr("Select")});
+        hints.push_back({ui::Button::circle, evo_tr("Back")});
+        hints.push_back({ui::Button::dpad, evo_tr("Navigate")});
         draw_page_hints(list, fonts, hints.data(), static_cast<int>(hints.size()));
     }
 }
@@ -1216,17 +1217,17 @@ void ProviderGridScreen::draw(DrawList &list, const Context &ctx) const
         list.rounded_rect(box, page::kRadiusChip, brand ? kWhite.with_alpha(0.08f) : pal.accent.with_alpha(0.22f));
         if (badge)
             list.image(badge, box.inset(brand ? 8 : 12), ::hui::gfx::kFullUv, kWhite);
-        const std::string title = live ? "Live TV" : (xt ? "Xtream Codes" : name_);
+        const std::string title = live ? evo_tr("Live TV") : (xt ? "Xtream Codes" : name_);
         /* The count rides on the line under the title: the top right shows the focused card. */
         std::string counter;
         if (!empty_ && !shelves_active_ && !setup_shown())
         {
             if (live)
-                counter = std::to_string(count_) + (folder_level_ ? " GROUPS" : " CHANNELS");
+                counter = std::to_string(count_) + (folder_level_ ? evo_tr(" GROUPS") : evo_tr(" CHANNELS"));
             else if (xt)
-                counter = std::to_string(count_) + (folder_level_ ? " CATEGORIES" : " ITEMS");
+                counter = std::to_string(count_) + (folder_level_ ? evo_tr(" CATEGORIES") : evo_tr(" ITEMS"));
             else
-                counter = std::to_string(count_) + (count_ == 1 ? " ITEM" : " ITEMS");
+                counter = std::to_string(count_) + (count_ == 1 ? evo_tr(" ITEM") : evo_tr(" ITEMS"));
         }
         if (multi_page_)
             counter += (counter.empty() ? "" : " \xC2\xB7 ") + page_info_;
@@ -1283,21 +1284,21 @@ void ProviderGridScreen::draw(DrawList &list, const Context &ctx) const
         std::string title, hint, sub;
         if (searching)
         {
-            title = live ? "NO CHANNELS FOUND" : (xt ? "NO ITEMS FOUND" : "NO RESULTS");
-            hint = (live ? "No channels match '" : (xt ? "No items match '" : "Nothing matches '")) + query_ + "'";
-            sub = "Press Square to search again, or Circle to clear";
+            title = live ? evo_tr("NO CHANNELS FOUND") : (xt ? evo_tr("NO ITEMS FOUND") : evo_tr("NO RESULTS"));
+            hint = (live ? evo_tr("No channels match '") : (xt ? evo_tr("No items match '") : evo_tr("Nothing matches '"))) + query_ + "'";
+            sub = evo_tr("Press Square to search again, or Circle to clear");
         }
         else if (live)
         {
-            title = "NO CHANNELS HERE";
-            hint = "This group is empty";
-            sub = "Press Circle to go back";
+            title = evo_tr("NO CHANNELS HERE");
+            hint = evo_tr("This group is empty");
+            sub = evo_tr("Press Circle to go back");
         }
         else
         {
-            title = "NOTHING HERE YET";
-            hint = "This list is empty";
-            sub = "Press Circle to go back";
+            title = evo_tr("NOTHING HERE YET");
+            hint = evo_tr("This list is empty");
+            sub = evo_tr("Press Circle to go back");
         }
         ui::text(list, fonts.display, title, cx, 500, 36, kWhite, Align::center);
         ui::text(list, fonts.regular, hint, cx, 540, 22, pal.text_muted, Align::center);
@@ -1335,51 +1336,51 @@ void ProviderGridScreen::draw(DrawList &list, const Context &ctx) const
             list.circle(card.cx() + std::cos(ang) * 26, card.y + 66 + std::sin(ang) * 26, 4.0f,
                         kWhite.with_alpha(0.15f + 0.85f * (i / 8.0f)));
         }
-        ui::text(list, fonts.display, live ? "TUNING CHANNEL" : (xt ? "OPENING STREAM" : "STARTING"), card.cx(),
+        ui::text(list, fonts.display, live ? evo_tr("TUNING CHANNEL") : (xt ? evo_tr("OPENING STREAM") : evo_tr("STARTING")), card.cx(),
                  card.y + 136, 26, kWhite, Align::center);
         ui::text(list, fonts.regular,
-                 live ? "Connecting to live stream..." : (xt ? "Connecting to Xtream server..." : "Opening the stream..."),
+                 live ? evo_tr("Connecting to live stream...") : (xt ? evo_tr("Connecting to Xtream server...") : evo_tr("Opening the stream...")),
                  card.cx(), card.y + 168, 17, pal.text_muted, Align::center);
     }
 
     /* the busy word at the foot, left of the hints */
     {
         if (loading_ || tuning_)
-            ui::text(list, fonts.semibold, tuning_ ? (live || xt ? "TUNING..." : "STARTING...") : "LOADING...", page::kLeft,
+            ui::text(list, fonts.semibold, tuning_ ? (live || xt ? evo_tr("TUNING...") : evo_tr("STARTING...")) : evo_tr("LOADING..."), page::kLeft,
                      page::kHintsY + 6, 16, pal.accent, Align::left, 1.6f);
 
         std::vector<ui::Hint> hints;
         if (channels() && (empty_ || setup_shown()))
         {
-            const char *go = (empty_ && !loading_) ? "Select" : (folder_level_ ? "Open" : "Watch");
+            const char *go = (empty_ && !loading_) ? evo_tr("Select") : (folder_level_ ? evo_tr("Open") : evo_tr("Watch"));
             hints.push_back({ui::Button::cross, go});
-            hints.push_back({ui::Button::circle, "Back"});
+            hints.push_back({ui::Button::circle, evo_tr("Back")});
             if (!empty_)
-                hints.push_back({ui::Button::square, "Search"});
+                hints.push_back({ui::Button::square, evo_tr("Search")});
             if (!empty_ && !folder_level_)
-                hints.push_back({ui::Button::triangle, "Favorite"});
+                hints.push_back({ui::Button::triangle, evo_tr("Favorite")});
             if (multi_page_)
-                hints.push_back({ui::Button::l1, "Page", ui::Button::r1});
-            hints.push_back({ui::Button::dpad, "Navigate"});
+                hints.push_back({ui::Button::l1, evo_tr("Page"), ui::Button::r1});
+            hints.push_back({ui::Button::dpad, evo_tr("Navigate")});
             if (!empty_)
-                hints.push_back({ui::Button::options, xt ? "Account" : "Playlist & guide"});
+                hints.push_back({ui::Button::options, xt ? evo_tr("Account") : evo_tr("Playlist & guide")});
         }
         else
         {
-            hints.push_back({ui::Button::cross, (has_selected_ ? sel_folder_ : folder_level_) ? "Open" : "Play"});
-            hints.push_back({ui::Button::circle, "Back"});
-            hints.push_back({ui::Button::square, "Search"});
+            hints.push_back({ui::Button::cross, (has_selected_ ? sel_folder_ : folder_level_) ? evo_tr("Open") : evo_tr("Play")});
+            hints.push_back({ui::Button::circle, evo_tr("Back")});
+            hints.push_back({ui::Button::square, evo_tr("Search")});
             if (item_menu_)
-                hints.push_back({ui::Button::triangle, "More"});
+                hints.push_back({ui::Button::triangle, evo_tr("More")});
             else if (has_selected_ && !sel_folder_)
-                hints.push_back({ui::Button::triangle, "Favorite"});
+                hints.push_back({ui::Button::triangle, evo_tr("Favorite")});
             if (shelves_active_)
                 hints.push_back({ui::Button::l1, "Browse library"});
             else if (multi_page_)
-                hints.push_back({ui::Button::l1, "Page", ui::Button::r1});
+                hints.push_back({ui::Button::l1, evo_tr("Page"), ui::Button::r1});
             if (shelves_active_ || strncmp(crumb_.c_str(), "lib:", 4) == 0 || variant_ == EVO_HUI_PROVIDER_MEDIASERVER)
                 hints.push_back({ui::Button::r2, "Sort & filter"});
-            hints.push_back({ui::Button::options, options_hint_.empty() ? "Options" : options_hint_.c_str()});
+            hints.push_back({ui::Button::options, options_hint_.empty() ? evo_tr("Options") : options_hint_.c_str()});
         }
         draw_page_hints(list, fonts, hints.data(), static_cast<int>(hints.size()));
     }

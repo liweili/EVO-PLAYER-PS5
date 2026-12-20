@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include "evo_i18n.h"
 
 namespace evo::kit
 {
@@ -52,12 +53,12 @@ struct Source
 };
 constexpr int kSourceCount = 6;   /* USB, Internal, Network, Favorites, Recent, Recordings */
 const Source kSources[kSourceCount] = {
-    {"USB Drive", "../icons/icon_browse_usb.png"},
-    {"Internal Storage", "../icons/icon_folder.png"},
-    {"Network Storage", "../icons/icon_browse_usb.png"},
-    {"Favorites", "../icons/icon_favorites.png"},
-    {"Recent Media", "../icons/icon_recent_files.png"},
-    {"Recordings", "../icons/icon_monitor_play.png"},
+    {evo_tr("USB Drive"), "../icons/icon_browse_usb.png"},
+    {evo_tr("Internal Storage"), "../icons/icon_folder.png"},
+    {evo_tr("Network Storage"), "../icons/icon_browse_usb.png"},
+    {evo_tr("Favorites"), "../icons/icon_favorites.png"},
+    {evo_tr("Recent Media"), "../icons/icon_recent_files.png"},
+    {evo_tr("Recordings"), "../icons/icon_monitor_play.png"},
 };
 
 struct Action
@@ -67,13 +68,13 @@ struct Action
     const char *icon;
 };
 const Action kActions[7] = {
-    {"Copy", "Copy item to clipboard", "../icons/icon_recent_files.png"},
-    {"Cut (Move)", "Move item to clipboard for relocation", "../icons/icon_recent_files.png"},
-    {"Paste", "Paste clipboard item into this folder", "../icons/icon_folder.png"},
-    {"Rename", "Change file or folder name", "../icons/icon_type.png"},
-    {"Delete", "Permanently remove this item", "../icons/icon_trash.png"},
-    {"New Folder", "Create directory in current location", "../icons/icon_folder.png"},
-    {"Close", "Dismiss menu and return to browser", "../icons/btn_circle.png"},
+    {evo_tr("Copy"), evo_tr("Copy item to clipboard"), "../icons/icon_recent_files.png"},
+    {evo_tr("Cut (Move)"), evo_tr("Move item to clipboard for relocation"), "../icons/icon_recent_files.png"},
+    {evo_tr("Paste"), evo_tr("Paste clipboard item into this folder"), "../icons/icon_folder.png"},
+    {evo_tr("Rename"), evo_tr("Change file or folder name"), "../icons/icon_type.png"},
+    {evo_tr("Delete"), evo_tr("Permanently remove this item"), "../icons/icon_trash.png"},
+    {evo_tr("New Folder"), evo_tr("Create directory in current location"), "../icons/icon_folder.png"},
+    {evo_tr("Close"), evo_tr("Dismiss menu and return to browser"), "../icons/btn_circle.png"},
 };
 
 std::string fit(const ui::FontRef &font, const std::string &text, float size, float width)
@@ -286,13 +287,13 @@ void BrowserScreen::draw(DrawList &list, const Context &ctx) const
     {
         const float in = tween::stagger(age_, 0, 0.05f, 0.45f);
         list.push_opacity(in);
-        draw_page_title(list, ctx, title_.empty() ? "Files" : title_, path_, kLeft, 0.0f, 900.0f);
+        draw_page_title(list, ctx, title_.empty() ? evo_tr("Files") : title_, path_, kLeft, 0.0f, 900.0f);
         char counter[48];
         if (raw_.total_count > 0 && raw_.cursor_index >= 0)
             std::snprintf(counter, sizeof(counter), "%d OF %d", raw_.cursor_index + 1, raw_.total_count);
         else
             std::snprintf(counter, sizeof(counter), "%d %s", raw_.total_count,
-                          raw_.total_count == 1 ? "ITEM" : "ITEMS");
+                          raw_.total_count == 1 ? evo_tr("ITEM") : evo_tr("ITEMS"));
         draw_page_counter(list, ctx, counter);
         list.pop_opacity();
     }
@@ -371,7 +372,7 @@ void BrowserScreen::draw(DrawList &list, const Context &ctx) const
         const std::uint32_t icon = ctx.textures.icon(raw_.failed ? "../icons/icon_about_support.png" : "../icons/icon_browse_usb.png");
         if (icon)
             list.image(icon, {cx - 44, 360, 88, 88}, ::hui::gfx::kFullUv, raw_.failed ? kDanger : kWhite.with_alpha(0.35f));
-        ui::text(list, fonts.display, empty_title_.empty() ? "Folder is empty" : empty_title_, cx, 510, 36,
+        ui::text(list, fonts.display, empty_title_.empty() ? evo_tr("Folder is empty") : empty_title_, cx, 510, 36,
                  kWhite, Align::center);
         ui::text(list, fonts.regular, empty_hint_, cx, 554, 22, p.text_muted, Align::center);
 
@@ -379,7 +380,7 @@ void BrowserScreen::draw(DrawList &list, const Context &ctx) const
         {
             ui::Hint actionHints[2];
             actionHints[0] = {ui::Button::cross, "Retry"};
-            actionHints[1] = {ui::Button::circle, "Back"};
+            actionHints[1] = {ui::Button::circle, evo_tr("Back")};
             ui::HintLayout actionLayout;
             actionLayout.size = 28;
             actionLayout.text_size = 20;
@@ -478,7 +479,7 @@ void BrowserScreen::draw(DrawList &list, const Context &ctx) const
         const Rect strip{kGridX, kStripY, kRight - kGridX, 150};
         list.rounded_rect(strip, page::kRadiusCard, kWhite.with_alpha(0.05f));
         list.bordered_rect(strip, page::kRadiusCard, kClear, 1.0f, kWhite.with_alpha(0.08f));
-        ui::text(list, fonts.semibold, ui::upper(ins_kind_.empty() ? "File" : ins_kind_), strip.x + 28,
+        ui::text(list, fonts.semibold, ui::upper(ins_kind_.empty() ? evo_tr("File") : ins_kind_), strip.x + 28,
                  strip.y + 40, 15, p.accent, Align::left, 3.0f);
         ui::text(list, fonts.display, fit(fonts.display, ins_name_, 30, strip.w - 56), strip.x + 28,
                  strip.y + 80, 30, kWhite);
@@ -496,7 +497,7 @@ void BrowserScreen::draw(DrawList &list, const Context &ctx) const
             x += w + 10;
         };
         if (raw_.ins_probing)
-            pill("Reading file...", false);
+            pill(evo_tr("Reading file..."), false);
         for (int i = 0; i < 5; ++i)
             pill(status_[i], i == 0);
         if (status_[0].empty() && status_[1].empty())
@@ -516,21 +517,21 @@ void BrowserScreen::draw(DrawList &list, const Context &ctx) const
         else if (raw_.failed)
         {
             hints[n++] = {ui::Button::cross, "Retry"};
-            hints[n++] = {ui::Button::circle, "Back"};
+            hints[n++] = {ui::Button::circle, evo_tr("Back")};
         }
         else
         {
             /* Square is search and OPTIONS the file / server / Recent menu
              * (BrowserScreen::handleInput); the old row showed Square as Options. */
-            hints[n++] = {ui::Button::cross, "Open"};
-            hints[n++] = {ui::Button::square, "Search"};
+            hints[n++] = {ui::Button::cross, evo_tr("Open")};
+            hints[n++] = {ui::Button::square, evo_tr("Search")};
             /* Triangle saves and unsaves the focused file or folder; the label
              * says which way it will go (BrowserScreen fills it, and leaves it
              * empty where a toggle is not possible - e.g. network folders). */
             if (raw_.footer_triangle_label && raw_.footer_triangle_label[0])
                 hints[n++] = {ui::Button::triangle, raw_.footer_triangle_label};
-            hints[n++] = {ui::Button::options, "Options"};
-            hints[n++] = {ui::Button::circle, "Back"};   // at the root it steps to the source list
+            hints[n++] = {ui::Button::options, evo_tr("Options")};
+            hints[n++] = {ui::Button::circle, evo_tr("Back")};   // at the root it steps to the source list
         }
         list.push_opacity(tween::stagger(age_, 7, 0.05f, 0.4f));
         draw_page_hints(list, fonts, hints, n);
@@ -551,7 +552,7 @@ void BrowserScreen::draw(DrawList &list, const Context &ctx) const
         list.shadow({card.x, card.y + 24, card.w, card.h}, page::kRadiusCard, 48, Color::rgb(0x000000, 0.6f));
         list.rounded_rect(card, page::kRadiusCard, p.bg_top.with_alpha(0.97f));
         list.bordered_rect(card, page::kRadiusCard, kClear, 1.5f, kWhite.with_alpha(0.14f));
-        ui::text(list, fonts.semibold, (raw_.action_menu_count > 0 && raw_.action_menu_eyebrow) ? raw_.action_menu_eyebrow : "FILE OPERATIONS", card.x + 32, card.y + 54, 15, p.accent, Align::left, 3.0f);
+        ui::text(list, fonts.semibold, (raw_.action_menu_count > 0 && raw_.action_menu_eyebrow) ? raw_.action_menu_eyebrow : evo_tr("FILE OPERATIONS"), card.x + 32, card.y + 54, 15, p.accent, Align::left, 3.0f);
         ui::text(list, fonts.display, fit(fonts.display, act_target_, 30, card.w - 64), card.x + 32, card.y + 94,
                  30, kWhite);
         ui::text(list, fonts.regular, fit(fonts.regular, act_sub_, 18, card.w - 64), card.x + 32, card.y + 124,
@@ -617,7 +618,7 @@ void BrowserScreen::draw(DrawList &list, const Context &ctx) const
         ui::text(list, fonts.regular, tr_speed_, card.x + card.w - 40, card.y + 204, 20, p.text_muted, Align::right);
         ui::text(list, fonts.regular, tr_bytes_ + "   " + tr_eta_, card.x + card.w - 40, card.y + 232, 18,
                  p.text_faint, Align::right);
-        ui::text(list, fonts.regular, "Circle to cancel", card.x + 40, card.y + 300, 18, p.text_faint);
+        ui::text(list, fonts.regular, evo_tr("Circle to cancel"), card.x + 40, card.y + 300, 18, p.text_faint);
         list.pop_opacity();
     }
 }
@@ -678,7 +679,7 @@ bool BrowserScreen::focus(FocusInfo *out) const
     if (raw_.failed)
     {
         out->id = "browser-error";
-        out->text = empty_title_.empty() ? "COULD NOT CONNECT" : empty_title_;
+        out->text = empty_title_.empty() ? evo_tr("COULD NOT CONNECT") : empty_title_;
         out->focusable.emplace_back("browser-retry", "Retry");
         out->index = 1;
         out->total = 1;

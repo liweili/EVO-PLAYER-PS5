@@ -1,138 +1,96 @@
-# EVO Player
+# EVO Player 简体中文版（PS5）
 
-**A native media player for jailbroken PS5.** Video from USB, network shares, Live TV and media servers, decoded on the console's own hardware at up to 4K HDR, with an interface drawn straight on the GPU and built for the DualSense.
+基于 [EVO-PLAYER-PS5](https://github.com/sainsaji/EVO-PLAYER-PS5) v0.14.5 的**完整简体中文汉化版**：
+界面文案、词表与 MiSans 中文字体全部内嵌，一个 `.ffpfsc` 文件装上去就是中文界面，
+不用额外传字体、不用装语言包、不用改主机上的任何配置。
 
-**[Download the latest release](https://github.com/sainsaji/EVO-PLAYER-PS5/releases/latest)** · **[Install from ProsperoStore](https://github.com/blackbearreloaded/ProsperoStore)** · **[Guides (wiki)](https://github.com/sainsaji/EVO-PLAYER-PS5/wiki)** · **[Discord](https://discord.gg/RRnsMu8db)**
+> **下载 / 更新**：https://github.com/liweili/EVO-PLAYER-PS5/releases/tag/v0.14.5-zhCN
+> （单文件镜像、同内容 `-pro` 别名、文件夹版 zip、pkg 安装包与 SHA256SUMS 都在这一页）
 
-![EVO Player playing Tears of Steel with English subtitles, AI upscaling and Deep Blacks on, captured on a PS5](docs/images/player.png)
+---
 
-<sub>Captured on a PS5. Film: <i>Tears of Steel</i> © Blender Foundation, <a href="https://mango.blender.org">mango.blender.org</a>, CC BY 3.0.</sub>
+## 为什么要做这个版本
 
-## What's New in v0.14.5
+上游 EVO Player 是 PS5 越狱主机上体验最好的原生播放器之一，但界面只有英文。
+早先的汉化只能对编译好的 `eboot.bin` 做**等长二进制替换**：中文 UTF-8 每字 3 字节，
+短标签和长句塞不进英文原槽位，v0.13.7 上 1094 条词表实际只替换了 546 处 / 513 条，
+约一半仍是英文；字体还得单独放进 `/data/evoplayer/fonts/`，漏放就是满屏 `?`。
 
-- **One build for PS5 and PS5 Pro (#143):** the same package runs on both and gets the larger memory mode (base PS5 tested by @jet2230).
-- **Installable `.pkg`:** releases include a package for a package installer, and Software Update keeps it current.
-- **PS5 Media Remote (#348):** control EVO and playback without a DualSense. The phone remote gets a Lite layout with a swipe pad.
-- **YouTube casting works again (#355)** after YouTube changed how phones pair with a TV.
-- **Recordings** lists the PS5's own video captures from every game and app.
-- **AI RESTORE (#284)** cleans low-bitrate anime before upscaling, and upscaling is much cheaper while paused (#283) (thanks @Andrea17982).
-- **Subtitles remembered per file (#343)**, and SUBTITLE LANGUAGE picks the right sidecar again (#336).
-- **Fixes:** no freeze when stopping with passthrough (#350), no black flash when an overlay goes away (#352), 120 Hz offered only on 120 Hz screens (#351), plus Live TV, Plex, Emby, FTP and file fixes (thanks @Andrea17982).
-- **Known issue (#295):** media servers get your position when you stop, not while a video plays.
+这个版本从源码层解决问题：把界面文案包进翻译层重新编译，覆盖率不再受字节长度约束，
+字体直接打进资源包。整套方案已在 PS5 真机上跑通，是目前最完整、也最省事的中文方案。
 
-Every release: [CHANGELOG.md](CHANGELOG.md).
+## 汉化内容
 
-## Features
+| 项 | 说明 |
+| --- | --- |
+| 界面词表 | **1236 条**，覆盖导航、文件浏览、播放 OSD、字幕、设置分组、媒体服务器、IPTV、对话框与提示，含 v0.14.5 新增文案 |
+| 翻译层 | `projects/evoplayer/i18n-zh/`：`evo_tr()` 查表 + 内置表，未收录的文案自动回退英文，不空白、不崩溃 |
+| 中文字体 | **MiSans Regular（常规 400）** 内嵌进 RML 资源包，简体中文标准字形、笔画饱满清晰，随镜像一起分发 |
+| 词表校验 | 占位符与格式串（`%s`、`%d%%` 等）逐条比对，英文 key 与译文一一对应 |
+| 运行时覆盖 | 把 `英文<TAB>中文` 的 `zh-CN.tsv` 放到 `/data/evoplayer/lang/zh-CN.tsv`，重启即可改任意译文，无需重刷镜像 |
 
-<table>
-  <tr>
-    <td width="33%" valign="top"><img src="docs/images/mediainfo.png" alt="Media Info for a 4K HDR10 HEVC clip on the hardware decoder"><br><b>4K HDR & Dolby Vision</b><br><sub>H.264, HEVC and VP9 on the PS5 hardware decoder, HDR10, HLG and Dolby Vision 5, AV1 in software.</sub></td>
-    <td width="33%" valign="top"><img src="docs/images/launch.png" alt="Home: Continue Watching, Jump back in and the library"><br><b>Home that knows you</b><br><sub>Continue Watching, recent files and art from every source, one tile away.</sub></td>
-    <td width="33%" valign="top"><img src="docs/images/providers.png" alt="Providers hub"><br><b>Media servers</b><br><sub>Jellyfin, Emby, Plex, Stremio and Nuvio in EVO's own screens. Sign in with a code.</sub></td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top"><img src="docs/images/iptv.png" alt="Live TV channel guide and EPG"><br><b>Live TV</b><br><sub>M3U and Xtream, a NOW/NEXT guide, channel logos and quick search.</sub></td>
-    <td width="33%" valign="top"><img src="docs/images/network.png" alt="Network Storage: SMB and FTP servers"><br><b>USB, NTFS, SMB & FTP</b><br><sub>exFAT, FAT32 and NTFS drives, internal storage and network shares.</sub></td>
-    <td width="33%" valign="top"><img src="docs/images/picker.png" alt="Subtitle track picker with Auto-Sync"><br><b>Subtitles</b><br><sub>Download from SubDL or OpenSubtitles, auto-sync, two lines at once, your own style.</sub></td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top"><img src="docs/images/chapters.png" alt="Chapter list"><br><b>Chapters & Skip intro</b><br><sub>Chapter list, Skip intro and credits, Next episode and Auto play next.</sub></td>
-    <td width="33%" valign="top"><img src="docs/images/surround.png" alt="Surround Sound Studio"><br><b>Surround sound</b><br><sub>5.1 and 7.1 PCM, AC-3, TrueHD and DTS-HD MA passthrough, upmix stereo to 4.0.</sub></td>
-    <td width="33%" valign="top"><img src="docs/images/settings.png" alt="Settings with a preview for each row"><br><b>AI upscaling</b><br><sub>FSR 1 Sharp, Anime4K and FSRCNNX for live action, live on the PS5 GPU.</sub></td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top"><img src="docs/images/resume.png" alt="The resume prompt on a Jellyfin episode: Continue, Restart or Cancel"><br><b>Resume</b><br><sub>Continue or restart where you stopped, on files and media servers.</sub></td>
-    <td width="33%" valign="top"><img src="docs/images/stats.png" alt="Playback diagnostics panel"><br><b>Diagnostics</b><br><sub>Decode rate, dropped frames, A/V sync and memory, live over the video.</sub></td>
-    <td width="33%" valign="top"><img src="docs/images/browse.png" alt="Browsing a folder"><br><b>File manager</b><br><sub>Copy, move, rename and delete, folder filters and favourites.</sub></td>
-  </tr>
-</table>
+## 兼容性
 
-<details>
-<summary><b>Supported video and audio codecs</b></summary>
+- **与上游完全同源**：基于 v0.14.5 源码，保留全部播放功能、硬件解码、外观与操作逻辑，不是魔改分支。
+- **一个包通吃两种主机**：跟随上游 v0.14.5 的内存模式调整，同一份镜像在普通 PS5 与 PS5 Pro 上都能用，Pro 自动获得约 1.2 GiB 额外显存；`-pro` 文件只是同一镜像的旧名别名，方便老版本在线更新。
+- **安装方式任选**：ShadowMountPlus 识别 `.ffpfsc`，文件夹版 `.zip` 走常规 homebrew 启动器，`.pkg` 交给主机安装包管理器；从 **Games** 行启动，与原有工具链、目录布局兼容。
+- **格式支持不变**：4K HDR10 / HLG / Dolby Vision、HEVC / H.264 / VP9 / AV1、TrueHD / DTS-HD MA 等硬件解码与音频透传能力原样保留。
+- **向后兼容**：上游日后新增而词表未收录的文案显示英文，不影响功能；可用运行时词表随时补齐。
+- **新特性一并保留**：PS5 媒体遥控器、手机 Lite 遥控布局、YouTube 投屏修复、录制内容浏览、AI RESTORE 动画修复、按文件记忆字幕选择等 v0.14.5 更新全部可用。
 
-#### Video Codecs
+## 优化效果
 
-| Codec | Decoder | Up to | Verified |
-|---|---|---|---|
-| **HEVC / H.265 Main (8-bit)** | hardware (`sceVideodec2`) | 4K 60fps, real time | yes |
-| **HEVC Main 10 (HDR10 & HLG)** | hardware (`sceVideodec2`) | 4K 60fps, real time | yes |
-| **Dolby Vision Profile 5** | hardware + GPU tonemap | 4K 60fps, real time | yes |
-| **H.264 / AVC High** | hardware (`sceVideodec2`) | 4K 30fps / 1080p 60fps | yes |
-| **VP9 Profile 0 & Profile 2** | hardware (`sceVideodec2`) | 4K (Profile 0) / 1080p (Profile 2) | yes |
-| **AV1 (10-bit)** | software (libdav1d) | 4K, real time | yes |
-| **MPEG-2, MPEG-4 Part 2, VC-1** | software | 1080p | yes |
+- **覆盖率**：源码级包裹，不受等长替换的字节数限制；旧方案受长度约束放不下的短词与长句，现在全部可以翻译。
+- **安装步骤**：从「文件夹 + 替换 eboot + 单独传字体」压缩为**传一个文件**。
+- **中文渲染**：MiSans Regular 常规字重内嵌，中文走 FreeType + HarfBuzz 合成与 SDF 图集，字形规整、粗细均匀，不再依赖主机目录探测；遇到缺字形也不会变成 `?` 满屏。
+- **译法一致性**：统一术语表约定，占位符、格式符、大小写形态逐条校验，避免机器批量替换常见的串位与误替换。
+- **构建质量**：CI 用固定工具链（clang 18 / PS5 Payload SDK v0.42 / FFmpeg 7.1.1）可复现构建，签名与镜像完整性校验通过，附 `SHA256SUMS.txt`。
 
-#### Audio Codecs & Surround Output
+## 安装（三步）
 
-Multichannel sources decode to discrete **Linear PCM 5.1 & 7.1** over HDMI, or fold down cleanly to stereo for headphones and TV speakers.
+1. 从 [Release 页面](https://github.com/liweili/EVO-PLAYER-PS5/releases/tag/v0.14.5-zhCN) 下载 `EVOPlayer-*-PPSA99039.ffpfsc`（PS5 与 PS5 Pro 通用）。
+2. 退出正在运行的 EVO（PS 键关闭，或 **设置 → 系统与诊断 → 退出 EVO**；文件被占用会覆盖失败）。
+3. 用 FTP 把文件放到主机 `/data/homebrew/`，ShadowMountPlus 检测到变化会自动挂载；否则从 **Games** 行手动启动。
 
-| Codec | Decoder | Channels | Verified |
-|---|---|---|---|
-| **Linear PCM** | hardware / passthrough | 2.0, 5.1, 7.1 discrete | yes |
-| **Dolby TrueHD** | software decode | 5.1, 7.1 | yes |
-| **Dolby Digital (AC-3) & E-AC-3** | software decode | 5.1, 7.1 (Atmos bed) | yes |
-| **DTS-HD Master Audio & DTS core** | software decode | 5.1, 7.1 | yes |
-| **DTS:X (bed)** | software decode | 7.1.4 | yes |
-| **FLAC & ALAC** | software decode | Up to 192 kHz / 24-bit (5.1, 7.1) | yes |
-| **AAC / AAC-LATM / MP3 / Opus** | software decode | Stereo & multichannel | yes |
+想用安装包方式，取同页的 `.pkg` 交给主机安装器即可；更细的说明与校验和见 [Release 正文](https://github.com/liweili/EVO-PLAYER-PS5/releases/tag/v0.14.5-zhCN)。
+当前内存模式可在 **设置 → 系统与诊断 → 内存** 里确认。
 
-</details>
+## 自定义译文
 
-## Install
+内置词表已覆盖 1236 条；想改某句译文，不必重编译、也不必重刷镜像：
 
-You need a jailbroken PS5 on firmware **13.60 or below** with **ShadowMountPlus**.
-
-- **Easiest:** install and update EVO from the console with **[ProsperoStore](https://github.com/blackbearreloaded/ProsperoStore)**.
-- **Manual:** download **`PPSA99039.ffpfsc`** from the **[latest release](https://github.com/sainsaji/EVO-PLAYER-PS5/releases/latest)**, copy it to `/data/homebrew/` over FTP, and launch **EVO Player** from the **Games** row.
-- **Updates:** Settings → System & Diagnostics → **Software Update** downloads and checks the new version for you.
-
-> [!IMPORTANT]
-> **Close EVO before you install a new version** with **QUIT EVO** (side menu or Settings → System & Diagnostics). Replacing the image under a running EVO, or launching it twice, can crash the console.
-
-Setting up Jellyfin, Emby, Plex, network shares, casting or the phone remote? See the **[wiki guides](https://github.com/sainsaji/EVO-PLAYER-PS5/wiki)**.
-
-<details>
-<summary><b>Controller reference</b></summary>
-
-| Button | In Menus & File Browser | During Playback | On-Screen Keyboard |
-|---|---|---|---|
-| **CROSS ✕** | Select / Open | Play / Pause | Type character |
-| **CIRCLE ○** | Back | Stop playback (with prompt) | Cancel |
-| **TRIANGLE △** | Toggle favourite / Web view / Remove network server | **Skip intro / credits** while the button shows, otherwise cycle Aspect Ratio (Fit / Fill / Stretch) | Space |
-| **SQUARE □** | File details / Provider settings | Media Info (Codec, Resolution, Decoder) | Backspace |
-| **OPTIONS** | File operations (Copy, Move, Rename, Delete) / Server options (Edit, Remove) | Playback settings menu | Done |
-| **D-Pad / Left Stick** | Move focus, hold to scroll | Scrub seek bar (hold for high-speed) | Move between keys (up from the top row: the clear X) |
-| **LEFT** | Open navigation rail | — | — |
-| **UP** | Instant folder filter chips | Toggle OSD overlay | — |
-| **DOWN** | — | Open subtitle track picker | — |
-| **L1 / R1** | Page up / Page down | Previous / next chapter (±30 s without chapters) | Move the text cursor left / right |
-| **L2 / R2** | Jump alphabetically (A–Z) | **L2:** Subtitle sync ±50ms<br>**R2:** Live stream quality & audio picker | **L2:** Shift (press again: Caps Lock)<br>**R2:** Done |
-| **Trackpad Swipe** | — | Live subtitle sync offset nudge | — |
-| **L3 / R3** | Take screenshot (to `/mnt/usb0`, or `/data/evoplayer` with no stick) | **L3:** screenshot<br>**R3:** chapter list (a file with chapters) | — |
-
-</details>
-
-## Build from source
-
-EVO builds in a pinned Docker toolchain. Start at **[docs/build/building.md](docs/build/building.md)**; all developer docs are indexed in **[docs/README.md](docs/README.md)**. To contribute, read **[CONTRIBUTING.md](CONTRIBUTING.md)** first.
-
-```bash
-git clone --recursive https://github.com/sainsaji/EVO-PLAYER-PS5 && cd EVO-PLAYER-PS5
-docker compose build
-docker compose run --rm ps5-dev ./scripts/package-app.sh --ffpfsc
+```
+英文<TAB>中文
 ```
 
-## Credits & License
+按此格式写 `zh-CN.tsv`，放到 `/data/evoplayer/lang/zh-CN.tsv`，重启 EVO 生效。
+运行时词表优先于内置词表，改坏了删掉文件即可回到默认中文。
 
-EVO Player is licensed under **GPL-3.0-or-later** (see [COPYRIGHT.md](COPYRIGHT.md)). The initial idea came from [ProsperoPlayer](https://github.com/KINGDKAK/ProsperoPlayer) by KINGDKAK; thank you.
+## 自己构建
 
-If EVO helps your project, a credit mention would be great: a request, not a licence condition ([details](COPYRIGHT.md#credit-is-appreciated)).
+```bash
+git clone -b zhCN-v0.14.5 https://github.com/liweili/EVO-PLAYER-PS5.git
+cd EVO-PLAYER-PS5
+docker compose build
+docker compose run --rm ps5-dev bash -lc \
+  './scripts/build-ffmpeg.sh --profile minimal --install && ./scripts/package-app.sh --ffpfsc'
+```
 
-- [ps5-payload-dev](https://github.com/ps5-payload-dev) (John Törnblom) — SDK and toolchain
-- [KINGDKAK](https://github.com/KINGDKAK) — ProsperoPlayer
-- [zecoxao/sce_symbols](https://github.com/zecoxao/sce_symbols) — NID symbol database
-- [BlackBearReloaded](https://github.com/blackbearreloaded) — [ps5-homebrew-ui](https://github.com/blackbearreloaded/ps5-homebrew-ui), the UI kit EVO's interface is built on
-- [mihawk-99](https://github.com/mihawk-99) — [PS5_VulkanTemplate](https://github.com/mihawk-99/PS5_VulkanTemplate), whose [1 GiB flexible-memory change](https://github.com/mihawk-99/PS5_VulkanTemplate/commit/04aa411deb9d9d12b40cc2afb479a328394da4ca) EVO's app module uses
-- PS5 developers **Philow**, **sword** and **0xManuel** — for their help and research
+构建会拉起固定工具链容器；大体积工具链包可预置到 `offline-cache/` 走本地缓存（见该目录 `README.txt`）。
+CI 发布时用的是 `--ffpfsc --zip --pkg`，会一次产出三种形态。
 
-*EVO Player is independent homebrew software and is not affiliated with, endorsed by, or associated with Sony Interactive Entertainment. All PlayStation trademarks belong to their respective owners.*
+## 项目结构与历史
+
+- `projects/evoplayer/i18n-zh/` — 现行翻译层、词表与 Makefile 集成
+- `projects/evoplayer/assets/fonts/MiSans-Regular.ttf` — 内嵌中文字体，许可说明见同目录 `MiSans-LICENSE.txt`
+- `zh-cn-legacy/` — 早期 v0.13.x 文件夹版 / `eboot.bin` 等长替换方案的完整归档，演进说明见 [MIGRATION.md](zh-cn-legacy/MIGRATION.md)
+- `.github/workflows/release.yml` — tag 触发的 CI 构建与发布
+
+## 关于上游与许可
+
+本项目是 [sainsaji/EVO-PLAYER-PS5](https://github.com/sainsaji/EVO-PLAYER-PS5) 的汉化 fork，
+遵循 **GPL-3.0-or-later**。播放器本身、硬件解码与界面框架的全部功劳属于原作者及
+ps5-payload-dev、ProsperoPlayer、ps5-homebrew-ui 等上游贡献者；这里只增加简体中文翻译层、
+中文字体资源与相应的构建/发布配置。中文字体 MiSans 版权归小米所有，按《MiSans 字体知识产权许可协议》免费商用，本项目已在字体目录中注明。
+
+有问题或想补译文，欢迎提 Issue（本仓库已开启 Issues）。

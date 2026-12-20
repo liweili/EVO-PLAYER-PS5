@@ -34,6 +34,7 @@
 
 extern "C" {
 #include <libavformat/avformat.h>
+#include "evo_i18n.h"
 }
 
 namespace evo {
@@ -288,7 +289,7 @@ void BrowserScreen::handleAddFtpHost(const std::string& hostStr) {
     m_networkShareId.clear();
     m_networkRemotePath = "/";
     resetSelection();
-    toast("FTP ADDED", share.name.c_str());
+    toast(evo_tr("FTP ADDED"), share.name.c_str());
 }
 
 /* The name a server gets when nobody named it. A name that differs was typed
@@ -313,7 +314,7 @@ void BrowserScreen::handleRenameShare(const std::string& nameStr) {
     share.name = nameStr.substr(start, nameStr.find_last_not_of(" \t\r\n") - start + 1);
     NetworkStorageService::getInstance().addShare(share);
     resetSelection();
-    toast("RENAMED", share.name.c_str());
+    toast(evo_tr("RENAMED"), share.name.c_str());
     evo_feedback(EVO_FB_CONFIRM);
 }
 
@@ -444,7 +445,7 @@ void BrowserScreen::performRecentAction(int actionIndex) {
             m_recentMenuOpen = false;
             if (m_recentMenuPath.empty()) { evo_feedback(EVO_FB_BOUNDARY); return; }
             recent_forget(m_recentMenuPath.c_str());
-            toast("RECENT", "Removed from Recent");
+            toast(evo_tr("RECENT"), "Removed from Recent");
             evo_feedback(EVO_FB_CONFIRM);
             break;
         }
@@ -458,7 +459,7 @@ void BrowserScreen::performRecentAction(int actionIndex) {
             m_recentClearArmed = false;
             recent_clear_all();
             EVO_LOGI("browser", "recent list cleared");
-            toast("RECENT", "Recent list cleared");
+            toast(evo_tr("RECENT"), "Recent list cleared");
             evo_feedback(EVO_FB_CONFIRM);
             break;
         }
@@ -549,7 +550,7 @@ void BrowserScreen::handleActionRename(const std::string& newName) {
     if (transferService && !m_actionTargetPath.empty()) {
         bool ok = transferService->renameItem(m_actionTargetPath, trimmed);
         if (ok) {
-            toast("RENAMED", trimmed.c_str());
+            toast(evo_tr("RENAMED"), trimmed.c_str());
             evo_feedback(EVO_FB_CONFIRM);
             auto browser = Application::getInstance().getFileSystemBrowser();
             if (browser) {
@@ -557,7 +558,7 @@ void BrowserScreen::handleActionRename(const std::string& newName) {
                 resetSelection();
             }
         } else {
-            toast("ERROR", "Rename failed");
+            toast(evo_tr("ERROR"), evo_tr("Rename failed"));
             evo_feedback(EVO_FB_ERROR);
         }
     }
@@ -577,7 +578,7 @@ void BrowserScreen::handleActionNewFolder(const std::string& folderName) {
     auto browser = Application::getInstance().getFileSystemBrowser();
     std::string currentPath = browser ? browser->getCurrentPath() : "";
     if (currentPath.empty()) {
-        toast("ERROR", "Invalid path");
+        toast(evo_tr("ERROR"), evo_tr("Invalid path"));
         return;
     }
 
@@ -585,14 +586,14 @@ void BrowserScreen::handleActionNewFolder(const std::string& folderName) {
     if (transferService) {
         bool ok = transferService->createDirectory(currentPath, trimmed);
         if (ok) {
-            toast("FOLDER CREATED", trimmed.c_str());
+            toast(evo_tr("FOLDER CREATED"), trimmed.c_str());
             evo_feedback(EVO_FB_CONFIRM);
             if (browser) {
                 browser->refresh();
                 resetSelection();
             }
         } else {
-            toast("ERROR", "Could not create folder");
+            toast(evo_tr("ERROR"), evo_tr("Could not create folder"));
             evo_feedback(EVO_FB_ERROR);
         }
     }
@@ -628,7 +629,7 @@ void BrowserScreen::openActionMenu() {
             m_recentMenuName = m_items[m_selectedIndex].name;
         } else {
             m_recentMenuPath.clear();
-            m_recentMenuName = "Recent Media";
+            m_recentMenuName = evo_tr("Recent Media");
         }
         m_recentMenuOpen = true;
         m_recentMenuFocused = m_recentMenuPath.empty() ? 1 : 0;
@@ -666,7 +667,7 @@ void BrowserScreen::openActionMenu() {
             m_actionTargetPath = currentPath;
             m_actionTargetIsDir = true;
         } else {
-            m_actionTargetName = "None";
+            m_actionTargetName = evo_tr("None");
             m_actionTargetPath.clear();
             m_actionTargetIsDir = false;
         }
@@ -691,44 +692,44 @@ void BrowserScreen::performAction(int actionIndex) {
     switch (actionIndex) {
         case 0: { // Copy
             if (!transferService || m_actionTargetPath.empty()) {
-                toast("ERROR", "No file selected");
+                toast(evo_tr("ERROR"), evo_tr("No file selected"));
                 evo_feedback(EVO_FB_BOUNDARY);
                 return;
             }
             transferService->copyToClipboard(m_actionTargetPath, m_actionTargetName, m_actionTargetIsDir);
             m_actionMenuOpen = false;
-            toast("CLIPBOARD", ("Copied: " + m_actionTargetName).c_str());
+            toast(evo_tr("CLIPBOARD"), (evo_tr("Copied: ") + m_actionTargetName).c_str());
             evo_feedback(EVO_FB_CONFIRM);
             break;
         }
         case 1: { // Cut (Move)
             if (!transferService || m_actionTargetPath.empty()) {
-                toast("ERROR", "No file selected");
+                toast(evo_tr("ERROR"), evo_tr("No file selected"));
                 evo_feedback(EVO_FB_BOUNDARY);
                 return;
             }
             transferService->cutToClipboard(m_actionTargetPath, m_actionTargetName, m_actionTargetIsDir);
             m_actionMenuOpen = false;
-            toast("CLIPBOARD", ("Cut: " + m_actionTargetName).c_str());
+            toast(evo_tr("CLIPBOARD"), (evo_tr("Cut: ") + m_actionTargetName).c_str());
             evo_feedback(EVO_FB_CONFIRM);
             break;
         }
         case 2: { // Paste
             if (!transferService || !transferService->hasClipboardItem()) {
-                toast("PASTE", "Clipboard is empty");
+                toast(evo_tr("PASTE"), evo_tr("Clipboard is empty"));
                 evo_feedback(EVO_FB_BOUNDARY);
                 return;
             }
             std::string destDir = currentPath;
             if (destDir.empty()) {
-                toast("ERROR", "Cannot paste at root");
+                toast(evo_tr("ERROR"), evo_tr("Cannot paste at root"));
                 evo_feedback(EVO_FB_BOUNDARY);
                 return;
             }
             /* #339: the service refuses this too; here it gets a reason. */
             const ClipboardItem& clip = transferService->getClipboard();
             if (clip.isDirectory && transfer_dest_inside_source(clip.path, destDir)) {
-                toast("PASTE", "Can't paste a folder into itself");
+                toast(evo_tr("PASTE"), evo_tr("Can't paste a folder into itself"));
                 evo_feedback(EVO_FB_ERROR);
                 return;
             }
@@ -738,24 +739,24 @@ void BrowserScreen::performAction(int actionIndex) {
                 m_showTransferDialog = true;
                 evo_feedback(EVO_FB_CONFIRM);
             } else {
-                toast("ERROR", "Could not start paste");
+                toast(evo_tr("ERROR"), evo_tr("Could not start paste"));
                 evo_feedback(EVO_FB_ERROR);
             }
             break;
         }
         case 3: { // Rename
             if (!transferService || m_actionTargetPath.empty()) {
-                toast("ERROR", "No item to rename");
+                toast(evo_tr("ERROR"), evo_tr("No item to rename"));
                 evo_feedback(EVO_FB_BOUNDARY);
                 return;
             }
             m_actionMenuOpen = false;
-            evo_keyboard_open("Rename item...", m_actionTargetName.c_str(), 128, OnRenameSubmitted, this);
+            evo_keyboard_open(evo_tr("Rename item..."), m_actionTargetName.c_str(), 128, OnRenameSubmitted, this);
             break;
         }
         case 4: { // Delete
             if (!transferService || m_actionTargetPath.empty()) {
-                toast("ERROR", "No item to delete");
+                toast(evo_tr("ERROR"), evo_tr("No item to delete"));
                 evo_feedback(EVO_FB_BOUNDARY);
                 return;
             }
@@ -767,12 +768,12 @@ void BrowserScreen::performAction(int actionIndex) {
         }
         case 5: { // New Folder
             if (currentPath.empty()) {
-                toast("ERROR", "Cannot create folder here");
+                toast(evo_tr("ERROR"), evo_tr("Cannot create folder here"));
                 evo_feedback(EVO_FB_BOUNDARY);
                 return;
             }
             m_actionMenuOpen = false;
-            evo_keyboard_open("New folder name...", "New Folder", 64, OnNewFolderSubmitted, this);
+            evo_keyboard_open(evo_tr("New folder name..."), evo_tr("New Folder"), 64, OnNewFolderSubmitted, this);
             break;
         }
         case 6: // Cancel
@@ -793,9 +794,9 @@ BrowserScreen::BrowserScreen()
 
 void BrowserScreen::initBrowserStateMachine() {
     m_browserFsm
-        .addState(BrowserScreenState::Browsing, "Browsing")
+        .addState(BrowserScreenState::Browsing, evo_tr("Browsing"))
         .addState(BrowserScreenState::ProbingMedia, "ProbingMedia")
-        .addState(BrowserScreenState::Searching, "Searching");
+        .addState(BrowserScreenState::Searching, evo_tr("Searching"));
 
     m_browserFsm
         .addTransition(BrowserScreenState::Browsing, BrowserScreenEvent::SettleTriggered, BrowserScreenState::ProbingMedia)
@@ -1038,7 +1039,7 @@ void BrowserScreen::rebuildItems() {
                 item.iconPath = (!m_isSearching && browser->getCurrentPath() == browser->usbHome())
                     ? "../icons/icon_browse_usb.png"
                     : "../icons/icon_folder.png";
-                item.detail = "Folder";
+                item.detail = evo_tr("Folder");
             } else {
                 if (entry->category == FileCategory::Video) item.iconPath = "../icons/icon_resume.png";
                 else if (entry->category == FileCategory::Audio) item.iconPath = "../icons/icon_subtitles.png";
@@ -1056,7 +1057,7 @@ void BrowserScreen::rebuildItems() {
                     std::snprintf(buf, sizeof(buf), "%.2f %s", sz, unit);
                     item.detail = buf;
                 } else {
-                    item.detail = "Media File";
+                    item.detail = evo_tr("Media File");
                 }
             }
             m_items.push_back(std::move(item));
@@ -1073,7 +1074,7 @@ void BrowserScreen::rebuildItems() {
                 addServerItem.name = "+ Add Server";
                 addServerItem.fullPath = "netshare://add_server";
                 addServerItem.category = FileCategory::Folder;
-                addServerItem.badge = "SETUP";
+                addServerItem.badge = evo_tr("SETUP");
                 addServerItem.iconPath = "../icons/icon_settings.png";
                 addServerItem.detail = "SMB or FTP";
                 m_items.push_back(std::move(addServerItem));
@@ -1121,11 +1122,11 @@ void BrowserScreen::rebuildItems() {
             if (m_netState == NetListState::Failed) {
                 const auto* share = NetworkStorageService::getInstance().getShare(m_networkShareId);
                 const char* protoName = (share && share->protocol == NetworkProtocol::SMB) ? "SMB" : "FTP";
-                m_networkEmptyTitle = "COULD NOT CONNECT";
+                m_networkEmptyTitle = evo_tr("COULD NOT CONNECT");
                 m_networkEmptyHint = m_netError.empty() ? (std::string(protoName) + " server not responding") : m_netError;
             } else if (m_netState == NetListState::Ready) {
                 if (m_netEntries.empty()) {
-                    m_networkEmptyTitle = "FOLDER IS EMPTY";
+                    m_networkEmptyTitle = evo_tr("FOLDER IS EMPTY");
                     m_networkEmptyHint = "Nothing here";
                 }
                 for (const auto& entry : m_netEntries) {
@@ -1140,7 +1141,7 @@ void BrowserScreen::rebuildItems() {
                     item.artPath = entry.artPath;
                     item.artKey = entry.artKey;
                     item.badge = (browser && entry.category != FileCategory::Folder)
-                        ? browser->getFileCategoryLabel(entry.category) : "DIR";
+                        ? browser->getFileCategoryLabel(entry.category) : evo_tr("DIR");
                     item.isFavorite = favorites_is_favorite(item.fullPath.c_str());
 
                     double pos = recent_lookup(item.fullPath.c_str());
@@ -1153,13 +1154,13 @@ void BrowserScreen::rebuildItems() {
 
                     if (entry.category == FileCategory::Folder) {
                         item.iconPath = "../icons/icon_folder.png";
-                        item.detail = "Folder";
+                        item.detail = evo_tr("Folder");
                     } else {
                         if (entry.category == FileCategory::Video) item.iconPath = "../icons/icon_resume.png";
                         else if (entry.category == FileCategory::Audio) item.iconPath = "../icons/icon_subtitles.png";
                         else if (entry.category == FileCategory::Image) item.iconPath = "../icons/icon_palette.png";
                         else item.iconPath = "../icons/icon_about_support.png";
-                        item.detail = "Network Media";
+                        item.detail = evo_tr("Network Media");
                     }
                     m_items.push_back(std::move(item));
                 }
@@ -1199,7 +1200,7 @@ void BrowserScreen::rebuildItems() {
             item.name = displayName;
             item.fullPath = fav.path;
             item.category = cat;
-            item.badge = browser ? browser->getFileCategoryLabel(cat) : "FAVORITE";
+            item.badge = browser ? browser->getFileCategoryLabel(cat) : evo_tr("FAVORITE");
             item.isFavorite = true;
             item.duration = fav.duration;
 
@@ -1228,7 +1229,7 @@ void BrowserScreen::rebuildItems() {
                 std::snprintf(buf, sizeof(buf), "%.2f %s", sz, unit);
                 item.detail = buf;
             } else {
-                item.detail = "Favorite";
+                item.detail = evo_tr("Favorite");
             }
             m_items.push_back(std::move(item));
         }
@@ -1269,7 +1270,7 @@ void BrowserScreen::rebuildItems() {
             item.name = displayName;
             item.fullPath = rec.path;
             item.category = cat;
-            item.badge = browser ? browser->getFileCategoryLabel(cat) : "RECENT";
+            item.badge = browser ? browser->getFileCategoryLabel(cat) : evo_tr("RECENT");
             item.isFavorite = favorites_is_favorite(rec.path);
             item.lastPos = rec.last_pos;
             item.duration = rec.duration;
@@ -1294,7 +1295,7 @@ void BrowserScreen::rebuildItems() {
                 std::snprintf(buf, sizeof(buf), "%.2f %s", sz, unit);
                 item.detail = buf;
             } else {
-                item.detail = "Recent";
+                item.detail = evo_tr("Recent");
             }
             m_items.push_back(std::move(item));
         }
@@ -1603,7 +1604,7 @@ void BrowserScreen::setSearchQuery(const std::string& query) {
         } else {
             std::snprintf(msg, sizeof(msg), "\"%s\" (no matches)", query.c_str());
         }
-        toast("SEARCH", msg);
+        toast(evo_tr("SEARCH"), msg);
     } else {
         m_isSearching = false;
         m_searchQuery.clear();
@@ -1612,7 +1613,7 @@ void BrowserScreen::setSearchQuery(const std::string& query) {
             browser->refresh();
         }
         resetSelection();
-        toast("SEARCH", "Cleared");
+        toast(evo_tr("SEARCH"), evo_tr("Cleared"));
     }
 }
 
@@ -1713,7 +1714,7 @@ void BrowserScreen::onExit() {
 
 void BrowserScreen::openSearch() {
     m_browserFsm.postEvent(BrowserScreenEvent::StartSearch);
-    evo_keyboard_open("Search media...", "", 64, OnSearchSubmitted, this);
+    evo_keyboard_open(evo_tr("Search media..."), "", 64, OnSearchSubmitted, this);
 }
 
 void BrowserScreen::navigate(int delta) {
@@ -1807,7 +1808,7 @@ void BrowserScreen::activateSidebar(bool focusGrid) {
                     browser->setCurrentPath(browser->usbHome());
                 }
                 resetSelection();
-                if (focusGrid) toast("STORAGE", "USB Drive");
+                if (focusGrid) toast(evo_tr("STORAGE"), evo_tr("USB Drive"));
             }
             break;
         case 1: // Internal Storage
@@ -1820,7 +1821,7 @@ void BrowserScreen::activateSidebar(bool focusGrid) {
                     browser->setCurrentPath("/data");
                 }
                 resetSelection();
-                if (focusGrid) toast("STORAGE", "Internal Storage");
+                if (focusGrid) toast(evo_tr("STORAGE"), evo_tr("Internal Storage"));
             }
             break;
         case 2: // Network Storage (FTP / SMB)
@@ -1831,7 +1832,7 @@ void BrowserScreen::activateSidebar(bool focusGrid) {
                 m_isSearching = false;
                 m_searchQuery.clear();
                 resetSelection();
-                if (focusGrid) toast("STORAGE", "Network Storage");
+                if (focusGrid) toast(evo_tr("STORAGE"), evo_tr("Network Storage"));
             }
             break;
         case 3: // Favorites
@@ -1840,7 +1841,7 @@ void BrowserScreen::activateSidebar(bool focusGrid) {
                 m_isSearching = false;
                 m_searchQuery.clear();
                 resetSelection();
-                if (focusGrid) toast("SOURCES", "Favorites");
+                if (focusGrid) toast(evo_tr("SOURCES"), evo_tr("Favorites"));
             }
             break;
         case 4: // Recent Media
@@ -1849,7 +1850,7 @@ void BrowserScreen::activateSidebar(bool focusGrid) {
                 m_isSearching = false;
                 m_searchQuery.clear();
                 resetSelection();
-                if (focusGrid) toast("SOURCES", "Recent Media");
+                if (focusGrid) toast(evo_tr("SOURCES"), evo_tr("Recent Media"));
             }
             break;
         case 5: // Recordings: the PS5's own video captures, every game and app
@@ -1999,7 +2000,7 @@ bool BrowserScreen::handleInput(uint32_t pressed, uint32_t held, uint32_t releas
             auto ts = Application::getInstance().getFileTransferService();
             if (ts) {
                 ts->cancelTransfer();
-                toast("TRANSFER", "Cancelling...");
+                toast(evo_tr("TRANSFER"), evo_tr("Cancelling..."));
             }
         }
         return true;
@@ -2227,7 +2228,7 @@ bool BrowserScreen::handleInput(uint32_t pressed, uint32_t held, uint32_t releas
                         m_showTransferDialog = true;
                         evo_feedback(EVO_FB_CONFIRM);
                     } else {
-                        toast("ERROR", "Could not start delete");
+                        toast(evo_tr("ERROR"), evo_tr("Could not start delete"));
                         evo_feedback(EVO_FB_ERROR);
                     }
                 }
@@ -2431,7 +2432,7 @@ bool BrowserScreen::handleInput(uint32_t pressed, uint32_t held, uint32_t releas
                 browser->refresh();
             }
             resetSelection();
-            toast("SEARCH", "Cleared");
+            toast(evo_tr("SEARCH"), evo_tr("Cleared"));
             return true;
         }
 
@@ -2518,12 +2519,12 @@ bool BrowserScreen::handleInput(uint32_t pressed, uint32_t held, uint32_t releas
                     favorites_remove(item.fullPath.c_str());
                     favorites_save();
                     item.isFavorite = false;
-                    toast("FAVORITES", "Removed");
+                    toast(evo_tr("FAVORITES"), evo_tr("Removed"));
                 } else {
                     favorites_add(item.fullPath.c_str(), item.name.c_str(), item.duration);
                     favorites_save();
                     item.isFavorite = true;
-                    toast("FAVORITES", "Added");
+                    toast(evo_tr("FAVORITES"), "Added");
                 }
                 /* #346: Favorites is source 3 (2 is Network since it was added);
                  * the list has to drop the row now, not on the next visit. */
@@ -2641,7 +2642,7 @@ void BrowserScreen::update(double deltaMs) {
                          gone == 1 ? "y" : "ies");
                 m_pendingForgetPath.clear();
             }
-            toast("COMPLETED", "File operation completed!");
+            toast(evo_tr("COMPLETED"), evo_tr("File operation completed!"));
             evo_feedback(EVO_FB_CONFIRM);
             transferService->resetStatus();
             auto browser = Application::getInstance().getFileSystemBrowser();
@@ -2652,7 +2653,7 @@ void BrowserScreen::update(double deltaMs) {
         } else if (prog.status == TransferStatus::Failed) {
             m_showTransferDialog = false;
             m_pendingForgetPath.clear();
-            toast("TRANSFER FAILED", prog.errorMessage.empty() ? "Operation failed" : prog.errorMessage.c_str());
+            toast(evo_tr("TRANSFER FAILED"), prog.errorMessage.empty() ? evo_tr("Operation failed") : prog.errorMessage.c_str());
             evo_feedback(EVO_FB_ERROR);
             transferService->resetStatus();
             auto browser = Application::getInstance().getFileSystemBrowser();
@@ -2663,7 +2664,7 @@ void BrowserScreen::update(double deltaMs) {
         } else if (prog.status == TransferStatus::Cancelled) {
             m_showTransferDialog = false;
             m_pendingForgetPath.clear();
-            toast("CANCELLED", "Operation was cancelled");
+            toast(evo_tr("CANCELLED"), evo_tr("Operation was cancelled"));
             evo_feedback(EVO_FB_CANCEL);
             transferService->resetStatus();
             auto browser = Application::getInstance().getFileSystemBrowser();
@@ -2734,7 +2735,7 @@ void BrowserScreen::render(uint32_t* framebuffer, int width, int height) {
         if (browser && !browser->getCurrentPath().empty()) {
             const std::string usbMount = browser->usbMountOf(browser->getCurrentPath());
             if (browser->getCurrentPath() == browser->usbHome()) {
-                std::snprintf(m_formattedPath, sizeof(m_formattedPath), "USB Drive");
+                std::snprintf(m_formattedPath, sizeof(m_formattedPath), evo_tr("USB Drive"));
             } else if (!usbMount.empty()) {
                 /* A drive among several is named by its mount; the path after it is the same length (9) for all. */
                 const std::string root = (browser->usbHome() == usbMount) ? std::string("USB Drive")
@@ -2745,40 +2746,40 @@ void BrowserScreen::render(uint32_t* framebuffer, int width, int height) {
                 std::snprintf(m_formattedPath, sizeof(m_formattedPath), "%s", browser->getCurrentPath().c_str());
             }
         } else {
-            std::snprintf(m_formattedPath, sizeof(m_formattedPath), "USB Drive");
+            std::snprintf(m_formattedPath, sizeof(m_formattedPath), evo_tr("USB Drive"));
         }
     } else if (m_activeSource == 1) {
         if (browser && !browser->getCurrentPath().empty()) {
             if (browser->getCurrentPath() == "/data") {
-                std::snprintf(m_formattedPath, sizeof(m_formattedPath), "Internal Storage");
+                std::snprintf(m_formattedPath, sizeof(m_formattedPath), evo_tr("Internal Storage"));
             } else if (browser->getCurrentPath().rfind("/data", 0) == 0) {
-                std::string bc = formatPathBreadcrumbs("Internal Storage", browser->getCurrentPath(), 5);
+                std::string bc = formatPathBreadcrumbs(evo_tr("Internal Storage"), browser->getCurrentPath(), 5);
                 std::snprintf(m_formattedPath, sizeof(m_formattedPath), "%s", bc.c_str());
             } else {
                 std::snprintf(m_formattedPath, sizeof(m_formattedPath), "%s", browser->getCurrentPath().c_str());
             }
         } else {
-            std::snprintf(m_formattedPath, sizeof(m_formattedPath), "Internal Storage");
+            std::snprintf(m_formattedPath, sizeof(m_formattedPath), evo_tr("Internal Storage"));
         }
     } else if (m_activeSource == 2) {
         if (m_networkShareId.empty()) {
-            std::snprintf(m_formattedPath, sizeof(m_formattedPath), "Network Storage");
+            std::snprintf(m_formattedPath, sizeof(m_formattedPath), evo_tr("Network Storage"));
         } else {
             const auto* share = NetworkStorageService::getInstance().getShare(m_networkShareId);
             std::string shareName = share ? share->name : "FTP";
             if (m_networkRemotePath == "/" || m_networkRemotePath.empty()) {
-                std::snprintf(m_formattedPath, sizeof(m_formattedPath), "Network / %s", shareName.c_str());
+                std::snprintf(m_formattedPath, sizeof(m_formattedPath), evo_tr("Network / %s"), shareName.c_str());
             } else {
-                std::string bc = formatPathBreadcrumbs("Network / " + shareName, m_networkRemotePath, 0);
+                std::string bc = formatPathBreadcrumbs(evo_tr("Network / ") + shareName, m_networkRemotePath, 0);
                 std::snprintf(m_formattedPath, sizeof(m_formattedPath), "%s", bc.c_str());
             }
         }
     } else if (m_activeSource == 3) {
-        std::snprintf(m_formattedPath, sizeof(m_formattedPath), "Favorites");
+        std::snprintf(m_formattedPath, sizeof(m_formattedPath), evo_tr("Favorites"));
     } else if (m_activeSource == 4) {
-        std::snprintf(m_formattedPath, sizeof(m_formattedPath), "Recent Media");
+        std::snprintf(m_formattedPath, sizeof(m_formattedPath), evo_tr("Recent Media"));
     } else if (m_activeSource == 5) {
-        std::snprintf(m_formattedPath, sizeof(m_formattedPath), "Recordings");
+        std::snprintf(m_formattedPath, sizeof(m_formattedPath), evo_tr("Recordings"));
     }
 
     params.path = m_formattedPath;
@@ -2809,36 +2810,35 @@ void BrowserScreen::render(uint32_t* framebuffer, int width, int height) {
                                 (m_activeSource == 0 || m_activeSource == 1 || m_activeSource == 5);
 
     if (storage_locked) {
-        params.empty_title = "ELEVATED PRIVILEGES NEEDED";
-        params.empty_hint = "Start the jailbreak payload (Lapy JB or etaHEN), "
-                            "then relaunch EVO";
+        params.empty_title = evo_tr("ELEVATED PRIVILEGES NEEDED");
+        params.empty_hint = evo_tr("Start the jailbreak payload (Lapy JB or etaHEN), then relaunch EVO");
     } else if (m_activeSource == 2) {
-        params.empty_title = m_networkEmptyTitle.empty() ? "NO SHARES CONFIGURED" : m_networkEmptyTitle.c_str();
+        params.empty_title = m_networkEmptyTitle.empty() ? evo_tr("NO SHARES CONFIGURED") : m_networkEmptyTitle.c_str();
         params.empty_hint = m_networkEmptyHint.empty() ? "Press Cross on [+ Add Server] to configure" : m_networkEmptyHint.c_str();
     } else if (m_activeSource == 3) {
-        params.empty_title = "NO FAVORITES YET";
-        params.empty_hint = "Press [Triangle] on a file or folder to add it";
+        params.empty_title = evo_tr("NO FAVORITES YET");
+        params.empty_hint = evo_tr("Press [Triangle] on a file or folder to add it");
     } else if (m_activeSource == 4) {
-        params.empty_title = "NO RECENT MEDIA";
-        params.empty_hint = "Media you play will appear here";
+        params.empty_title = evo_tr("NO RECENT MEDIA");
+        params.empty_hint = evo_tr("Media you play will appear here");
     } else if (m_activeSource == 5) {
-        params.empty_title = "NO RECORDINGS";
-        params.empty_hint = "Video clips you record with the Create button appear here";
+        params.empty_title = evo_tr("NO RECORDINGS");
+        params.empty_hint = evo_tr("Video clips you record with the Create button appear here");
     } else if (m_isSearching) {
-        params.empty_title = "NO MATCHES FOUND";
-        params.empty_hint = "Try a different search keyword";
+        params.empty_title = evo_tr("NO MATCHES FOUND");
+        params.empty_hint = evo_tr("Try a different search keyword");
     } else if (m_categoryFilter == static_cast<int>(FileCategory::Video)) {
-        params.empty_title = "NO VIDEOS FOUND";
-        params.empty_hint = "Nothing playable in this source";
+        params.empty_title = evo_tr("NO VIDEOS FOUND");
+        params.empty_hint = evo_tr("Nothing playable in this source");
     } else if (m_categoryFilter == static_cast<int>(FileCategory::Audio)) {
-        params.empty_title = "NO MUSIC FOUND";
-        params.empty_hint = "Nothing playable in this source";
+        params.empty_title = evo_tr("NO MUSIC FOUND");
+        params.empty_hint = evo_tr("Nothing playable in this source");
     } else if (m_categoryFilter == static_cast<int>(FileCategory::Image)) {
-        params.empty_title = "NO PHOTOS FOUND";
-        params.empty_hint = "Nothing viewable in this source";
+        params.empty_title = evo_tr("NO PHOTOS FOUND");
+        params.empty_hint = evo_tr("Nothing viewable in this source");
     } else {
-        params.empty_title = "FOLDER IS EMPTY";
-        params.empty_hint = "No supported media files found";
+        params.empty_title = evo_tr("FOLDER IS EMPTY");
+        params.empty_hint = evo_tr("No supported media files found");
     }
 
     bool railFocused = false;
@@ -2856,12 +2856,12 @@ void BrowserScreen::render(uint32_t* framebuffer, int width, int height) {
     params.filter_selected = m_filterIndex;
     params.filter_count = 0;
     if (!m_folderCats.empty()) {
-        params.filter_labels[params.filter_count++] = "All";
+        params.filter_labels[params.filter_count++] = evo_tr("All");
         for (size_t i = 0; i < m_folderCats.size() && params.filter_count < 4; ++i) {
             switch (static_cast<FileCategory>(m_folderCats[i])) {
-                case FileCategory::Video: params.filter_labels[params.filter_count++] = "Videos"; break;
-                case FileCategory::Audio: params.filter_labels[params.filter_count++] = "Music";  break;
-                case FileCategory::Image: params.filter_labels[params.filter_count++] = "Photos"; break;
+                case FileCategory::Video: params.filter_labels[params.filter_count++] = evo_tr("Videos"); break;
+                case FileCategory::Audio: params.filter_labels[params.filter_count++] = evo_tr("Music");  break;
+                case FileCategory::Image: params.filter_labels[params.filter_count++] = evo_tr("Photos"); break;
                 default: break;
             }
         }
@@ -2983,7 +2983,7 @@ void BrowserScreen::render(uint32_t* framebuffer, int width, int height) {
             std::transform(ext.begin(), ext.end(), ext.begin(), ::toupper);
             std::snprintf(m_insExt, sizeof(m_insExt), "%s", ext.c_str());
         } else {
-            std::snprintf(m_insExt, sizeof(m_insExt), "%s", curItem.category == FileCategory::Folder ? "DIR" : "FILE");
+            std::snprintf(m_insExt, sizeof(m_insExt), "%s", curItem.category == FileCategory::Folder ? evo_tr("DIR") : evo_tr("FILE"));
         }
 
         params.ins_name = m_insName;
@@ -3073,8 +3073,8 @@ void BrowserScreen::render(uint32_t* framebuffer, int width, int height) {
                 curItem.fullPath != "netshare://add" &&
                 curItem.fullPath != "netshare://add_smb" &&
                 curItem.fullPath != "netshare://add_server") {
-                params.footer_triangle_label = "REMOVE";
-                params.footer_options_label = "OPTIONS";
+                params.footer_triangle_label = evo_tr("REMOVE");
+                params.footer_options_label = evo_tr("OPTIONS");
             }
         }
     } else if (m_focusPane == BrowserFocusPane::Grid &&
@@ -3086,7 +3086,7 @@ void BrowserScreen::render(uint32_t* framebuffer, int width, int height) {
             const bool toggleable = curItem.category != FileCategory::Folder ||
                 canFavoriteFolder(browser, m_activeSource, curItem.fullPath);
             if (toggleable) {
-                params.footer_triangle_label = curItem.isFavorite ? "REMOVE FAVORITE" : "ADD FAVORITE";
+                params.footer_triangle_label = curItem.isFavorite ? evo_tr("REMOVE FAVORITE") : evo_tr("ADD FAVORITE");
             }
         }
     }
@@ -3129,7 +3129,7 @@ void BrowserScreen::render(uint32_t* framebuffer, int width, int height) {
             params.action_menu_items[i].danger = 0;
             params.action_menu_items[i].toggle = s_pickTicked[idx] ? 2 : 1;
         }
-        params.action_menu_items[rows].label = "Done";
+        params.action_menu_items[rows].label = evo_tr("Done");
         params.action_menu_items[rows].desc = "Save the server with the ticked shares";
         params.action_menu_items[rows].icon_path = "../icons/icon_resume.png";
         params.action_menu_items[rows].danger = 0;
@@ -3149,7 +3149,7 @@ void BrowserScreen::render(uint32_t* framebuffer, int width, int height) {
         params.action_menu_items[0].desc = "No user or password";
         params.action_menu_items[0].icon_path = "../icons/icon_link.png";
         params.action_menu_items[0].danger = 0;
-        params.action_menu_items[1].label = "Account";
+        params.action_menu_items[1].label = evo_tr("Account");
         params.action_menu_items[1].desc = "Enter a user and password";
         params.action_menu_items[1].icon_path = "../icons/icon_keyboard.png";
         params.action_menu_items[1].danger = 0;
@@ -3183,8 +3183,8 @@ void BrowserScreen::render(uint32_t* framebuffer, int width, int height) {
         params.action_menu_open = 1;
         params.action_menu_focused = m_recentMenuFocused;
         params.action_menu_target = m_recentMenuName.c_str();
-        params.action_target_sub = "Recent Media";
-        params.action_menu_eyebrow = "RECENT";
+        params.action_target_sub = evo_tr("Recent Media");
+        params.action_menu_eyebrow = evo_tr("RECENT");
         params.action_menu_count = 3;
         params.action_menu_items[0].label = "Remove from Recent";
         params.action_menu_items[0].desc = m_recentMenuPath.empty() ? "No entry selected" : "The file itself is not touched";
@@ -3194,7 +3194,7 @@ void BrowserScreen::render(uint32_t* framebuffer, int width, int height) {
         params.action_menu_items[1].desc = clearDesc;
         params.action_menu_items[1].icon_path = "../icons/icon_trash.png";
         params.action_menu_items[1].danger = 1;
-        params.action_menu_items[2].label = "Close";
+        params.action_menu_items[2].label = evo_tr("Close");
         params.action_menu_items[2].desc = "Dismiss menu";
         params.action_menu_items[2].icon_path = "../icons/btn_circle.png";
         params.action_menu_items[2].danger = 0;
@@ -3208,7 +3208,7 @@ void BrowserScreen::render(uint32_t* framebuffer, int width, int height) {
         params.action_menu_eyebrow = isSmb ? "OPTIONS  •  SMB SHARE" : "OPTIONS  •  FTP SERVER";
         params.action_menu_count = 6;
 
-        params.action_menu_items[0].label = "Open";
+        params.action_menu_items[0].label = evo_tr("Open");
         params.action_menu_items[0].desc = isSmb ? "Browse this Windows share" : "Browse this FTP server";
         params.action_menu_items[0].icon_path = "../icons/icon_resume.png";
         params.action_menu_items[0].danger = 0;
@@ -3218,7 +3218,7 @@ void BrowserScreen::render(uint32_t* framebuffer, int width, int height) {
         params.action_menu_items[1].icon_path = "../icons/icon_keyboard.png";
         params.action_menu_items[1].danger = 0;
 
-        params.action_menu_items[2].label = "Rename";
+        params.action_menu_items[2].label = evo_tr("Rename");
         params.action_menu_items[2].desc = "The name shown on this server's card";
         params.action_menu_items[2].icon_path = "../icons/icon_type.png";
         params.action_menu_items[2].danger = 0;
@@ -3235,7 +3235,7 @@ void BrowserScreen::render(uint32_t* framebuffer, int width, int height) {
         params.action_menu_items[4].icon_path = "../icons/icon_trash.png";
         params.action_menu_items[4].danger = 1;
 
-        params.action_menu_items[5].label = "Close";
+        params.action_menu_items[5].label = evo_tr("Close");
         params.action_menu_items[5].desc = "Dismiss menu";
         params.action_menu_items[5].icon_path = "../icons/btn_circle.png";
         params.action_menu_items[5].danger = 0;
@@ -3251,18 +3251,18 @@ void BrowserScreen::render(uint32_t* framebuffer, int width, int height) {
         params.action_paste_enabled = (transferService && transferService->hasClipboardItem()) ? 1 : 0;
 
         if (m_actionTargetIsDir) {
-            std::snprintf(m_actionTargetSubBuf, sizeof(m_actionTargetSubBuf), "Directory");
+            std::snprintf(m_actionTargetSubBuf, sizeof(m_actionTargetSubBuf), evo_tr("Directory"));
         } else if (m_selectedIndex >= 0 && m_selectedIndex < totalCount) {
-            std::snprintf(m_actionTargetSubBuf, sizeof(m_actionTargetSubBuf), "%s • %s", m_insExt, m_statusSize[0] ? m_statusSize : "File");
+            std::snprintf(m_actionTargetSubBuf, sizeof(m_actionTargetSubBuf), "%s • %s", m_insExt, m_statusSize[0] ? m_statusSize : evo_tr("File"));
         } else {
-            std::snprintf(m_actionTargetSubBuf, sizeof(m_actionTargetSubBuf), "Current Directory");
+            std::snprintf(m_actionTargetSubBuf, sizeof(m_actionTargetSubBuf), evo_tr("Current Directory"));
         }
         params.action_target_sub = m_actionTargetSubBuf;
 
         if (transferService && transferService->hasClipboardItem()) {
             const auto& clip = transferService->getClipboard();
-            std::snprintf(m_actionClipboardBuf, sizeof(m_actionClipboardBuf), "CLIPBOARD: %s (%s)",
-                          clip.name.c_str(), clip.action == ClipboardAction::Cut ? "Move" : "Copy");
+            std::snprintf(m_actionClipboardBuf, sizeof(m_actionClipboardBuf), evo_tr("CLIPBOARD: %s (%s)"),
+                          clip.name.c_str(), clip.action == ClipboardAction::Cut ? evo_tr("Move") : evo_tr("Copy"));
             params.action_clipboard_info = m_actionClipboardBuf;
         } else {
             params.action_clipboard_info = nullptr;
@@ -3275,16 +3275,16 @@ void BrowserScreen::render(uint32_t* framebuffer, int width, int height) {
         params.transfer_modal_open = 1;
 
         if (prog.opType == FileOpType::Copy) {
-            std::snprintf(m_transferTitleBuf, sizeof(m_transferTitleBuf), "COPYING TO STORAGE");
+            std::snprintf(m_transferTitleBuf, sizeof(m_transferTitleBuf), evo_tr("COPYING TO STORAGE"));
         } else if (prog.opType == FileOpType::Move) {
-            std::snprintf(m_transferTitleBuf, sizeof(m_transferTitleBuf), "MOVING FILE");
+            std::snprintf(m_transferTitleBuf, sizeof(m_transferTitleBuf), evo_tr("MOVING FILE"));
         } else if (prog.opType == FileOpType::Delete) {
-            std::snprintf(m_transferTitleBuf, sizeof(m_transferTitleBuf), "DELETING FROM STORAGE");
+            std::snprintf(m_transferTitleBuf, sizeof(m_transferTitleBuf), evo_tr("DELETING FROM STORAGE"));
         } else {
-            std::snprintf(m_transferTitleBuf, sizeof(m_transferTitleBuf), "FILE OPERATION");
+            std::snprintf(m_transferTitleBuf, sizeof(m_transferTitleBuf), evo_tr("FILE OPERATION"));
         }
         params.transfer_op_title = m_transferTitleBuf;
-        params.transfer_item_name = prog.currentItemName.empty() ? "Processing..." : prog.currentItemName.c_str();
+        params.transfer_item_name = prog.currentItemName.empty() ? evo_tr("Processing...") : prog.currentItemName.c_str();
 
         // Speed format
         double speedMB = prog.currentSpeedBps / (1024.0 * 1024.0);
@@ -3312,7 +3312,7 @@ void BrowserScreen::render(uint32_t* framebuffer, int width, int height) {
             std::snprintf(m_transferBytesBuf, sizeof(m_transferBytesBuf), "%u of %u items",
                           prog.filesTransferred, prog.totalFiles);
         } else {
-            std::snprintf(m_transferBytesBuf, sizeof(m_transferBytesBuf), "Scanning filesystem...");
+            std::snprintf(m_transferBytesBuf, sizeof(m_transferBytesBuf), evo_tr("Scanning filesystem..."));
         }
         params.transfer_bytes_str = m_transferBytesBuf;
 
@@ -3320,14 +3320,14 @@ void BrowserScreen::render(uint32_t* framebuffer, int width, int height) {
         if (prog.estimatedSecondsRemaining > 0) {
             int etaSec = prog.estimatedSecondsRemaining;
             if (etaSec >= 60) {
-                std::snprintf(m_transferEtaBuf, sizeof(m_transferEtaBuf), "ETA %dm %02ds", etaSec / 60, etaSec % 60);
+                std::snprintf(m_transferEtaBuf, sizeof(m_transferEtaBuf), evo_tr("ETA %dm %02ds"), etaSec / 60, etaSec % 60);
             } else {
-                std::snprintf(m_transferEtaBuf, sizeof(m_transferEtaBuf), "ETA %ds", etaSec);
+                std::snprintf(m_transferEtaBuf, sizeof(m_transferEtaBuf), evo_tr("ETA %ds"), etaSec);
             }
         } else if (prog.totalFiles > 1) {
-            std::snprintf(m_transferEtaBuf, sizeof(m_transferEtaBuf), "Item %u of %u", prog.filesTransferred + 1, prog.totalFiles);
+            std::snprintf(m_transferEtaBuf, sizeof(m_transferEtaBuf), evo_tr("Item %u of %u"), prog.filesTransferred + 1, prog.totalFiles);
         } else {
-            std::snprintf(m_transferEtaBuf, sizeof(m_transferEtaBuf), "In progress...");
+            std::snprintf(m_transferEtaBuf, sizeof(m_transferEtaBuf), evo_tr("In progress..."));
         }
         params.transfer_eta_str = m_transferEtaBuf;
 
@@ -3352,21 +3352,21 @@ void BrowserScreen::render(uint32_t* framebuffer, int width, int height) {
     if (m_showDeleteConfirm) {
         evo_rmlui_dialog_params_t dlg;
         std::memset(&dlg, 0, sizeof(dlg));
-        dlg.eyebrow = "DELETE PERMANENTLY";
+        dlg.eyebrow = evo_tr("DELETE PERMANENTLY");
         dlg.title = m_actionTargetName.c_str();
         std::snprintf(m_transferDetailBuf, sizeof(m_transferDetailBuf),
-                      "Are you sure you want to permanently delete this %s?",
+                      evo_tr("Are you sure you want to permanently delete this %s?"),
                       m_actionTargetIsDir ? "folder and all its contents" : "file");
         dlg.detail = m_transferDetailBuf;
         dlg.progress_pct = -1.0;
         dlg.action_count = 2;
         dlg.focused_action = m_deleteConfirmButton;
 
-        dlg.actions[0].label = "CANCEL";
+        dlg.actions[0].label = evo_tr("CANCEL");
         dlg.actions[0].icon_path = "../icons/btn_circle.png";
         dlg.actions[0].is_primary = (m_deleteConfirmButton == 0) ? 1 : 0;
 
-        dlg.actions[1].label = "DELETE";
+        dlg.actions[1].label = evo_tr("DELETE");
         dlg.actions[1].icon_path = "../icons/btn_cross.png";
         dlg.actions[1].is_primary = (m_deleteConfirmButton == 1) ? 1 : 0;
 
@@ -3378,18 +3378,18 @@ void BrowserScreen::render(uint32_t* framebuffer, int width, int height) {
     if (m_removeShareConfirmOpen) {
         evo_rmlui_dialog_params_t dlg;
         std::memset(&dlg, 0, sizeof(dlg));
-        dlg.eyebrow = "REMOVE SERVER";
+        dlg.eyebrow = evo_tr("REMOVE SERVER");
         dlg.title = m_removeShareName.c_str();
         dlg.detail = "Are you sure you want to remove this network server from this console?";
         dlg.progress_pct = -1.0;
         dlg.action_count = 2;
         dlg.focused_action = m_removeShareConfirmButton;
 
-        dlg.actions[0].label = "CANCEL";
+        dlg.actions[0].label = evo_tr("CANCEL");
         dlg.actions[0].icon_path = "../icons/btn_circle.png";
         dlg.actions[0].is_primary = (m_removeShareConfirmButton == 0) ? 1 : 0;
 
-        dlg.actions[1].label = "REMOVE";
+        dlg.actions[1].label = evo_tr("REMOVE");
         dlg.actions[1].icon_path = "../icons/btn_cross.png";
         dlg.actions[1].is_primary = (m_removeShareConfirmButton == 1) ? 1 : 0;
 

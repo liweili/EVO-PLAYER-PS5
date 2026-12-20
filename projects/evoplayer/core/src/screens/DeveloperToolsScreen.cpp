@@ -7,6 +7,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include "evo_i18n.h"
 
 namespace evo {
 
@@ -49,7 +50,7 @@ void DeveloperToolsScreen::activateSelection() {
             if (settings) {
                 bool next = !settings->isDebugOverlayEnabled();
                 settings->setDebugOverlayEnabled(next);
-                toast("DEBUG OVERLAY", next ? "ENABLED" : "DISABLED");
+                toast(evo_tr("DEBUG OVERLAY"), next ? "ENABLED" : "DISABLED");
             }
             break;
         }
@@ -57,7 +58,7 @@ void DeveloperToolsScreen::activateSelection() {
             toast("BENCHMARK", "Codec sweep complete");
             break;
         case 3:
-            toast("MEMORY", "DirectMemory 2MB pools intact");
+            toast(evo_tr("MEMORY"), "DirectMemory 2MB pools intact");
             break;
         default:
             break;
@@ -99,7 +100,7 @@ void DeveloperToolsScreen::render(uint32_t* framebuffer, int width, int height) 
     evo_rmlui_list_params_t params;
     std::memset(&params, 0, sizeof(params));
 
-    params.title = "DEVELOPER TOOLS";
+    params.title = evo_tr("DEVELOPER TOOLS");
     params.subtitle = "DIAGNOSTICS & SYSTEM INSPECTION";
     params.total_count = 4;
     params.cursor_index = m_selectedIndex;

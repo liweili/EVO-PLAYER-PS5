@@ -209,6 +209,7 @@ ifeq ($(AGC_DEVICE),1)
 endif
 
 C_SRCS := $(PP_SRCS) $(UI_SRCS) $(MEDIA_SRCS) $(ADDON_SRCS)
+include i18n-zh/i18n-zh.mk
 C_OBJS := $(C_SRCS:.c=.o)
 
 # #237: PS5_Vulkan's GPU broker (owner side), vendored in gpu_broker/. EVO, the

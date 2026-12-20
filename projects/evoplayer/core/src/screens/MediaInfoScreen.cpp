@@ -27,6 +27,7 @@ extern int prospero_subtitle_enabled;
 #include <cstring>
 #include <cmath>
 #include <strings.h>
+#include "evo_i18n.h"
 
 namespace evo {
 
@@ -94,15 +95,17 @@ void MediaInfoScreen::render(uint32_t* framebuffer, int width, int height) {
     params.duration = durStr.c_str();
 
     /* A network stream (FTP, HTTP) often reports no size: say so, not "0.00 B". */
-    std::string sizeStr = meta.fileSizeBytes > 0 ? metaService->formatFileSize(meta.fileSizeBytes) : "Unknown";
+    std::string sizeStr = meta.fileSizeBytes > 0 ? metaService->formatFileSize(meta.fileSizeBytes) : evo_tr("Unknown");
     params.file_size = sizeStr.c_str();
 
     char resBadge[32] = "";
     char hdrBadge[32] = "";
     char codecBadge[32] = "";
     char fpsBadge[32] = "";
-    char colorHdr[64] = "BT.709 (SDR)";
-    char decoderBadge[64] = "Software (FFmpeg)";
+    char colorHdr[64];
+    char decoderBadge[64];
+    std::snprintf(colorHdr, sizeof(colorHdr), "%s", evo_tr("BT.709 (SDR)"));
+    std::snprintf(decoderBadge, sizeof(decoderBadge), "%s", evo_tr("Software (FFmpeg)"));
     char outputStr[64] = "";
     char channelsStr[64] = "";
     char rateStr[32] = "48 kHz";
@@ -154,15 +157,15 @@ void MediaInfoScreen::render(uint32_t* framebuffer, int width, int height) {
 
         if (vc_trc == AVCOL_TRC_SMPTE2084) {
             std::snprintf(hdrBadge, sizeof(hdrBadge), "HDR10");
-            std::snprintf(colorHdr, sizeof(colorHdr), "BT.2020 / ST 2084 (HDR10)");
+            std::snprintf(colorHdr, sizeof(colorHdr), evo_tr("BT.2020 / ST 2084 (HDR10)"));
         } else if (vc_trc == AVCOL_TRC_ARIB_STD_B67) {
             std::snprintf(hdrBadge, sizeof(hdrBadge), "HLG");
-            std::snprintf(colorHdr, sizeof(colorHdr), "BT.2020 / ARIB (HLG)");
+            std::snprintf(colorHdr, sizeof(colorHdr), evo_tr("BT.2020 / ARIB (HLG)"));
         } else if (vc_trc == AVCOL_TRC_BT2020_10) {
             std::snprintf(hdrBadge, sizeof(hdrBadge), "HDR");
-            std::snprintf(colorHdr, sizeof(colorHdr), "BT.2020 (10-bit)");
+            std::snprintf(colorHdr, sizeof(colorHdr), evo_tr("BT.2020 (10-bit)"));
         } else {
-            std::snprintf(colorHdr, sizeof(colorHdr), is_10bit ? "BT.709 (10-bit SDR)" : "BT.709 (SDR)");
+            std::snprintf(colorHdr, sizeof(colorHdr), is_10bit ? evo_tr("BT.709 (10-bit SDR)") : evo_tr("BT.709 (SDR)"));
         }
 
         const char *cname = evo_vdec_ffmpeg_codec_name(g_vdec);
@@ -171,11 +174,11 @@ void MediaInfoScreen::render(uint32_t* framebuffer, int width, int height) {
         }
         if (cname && cname[0]) {
             if (strcasecmp(cname, "hevc") == 0 || strcasecmp(cname, "h265") == 0) {
-                std::snprintf(codecBadge, sizeof(codecBadge), is_10bit ? "HEVC 10-BIT" : "HEVC");
+                std::snprintf(codecBadge, sizeof(codecBadge), is_10bit ? evo_tr("HEVC 10-BIT") : "HEVC");
             } else if (strcasecmp(cname, "h264") == 0 || strcasecmp(cname, "avc") == 0) {
-                std::snprintf(codecBadge, sizeof(codecBadge), is_10bit ? "AVC 10-BIT" : "AVC / H.264");
+                std::snprintf(codecBadge, sizeof(codecBadge), is_10bit ? evo_tr("AVC 10-BIT") : "AVC / H.264");
             } else if (strcasecmp(cname, "av1") == 0) {
-                std::snprintf(codecBadge, sizeof(codecBadge), is_10bit ? "AV1 10-BIT" : "AV1");
+                std::snprintf(codecBadge, sizeof(codecBadge), is_10bit ? evo_tr("AV1 10-BIT") : "AV1");
             } else if (strcasecmp(cname, "vp9") == 0) {
                 std::snprintf(codecBadge, sizeof(codecBadge), is_10bit ? "VP9 10-BIT" : "VP9");
             } else {
@@ -185,7 +188,7 @@ void MediaInfoScreen::render(uint32_t* framebuffer, int width, int height) {
     }
 
     if (codecBadge[0] == '\0') {
-        std::snprintf(codecBadge, sizeof(codecBadge), "%s", meta.videoCodec.empty() ? "Video" : meta.videoCodec.c_str());
+        std::snprintf(codecBadge, sizeof(codecBadge), "%s", meta.videoCodec.empty() ? evo_tr("Video") : meta.videoCodec.c_str());
     }
 
     double fps = evo_pb_video_fps();
@@ -198,7 +201,7 @@ void MediaInfoScreen::render(uint32_t* framebuffer, int width, int height) {
     // Decoder backend
     bool isNativeHw = (evo_pb_active_backend() == EVO_VDEC_BACKEND_NATIVE);
     std::snprintf(decoderBadge, sizeof(decoderBadge), "%s",
-                  isNativeHw ? "Hardware (sceVideodec2)" : "Software (FFmpeg)");
+                  isNativeHw ? evo_tr("Hardware (sceVideodec2)") : evo_tr("Software (FFmpeg)"));
 
     // Audio channels: the playing track's own count, as the OSD shows it.
     // evo_audio_channels is the console's output setup (8 on a 7.1 system
@@ -213,11 +216,11 @@ void MediaInfoScreen::render(uint32_t* framebuffer, int width, int height) {
             fileCh = f->streams[audio_stream_index]->codecpar->ch_layout.nb_channels;
     }
     const int ch = fileCh > 0 ? fileCh : evo_audio_channels;
-    const char* chName = (ch >= 8) ? "7.1 Surround" : (ch >= 6) ? "5.1 Surround"
-                       : (ch == 2) ? "Stereo" : (ch == 1) ? "Mono" : nullptr;
+    const char* chName = (ch >= 8) ? evo_tr("7.1 Surround") : (ch >= 6) ? evo_tr("5.1 Surround")
+                       : (ch == 2) ? evo_tr("Stereo") : (ch == 1) ? evo_tr("Mono") : nullptr;
     if (chName)
         std::snprintf(channelsStr, sizeof(channelsStr), "%d %s (%s)",
-                      ch, ch == 1 ? "Channel" : "Channels", chName);
+                      ch, ch == 1 ? "Channel" : evo_tr("Channels"), chName);
     else
         std::snprintf(channelsStr, sizeof(channelsStr), "%d Channels", ch);
 
@@ -233,7 +236,7 @@ void MediaInfoScreen::render(uint32_t* framebuffer, int width, int height) {
     params.color_hdr = colorHdr;
     params.channels = channelsStr;
     params.sample_rate = rateStr;
-    params.subtitles = prospero_subtitle_enabled ? "Active" : (meta.hasSubtitles ? "Available (Off)" : "None");
+    params.subtitles = prospero_subtitle_enabled ? evo_tr("Active") : (meta.hasSubtitles ? evo_tr("Available (Off)") : evo_tr("None"));
     params.output = outputStr;
     /*
      * Ask the runtime, do not assert it.
@@ -247,7 +250,7 @@ void MediaInfoScreen::render(uint32_t* framebuffer, int width, int height) {
      */
     static char rendererStr[64];
     std::snprintf(rendererStr, sizeof(rendererStr), "%s (%s)",
-                  evo_agc_runtime_is_active() ? "Bare-Metal AGC" : "Software (CPU raster)",
+                  evo_agc_runtime_is_active() ? evo_tr("Bare-Metal AGC") : evo_tr("Software (CPU raster)"),
                   evo_hw_model_name());
     params.renderer = rendererStr;
     /* #103: what the last frame actually got, bypass reason included. */

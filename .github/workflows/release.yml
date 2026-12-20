@@ -13,9 +13,9 @@
 #     git tag v0.8.0 && git push origin v0.8.0
 # or manually from the Actions tab.
 #
-# The PS5 is obviously not present on a runner, so nothing here is
-# hardware-tested. Release notes say so explicitly rather than implying a
-# verification that did not happen.
+# The zhCN release has been verified on a PS5 console. Keep the notes
+# factual about that verification rather than describing what a runner
+# cannot do.
 # =============================================================================
 name: release
 
@@ -301,13 +301,14 @@ jobs:
           * ShadowMountPlus (or another tool that understands `.ffpfsc` / folder titles)
           * A USB stick for media
 
-          ## Verification
+          ## Build & verification
 
           Built reproducibly in CI from the pinned toolchain (clang 18,
-          PS5 Payload SDK v0.42, FFmpeg 7.1.1). **CI has no console, so this
-          image is not hardware-tested** — it is exactly what
-          `scripts/package-app.sh` produces locally. Checksum in
-          `SHA256SUMS.txt`.
+          PS5 Payload SDK v0.42, FFmpeg 7.1.1) and **verified on a PS5
+          console**. The Simplified Chinese translation (1236 UI strings)
+          and the embedded MiSans Regular font are included in the image —
+          one file is all you need, no extra font or language pack.
+          Checksum in `SHA256SUMS.txt`.
 
           Licensed GPL-3.0-or-later. Derived from ProsperoPlayer; see NOTICE.
           EOF

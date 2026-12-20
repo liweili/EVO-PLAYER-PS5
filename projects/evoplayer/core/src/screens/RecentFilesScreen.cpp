@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include "evo_i18n.h"
 
 namespace evo {
 
@@ -108,13 +109,13 @@ void RecentFilesScreen::render(uint32_t* framebuffer, int width, int height) {
         railFocused = sm->isRailFocused();
     }
 
-    params.title = "RECENT FILES";
-    params.subtitle = "PICK UP WHERE YOU LEFT OFF";
+    params.title = evo_tr("RECENT FILES");
+    params.subtitle = evo_tr("PICK UP WHERE YOU LEFT OFF");
     params.total_count = recent_file_count;
     params.cursor_index = m_selectedIndex;
     params.is_empty = (recent_file_count == 0);
-    params.empty_title = "NO RECENT FILES";
-    params.empty_hint = "Files you play will appear here";
+    params.empty_title = evo_tr("NO RECENT FILES");
+    params.empty_hint = evo_tr("Files you play will appear here");
     params.rail_focused = railFocused ? 1 : 0;
 
     int rowsToDisplay = std::min(EVO_RMLUI_LIST_ROWS, std::max(0, recent_file_count - m_scrollOffset));
@@ -131,7 +132,7 @@ void RecentFilesScreen::render(uint32_t* framebuffer, int width, int height) {
         params.rows[i].title = safeTitles[i];
         params.rows[i].detail = safeDetails[i];
         params.rows[i].icon_path = "../icons/icon_recent_files.png";
-        params.rows[i].badge = "RECENT";
+        params.rows[i].badge = evo_tr("RECENT");
         if (r.duration > 1.0) {
             params.rows[i].progress = static_cast<int>((r.last_pos / r.duration) * 1000.0);
         } else {

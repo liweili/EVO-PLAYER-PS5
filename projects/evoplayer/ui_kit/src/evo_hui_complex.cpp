@@ -75,7 +75,7 @@ const FaceSpec kFaces[f_count] = {
     {"fonts/NotoSansTamil-Regular.ttf", nullptr, "ta"},
     {"fonts/NotoSansTelugu-Regular.ttf", nullptr, "te"},
     {"fonts/NotoSansMalayalam-Regular.ttf", nullptr, "ml"},
-    {nullptr, "NotoSansSC-Regular.otf", "zh"},
+    {"fonts/MiSans-Regular.ttf", "MiSans-Regular.ttf", "zh"},
     {nullptr, "NotoSansJP-Regular.otf", "ja"},
     {nullptr, "NotoSansKR-Regular.otf", "ko"},
 };
@@ -168,8 +168,8 @@ struct ComplexText::Impl
         return std::string(evo_data_path("fonts/")) + kFaces[face].file;
     }
 
-    /* Which CJK files are in the data folder. Looked for again each second
-     * until one turns up (the data root can move when the sandbox opens). */
+    /* Simplified Chinese is embedded so a single package renders Chinese out
+     * of the box. Japanese and Korean can still be supplied in the data folder. */
     int cjk_mask()
     {
         const time_t now = time(nullptr);
@@ -179,6 +179,13 @@ struct ComplexText::Impl
         cjk_present = 0;
         for (int f = f_sc; f <= f_kr; ++f)
         {
+            if (kFaces[f].bundle && evo_rmlui_bundle_find(kFaces[f].bundle))
+            {
+                cjk_present |= 1 << (f - f_sc);
+                continue;
+            }
+            if (!kFaces[f].file)
+                continue;
             const std::string path = cjk_path(f);
             if (std::FILE *fp = std::fopen(path.c_str(), "rb"))
             {
@@ -253,7 +260,7 @@ struct ComplexText::Impl
                 size = b->size;
             }
         }
-        else
+        if (!f.data && kFaces[id].file)
         {
             const std::string path = cjk_path(id);
             if (std::FILE *fp = std::fopen(path.c_str(), "rb"))

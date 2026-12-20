@@ -1,0 +1,587 @@
+# eboot.bin 中文替换（已写入）
+替换 546 处，涉及 513 条英文
+
+[放不下，保留英文] 510 条
+  How far ahead network streams load. A bigger buffer rides out Wi-Fi drops but uses more memory, and very high bitrate files get less than you pick. Applies from the next file. 网络流预加载的提前量。缓冲区越大越能扛住 Wi-Fi 掉线，但占用更多内存，且码率很高的文件实际可用量会低于你的设定。从下一个文件起生效。
+  No .m3u or .m3u8 files found on USB drive (/mnt/usb0, /mnt/usb1). Insert a USB drive with an M3U playlist. USB 驱动器（/mnt/usb0、/mnt/usb1）中未找到 .m3u 或 .m3u8 文件。请插入含 M3U 播放列表的 USB 驱动器。
+  Pans and sports look fluid. Films can look too smooth, and fast motion can show haloes. 摇镜头和体育画面显得流畅。电影可能看起来过于平滑，快速运动会显现光晕。
+  Soft video below your screen's resolution looks crisper. Higher modes cost more GPU. 低于屏幕分辨率的柔和视频会显得更清晰。更高档位会占用更多 GPU。
+  A short sweep plays from each speaker in turn. Stay still and keep the room quiet. 依次从每个扬声器播放一段短扫频。请保持静止，并保持房间安静。
+  Connect to your Xtream Codes subscription for Live TV, Movies & Series 连接你的 Xtream Codes 订阅，观看直播电视、电影和剧集
+  Hardware decoding is smoother and cooler. Software is for odd formats. 硬件解码更流畅、发热更低。软件解码适用于少见格式。
+  Outputs the video's own rate (24p or 50 Hz) so motion has no judder. 输出视频自身的帧率（24p 或 50 Hz），让动态画面不出现抖动。
+  Scan connected USB storage (/mnt/usb0, /mnt/usb1) for M3U playlists 扫描已连接的 USB 存储（/mnt/usb0、/mnt/usb1）以查找 M3U 播放列表
+  24P / 50 HZ OUTPUT DURING PLAYBACK - FALLS BACK TO 120 HZ OR 60 HZ 播放时采用 24P / 50 Hz 输出 - 无法支持时回退到 120 Hz 或 60 Hz
+  Plays a tone through each speaker so you can check your layout. 依次通过每个扬声器播放测试音，以便你检查布局。
+  HDR10 FOR HDR VIDEO - THE TV GOES BLACK BRIEFLY AT START & END HDR10 用于 HDR 视频 - 电视在开始与结束时短暂黑屏
+  Stereo mixes 5.1 and 7.1 down to two speakers or headphones. 立体声将 5.1 和 7.1 下混到两个扬声器或耳机。
+  Picks a film up where you stopped instead of from the start. 从你上次停止处继续播放影片，而不是从头开始。
+  AI UPSCALING IS ON - THE TWO STACK, EXPECT HEAVY ARTEFACTS AI 超分已开启 - 两者叠加，可能出现明显伪影
+  That link is a playlist - loading it as your channel list 该链接是播放列表 - 正将其作为频道列表加载
+  Type an addon's manifest URL (https://.../manifest.json) 输入插件的清单链接（https://.../manifest.json）
+  HOW FAR AHEAD STREAMS LOAD. HIGH BITRATE FILES GET LESS 流预加载的提前量。高码率文件可用量更少
+  BIGGER IS SHARPER BUT HEAVIER - MAXIMUM IS FOR PS5 PRO 越大越清晰但更吃性能 - 最高档仅适用于 PS5 Pro
+  RAISE QUIET FILES. LOUD PASSAGES CLIP, NEVER WRAP 提升安静文件的音量。过响段落会被削波，绝不溢出
+  Uses the CPU. Only for files hardware can't play 使用 CPU。仅用于硬件无法播放的文件
+  Lists folders above files in the USB browser. 在 USB 浏览器中将文件夹列在文件之前。
+  RUNNING %s - UP TO DATE. CROSS TO CHECK AGAIN 正在运行 %s，已是最新版本。按 × 键再次检查
+  %s - PS5 PRO: GET THE PRO BUILD FOR +1.2 GIB %s - PS5 Pro：获取 Pro 版安装包，多占 1.2 GIB
+  Can't get data from the server - retrying... 无法从服务器获取数据 - 正在重试...
+  SHIFTS SOUND AGAINST PICTURE TO FIX LIP-SYNC 调整声音与画面的相对位置以修正口型不同步。
+  %s VERIFIED - CROSS TO INSTALL AND CLOSE EVO %s 校验通过 - 按 × 键安装并关闭 EVO
+  SWEEPS: %d SPEAKERS + FRONT LEFT DRIFT CHECK 扫描：%d 个扬声器 + 左前漂移检查
+  BITSTREAM DOLBY & DTS TO RECEIVER OVER HDMI 通过 HDMI 将 Dolby 与 DTS 比特流输出到接收机
+  Hardware when it can, software when it must 能用硬件时用硬件，必须用软件时用软件
+  STOPPED AT %02d:%02d:%02d OF %02d:%02d:%02d 已停止于 %02d:%02d:%02d / 共 %02d:%02d:%02d
+  The code expired - press X to get a new one 验证码已过期 - 按 × 键获取新验证码
+  Closing. Open EVO again from the Games row 即将关闭。请从游戏行重新打开 EVO
+  D-PAD RIGHT: SELECT A SPEAKER ON THE STAGE 方向键右键：在舞台上选择扬声器
+  CLOCKS  video %.2f  audio %.2f  delta %.3f 时钟  视频 %.2f  音频 %.2f  差值 %.3f
+  Extra smooth, like a video call or sports 格外平滑，适合视频通话或体育赛事
+  Open the server's own site in the browser 在浏览器中打开服务器自身的站点
+  PULLS ELEVATED SHADOWS TO TRUE OLED BLACK 将抬高的暗部拉至真正的 OLED 黑
+  Guide must start with http:// or https:// 节目指南必须以 http:// 或 https:// 开头
+  Meters show typical values, not live ones 仪表显示的是典型值，而非实时值
+  Forget this server and its saved sign-in 忘记此服务器及其已保存的登录
+  Flip between only-when-needed and always 在按需启用与始终启用之间切换
+  QUEUES  video %d/96  audio %d/96  pcm %d 队列  视频 %d/96  音频 %d/96  PCM %d
+  RUNNING %s - CROSS TO CHECK FOR UPDATES  正在运行 %s，按 × 键检查更新
+  Not set up - press X to add a playlist   尚未设置，按 × 键添加播放列表
+  DOWNLOADING %s: %d%% - CROSS TO CANCEL   正在下载 %s：%d%% - 按 × 键取消
+  Paste clipboard item into this folder    将剪贴板项目粘贴到此文件夹
+  Guide must start with http(s):// or /    节目指南必须以 http(s):// 或 / 开头
+  Move item to clipboard for relocation    将项目移到剪贴板以便重新定位
+  The server refused the approved code     服务器拒绝了已确认的验证码
+  Guide address (XMLTV, http(s)://...)     节目指南地址（XMLTV，http(s)://...）
+  This provider has no playlist to set     此影视源没有可设置的播放列表
+  VERIFYING: %s (CLOCK DRIFT CHECK)...     正在校验：%s（时钟漂移检查）...
+  Type a URL or pick an .m3u from USB      输入网址或从 USB 选择 .m3u 文件
+  CHECKING MICROPHONE + ROOM NOISE...      正在检测麦克风 + 房间噪声...
+  VIDEO  %s  %dx%d  %.3f fps  %s  %s       视频  %s  %dx%d  %.3f fps  %s  %s
+  Guide turned off for this playlist       已为此播放列表关闭节目指南
+  No server found - type its address       未找到服务器，请输入其地址
+  Guides are not part of a playlist.       节目指南不属于播放列表。
+  UNFINISHED WORK - EXPECT ARTEFACTS       未完成的工作 - 可能出现画面瑕疵
+  STEREO DOWNMIXES 5.1 & 7.1 TO 2.0        立体声将 5.1 与 7.1 下混为 2.0
+  Videos and folders on USB storage        USB 存储中的视频和文件夹
+  STOPPED AT %02d:%02d OF %02d:%02d        已停止于 %02d:%02d / 共 %02d:%02d
+  DECODER, UPSCALING, 120 HZ & HDR         解码器、超分辨率、120 Hz 与 HDR
+  Reconnected - the stream is back         已重新连接，媒体流已恢复
+  UPSCALER %s  /  SMOOTH %s  /  %s         超分器 %s  /  平滑 %s  /  %s
+  Rating, genres, director, actors         分级、类型、导演、演员
+  Files you play will appear here          播放过的文件会显示在这里
+  Show no guide for this playlist          此播放列表不显示节目指南
+  Password for %s (empty if none)          用于 %s 的密码（没有则留空）
+  Nothing viewable in this source          此影视源中没有可查看的内容
+  Media you play will appear here          播放过的媒体会显示在这里
+  Nothing playable in this source          此影视源中没有可播放的内容
+  Server transcode (1080p H.264)           服务器转码（1080p H.264）
+  Connecting to Xtream server...           正在连接 Xtream 服务器...
+  No guide for this playlist yet           此播放列表暂无节目指南
+  AUDIO  %s  %s  %dch  %d Hz  %s           音频  %s  %s  %dch  %d Hz  %s
+  No guide covers these channels           没有节目指南覆盖这些频道
+  No guide data for this channel           此频道没有节目指南数据
+  Guide saved for this playlist            已为此播放列表保存节目指南
+  Switch account on this server            切换此服务器上的账户
+  Saved provider is unavailable            已保存的影视源不可用
+  Connecting to backup (%s)...             正在连接备用源（%s）...
+  Photos: NASA (public domain)             照片：NASA（公有领域）
+  EVO picks a guide that fits              EVO 会自动选择合适的节目指南
+  Invalid saved provider item              已保存的影视源条目无效
+  NO SPEAKERS IN THIS LAYOUT               此布局中没有扬声器
+  Playlist did not load - %s               播放列表未能加载 - %s
+  Off (scratch alloc failed)               关闭（暂存分配失败）
+  Change file or folder name               更改文件或文件夹名称
+  Cannot create folder here                无法在此创建文件夹
+  Photos (not playable yet)                照片（暂不可播放）
+  Films can look too smooth                影片可能显得过于平滑
+  Films can judder slightly                影片可能出现轻微抖动
+  BT.2020 / ST 2084 (HDR10)                BT.2020 / ST 2084（HDR10）
+  No M3U files found on USB                USB 上未找到 M3U 文件
+  LAYOUT: 7.1 (8 CHANNELS)                 布局：7.1（8 声道）
+  LAYOUT: 5.1 (6 CHANNELS)                 布局：5.1（6 声道）
+  MEASURING: %s (%d/%d)...                 正在测量：%s（%d/%d）...
+  Type http(s)://host:port                 输入 http(s)://host:port
+  Hardware (sceVideodec2)                  硬件（sceVideodec2）
+  DETECTED HARDWARE MODEL                  检测到的硬件型号
+  Guide: %s - %d channels                  节目指南：%s - %d 个频道
+  Address and port - now                   地址和端口 - 当前 
+  Sign in as another user                  以其他用户身份登录
+  SPATIAL ORB - FREE ROAM                  空间环绕 - 自由漫游
+  Refreshing the guide...                  正在刷新节目指南…
+  Scanning filesystem...                   正在扫描文件系统…
+  Find server on network                   在网络上查找服务器
+  AUTO CALIBRATION (MIC)                   自动校准（麦克风）
+  Guide: the panel's own                   节目指南：面板自带的
+  Copy item to clipboard                   将项目复制到剪贴板
+  None yet - choose one                    暂无，请选择一个
+  Opening the stream...                    正在打开媒体流…
+  CURRENT: 5.1 SURROUND                    当前：5.1 环绕声
+  STOP ALL AUDIO OUTPUT                    停止全部音频输出
+  Open a playlist first                    请先打开一个播放列表
+  CURRENT: 7.1 SURROUND                    当前：7.1 环绕声
+  Software (CPU raster)                    软件（CPU 光栅化）
+  The panel's own guide                    面板自带的节目指南
+  DELETING FROM STORAGE                    正在从存储中删除
+  Loading your guide...                    正在加载你的节目指南...
+  Off (GPU over budget)                    关闭（GPU 超出预算）
+  Welcome to EVO Player                    欢迎使用 EVO Player
+  ASK WHICH LIVE STREAM                    询问选择哪个直播流
+  Cannot paste at root                     无法粘贴到根目录
+  AUTO (MATCH CONTENT)                     自动（匹配内容）
+  BT.2020 / ARIB (HLG)                     BT.2020 / ARIB（HLG）
+  STOPPED AT %02d:%02d                     已停止于 %02d:%02d
+  Sort, filter & genre                     排序、筛选与类型
+  Loading the guide...                     正在加载节目指南...
+  Switching quality...                     正在切换画质...
+  Add a Stremio addon                      添加 Stremio 插件
+  No channels match '                      没有匹配的频道 '
+  Marked as unwatched                      已标记为未观看
+  %.1f GIB - PRO MODE                      %.1f GIB - 专业模式
+  BT.709 (10-bit SDR)                      BT.709（10 位 SDR）
+  TV matches the film                      电视跟随影片帧率
+  CLIPBOARD: %s (%s)                       剪贴板：%s（%s）
+  CHECKING GITHUB...                       正在检查 GitHub...
+  360 ROTATION SWEEP                       360 度旋转扫频
+  COPYING TO STORAGE                       正在复制到存储
+  New folder name...                       新文件夹名称…
+  Set server address                       设置服务器地址
+  Switching audio...                       正在切换音频...
+  Opening the web UI                       正在打开 Web 界面
+  Off (unavailable)                        关闭（不可用）
+  SUBS  %s  /  %s%s                        字幕  %s  /  %s%s
+  Marked as watched                        已标记为已观看
+  No item to delete                        没有可删除的项目
+  Source %d of %d%s                        第 %d 个来源，共 %d 个%s
+  TEXT ENTRY METHOD                        文本输入方式
+  Mark as unwatched                        标记为未观看
+  Software (FFmpeg)                        软件（FFmpeg）
+  Needs an HDR10 TV                        需要 HDR10 电视
+  HDMI 1 (24P FILM)                        HDMI 1（24P 影片）
+  Nothing matches '                        没有匹配的内容 '
+  Items you starred                        你加星标的项目
+  No item to rename                        没有可重命名的项目
+  Add a Nuvio addon                        添加 Nuvio 插件
+  TV stays at 60 Hz                        电视保持 60 Hz
+  Circle to cancel                         按 ○ 键取消
+  Playlist updated                         播放列表已更新
+  Playlist cleared                         播放列表已清空
+  Server unchanged                         服务器未更改
+  No items match '                         没有匹配的项目 '
+  NOTHING HERE YET                         此处暂无内容
+  Guide: automatic                         节目指南：自动
+  NO MATCHES FOUND                         未找到匹配项
+  Off (HDR source)                         关闭（HDR 源）
+  Playlist & guide                         播放列表与节目指南
+  Playlist removed                         播放列表已移除
+  For this library                         适用于此媒体库
+  BT.2020 (10-bit)                         BT.2020（10 位）
+  Off (10-bit/HDR)                         关闭（10-bit/HDR）
+  The code expired                         验证码已过期
+  TYPICAL CPU USE                          典型 CPU 占用
+  NOISE %.0f dBFS                          噪声 %.0f dBFS
+  Mark as watched                          标记为已观看
+  FLIGHT MODE: %s                          飞行模式：%s
+  Remove playlist                          移除播放列表
+  Nothing to show                          无可显示内容
+  CHOOSE A STREAM                          选择一个播放源
+  REMOVE PLAYLIST                          移除播放列表
+  Reading file...                          正在读取文件…
+  Available (Off)                          可用（已关闭）
+  Rename item...                           重命名项目…
+  Provider media                           影视源媒体
+  More like this                           更多类似内容
+  Details & cast                           详情与演员
+    +  2ND TRACK                             +  第二音轨
+  Stop playback?                           停止播放？
+  MPEG-TS (Live)                           MPEG-TS（直播）
+  SPEAKER LAYOUT                           扬声器布局
+  Server removed                           服务器已移除
+  NATIVE PS5 IME                           PS5 原生输入法
+  OPENING STREAM                           正在打开媒体流
+  FOLDER CREATED                           文件夹已创建
+  TUNING CHANNEL                           正在调谐频道
+  View Changelog                           查看更新日志
+  HLS (Adaptive)                           HLS（自适应）
+  Addons cleared                           插件已清空
+  NO ITEMS FOUND                           未找到项目
+  USE THIS GUIDE                           使用此节目指南
+  SILENCE / STOP                           静音 / 停止
+  NO MUSIC FOUND                           未找到音乐
+  FRONT DISPLAY                            前面板显示
+  Remove server                            移除服务器
+  Processing...                            正在处理…
+  Rename failed                            重命名失败
+  Cancelling...                            正在取消...
+  Addon removed                            插件已移除
+  Edit playlist                            编辑播放列表
+  Refresh guide                            刷新节目指南
+  ETA %dm %02ds                            预计 %dm %02ds
+  FOLDERS FIRST                            文件夹优先
+  AUTO TEST 5.1                            自动测试 5.1
+  VIDEO DECODER                            视频解码器
+  DUALSENSE MIC                            DualSense 麦克风
+  AI (Standard)                            AI（标准）
+  AUTO TEST 7.1                            自动测试 7.1
+  REMOVE SERVER                            移除服务器
+  Item %u of %u                            第 %u 项，共 %u 项
+  LOAD FROM USB                            从 USB 加载
+  Skipped intro                            已跳过片头
+  Opening %s...                            正在打开 %s…
+  BUFFER %.1f s                            缓冲 %.1f 秒
+  Safe to close                            可安全关闭
+  5.1 Surround                             5.1 环绕声
+  Add playlist                             添加播放列表
+  Server saved                             服务器已保存
+  7.1 Surround                             7.1 环绕声
+    -  PLAYING                               -  播放中
+  BT.709 (SDR)                             BT.709（SDR）
+  Sorted by %s                             按 %s 排序
+  AI (Maximum)                             AI（最高）
+  SCAN TO TYPE                             扫描即可输入
+  Tuning %s...                             正在调谐 %s...
+  SYNC: %+d ms                             同步：%+d ms
+  %d SETTING%s                             %d 项设置%s
+  Emby Server                              Emby 服务器
+  Sync %+d ms                              同步 %+d ms
+  UPSCALE OFF                              超分关闭
+  Recent File                              最近文件
+  Save failed                              保存失败
+  Edit server                              编辑服务器
+  QUICK MODES                              快捷模式
+  DEEP BLACKS                              深黑增强
+  MOVING FILE                              正在移动文件
+  Move source                              移动信号源
+  XMLTV guide                              XMLTV 节目指南
+  Addon added                              插件已添加
+  EVO UPDATED                              EVO 已更新
+  AUDIO DELAY                              音频延迟
+  Track title                              轨道标题
+  Pause music                              暂停音乐
+  2ND: %+d ms                              第二轨: %+d ms
+  Change mode                              切换模式
+  STARTING...                              正在启动...
+  NOW PLAYING                              正在播放
+  Playing now                              正在播放
+  No chapters                              没有章节
+  AI (Large)                               AI（大）
+  Date added                               添加日期
+  Media File                               媒体文件
+  MEDIA CORE                               媒体核心
+  MEDIA INFO                               媒体信息
+  SMOOTH OFF                               平滑关闭
+  Cut (Move)                               剪切（移动）
+  Portuguese                               葡萄牙语
+  SYNC: 0 ms                               同步：0 ms
+  Your own:                                自定义： 
+  Showing %s                               正在显示 %s
+  Skip intro                               跳过片头
+  LOCAL FILE                               本地文件
+  Signed out                               已退出登录
+  Opening...                               正在打开…
+  New Folder                               新建文件夹
+  LOADING...                               正在加载...
+  Play music                               播放音乐
+  in OPTIONS                               在选项中
+  FROM START                               从头开始
+  Any genre                                任意类型
+  File size                                文件大小
+  MIC CHECK                                麦克风检测
+  RESUME ON                                继续播放已开启
+  Searching                                正在搜索
+  AUTO-SYNC                                自动同步
+  2ND: 0 ms                                第二轨: 0 ms
+  Container                                封装格式
+  Web UI -                                 网页界面 - 
+  MEASURING                                正在测量
+  Scrubbing                                拖动进度
+  DECODE HW                                硬件解码
+  Season %d                                第 %d 季
+  FTP ADDED                                FTP 已添加
+  VIEW MODE                                视图模式
+  USB Drive                                USB 驱动器
+     Next:                                    接下来： 
+  Add addon                                添加插件
+  TUNING...                                正在调谐...
+  Genre: %s                                类型：%s
+  Specials                                 特别篇
+  STARTING                                 正在启动
+  READ USB                                 读取 USB
+  Inactive                                 未启用
+  Username                                 用户名
+  QUIT EVO                                 退出 EVO
+  GPU COST                                 GPU 开销
+  Playlist                                 播放列表
+  SWEEPING                                 扫描中
+  Updated                                  已更新 
+  +PLAYING                                 +播放中
+  TV Shows                                 电视剧
+  Quit EVO                                 退出 EVO
+  RECEIVER                                 接收器
+  Sign out                                 退出登录
+  Upscaler                                 超分器
+  USB SCAN                                 USB 扫描
+  PROVIDER                                 影视源
+  Copied:                                  已复制: 
+  IMPROVED                                 已改进
+  Renderer                                 渲染器
+  Seek 10s                                 快跳 10 秒
+  Romanian                                 罗马尼亚语
+  Cartoons                                 动画片
+  SIGN OUT                                 退出登录
+  PLAYING                                  正在播放
+  SEEK TO                                  跳转至
+  Spanish                                  西班牙语
+  Artists                                  艺术家
+  WATCHED                                  已观看
+  HUD OFF                                  HUD 关闭
+  Italian                                  意大利语
+  SEE ALL                                  查看全部
+  RESUMED                                  已继续
+  REMOVED                                  已移除
+  LIVE TV                                  直播电视
+  Sort by                                  排序依据
+  Library                                  媒体库
+  Maximum                                  最大值
+  LOADING                                  正在加载
+  LIBRARY                                  媒体库
+  Audio:                                   音频: 
+  ETA %ds                                  预计 %ds
+  Picked                                   已选择 
+  AZIMUTH                                  方位角
+  RENAMED                                  已重命名
+  Next Up                                  接下来
+  RUNNING                                  运行中
+  UP NEXT                                  接下来
+  Live TV                                  直播电视
+  Working                                  工作中
+  Removed                                  已移除
+  Studios                                  工作室
+  Swedish                                  瑞典语
+  Watched                                  已观看
+  Finnish                                  芬兰语
+  Decoder                                  解码器
+  DECODES                                  解码次数
+  Cleared                                  已清空
+  Guide:                                   节目指南： 
+  Turkish                                  土耳其语
+  NO TRIM                                  不裁剪
+  Loaded                                   已加载 
+  LISTED                                   已列出
+  STEREO                                   立体声
+  Folder                                   文件夹
+  Subs:                                    字幕： 
+  HUD ON                                   HUD 开启
+   ITEMS                                    项目
+  Active                                   已启用
+  PAUSED                                   已暂停
+  Rename                                   重命名
+  People                                   演职人员
+  Server                                   服务器
+  Studio                                   工作室
+  Stereo                                   立体声
+  Danish                                   丹麦语
+  Arabic                                   阿拉伯语
+  SERVER                                   服务器
+  SYNC:                                    同步： 
+  Polish                                   波兰语
+  IN USE                                   使用中
+  Paste                                    粘贴
+  TESTS                                    测试
+  FIXED                                    固定
+  AUDIO                                    音频
+  MATCH                                    匹配
+  CLOSE                                    关闭
+  Music                                    音乐
+  Pause                                    暂停
+  READY                                    就绪
+  LEVEL                                    电平
+  Files                                    文件
+  SETUP                                    初始设置
+  Track                                    轨道
+  Ready                                    就绪
+  Recap                                    前情提要
+  Greek                                    希腊语
+  Shift                                    偏移
+  THEME                                    主题
+  PLACE                                    放置
+  Video                                    视频
+  PASTE                                    粘贴
+  ABOUT                                    关于
+  Clear                                    清空
+  Outro                                    片尾
+   ITEM                                     项目
+  ERROR                                    错误
+  VIDEO                                    视频
+  Genre                                    类型
+  2ND:                                     第二轨: 
+  Watch                                    观看
+  GUESS                                    推测
+  STATS                                    统计
+  Index                                    索引
+  Now:                                     当前： 
+  Like                                     类似 
+  WHITE                                    白色
+  Audio                                    音频
+  DELAY                                    延迟
+  Start                                    开始
+  Apply                                    应用
+  Close                                    关闭
+  Width                                    宽度
+  Movie                                    电影
+  Items                                    项目
+  Space                                    空间
+  FLYBY                                    飞掠
+   AUTO                                     自动
+  Actor                                    演员
+  Cut:                                     已剪切: 
+  Addon                                    插件
+  About                                    关于
+  Sharp                                    锐利
+  Thumb                                    缩略图
+  ITEMS                                    项目
+  Dutch                                    荷兰语
+  Codec                                    编解码器
+  SHARP                                    锐利
+  Photo                                    照片
+  Hindi                                    印地语
+  LIVE                                     直播
+  Mode                                     模式
+  PLAY                                     播放
+  Next                                     下一个
+  PATH                                     路径
+  Done                                     完成
+  Fill                                     填充
+  SYNC                                     同步
+  DONE                                     完成
+  For                                      适用于 
+  Home                                     主页
+  Open                                     打开
+  ITEM                                     项目
+  BACK                                     返回
+  Copy                                     复制
+  OPEN                                     打开
+  JUMP                                     跳转
+  Sync                                     同步
+  Book                                     书籍
+  MONO                                     单声道
+  CYAN                                     青色
+  Move                                     移动
+  BOLD                                     粗体
+  FILL                                     填充
+  Mono                                     单声道
+  SIZE                                     大小
+  STOP                                     停止
+  AUTO                                     自动
+  Auto                                     自动
+  Name                                     名称
+  File                                     文件
+  Page                                     页面
+  Type                                     类型
+  FILE                                     文件
+  Code                                     代码
+  Play                                     播放
+  Live                                     直播
+  Back                                     返回
+  Cast                                     演职员
+  More                                     更多
+  Info                                     信息
+  Show                                     显示
+  User                                     用户
+  Logo                                     标志
+  Size                                     大小
+  QUIT                                     退出
+  Role                                     角色
+  Tags                                     标签
+  IN:                                      输入：
+  Fit                                      适应
+  Any                                      任意
+  Off                                      关闭
+  OFF                                      关闭
+  WEB                                      网页
+  Web                                      网页
+  MIC                                      麦克风
+  All                                      全部
+  SUB                                      字幕
+  DIR                                      目录
+  FIT                                      适应
+  NO                                       否
+  On                                       开启
+  CH                                       声道
+  TV                                       电视
+  RL                                       后左
+  ON                                       开启
+  RR                                       后右
+
+[未在文件中出现] 71 条
+  %d CUES
+  (TorBox, Real-Debrid) in the stream addon
+  (Torrentio, AIOStreams...) %s
+  + Add FTP Server
+  -500..+500 (step 50)
+  AI UPSCALE · LARGE
+  AI UPSCALE · MAX
+  Add & manage addons
+  Auto (Hardware first)
+  Big
+  CATEGORY
+  COMPATIBILITY REPORT
+  CONDENSED
+  CONTROLS
+  CROSS  SELECT / TEST
+  Connect to Network FTP
+  D-PAD  NAVIGATE STAGE
+  Download it again
+  Embedded Stream
+  Enter FTP Host (e.g. 192.168.0.10:21)...
+  Enter guide address…
+  Episode %d · %.10s
+  FTP server not responding
+  Firmware below 13.60
+  GROUP
+  Hardware (Videodec)
+  INTERFACE & STORAGE
+  L1 / R1  HEIGHT
+  LEFT STICK  MOVE SOURCE
+  Media you saved for later
+  Network (FTP)
+  Network sources: IPTV, Emby, Jellyfin
+  No addon gives the episode list for this title. Add one that 
+  No guide loaded
+  None of your addons gives streams. Add a stream addon 
+  Normal
+  ON-SCREEN TEXT TYPEFACE
+  Only torrent links were found. Set up a debrid service 
+  Opening recent media...
+  PREFERENCES
+  Pick one once and EVO remembers it for this playlist. Put .xml guides on your 
+  Place your DualSense controller on your seat at ear level, facing the screen. Unmute its 
+  RUN
+  Report saved to USB0
+  SECONDARY SUBTITLE COLOUR
+  SECONDARY SUBTITLE POSITION
+  SMOOTH OFF · 10-BIT
+  SMOOTH OFF · 4K
+  SMOOTH OFF · CAPPED
+  SMOOTH OFF · HIGH FPS
+  SMOOTHING · HIGH
+  SMOOTHING · LOW
+  SQUARE  5.1 / 7.1
+  START OVER
+  SUBTITLE SIZE
+  SURROUND SOUND STUDIO
+  SYNC 2
+  SYSTEM & DIAGNOSTICS
+  Secondary
+  Small
+  Start the jailbreak payload (Lapy JB or etaHEN), 
+  THEMES
+  TRIANGLE
+  TRIANGLE  FLIGHT MODE
+  The quick brown fox jumps over the lazy dog
+  UPSCALE OFF · 10-BIT
+  UPSCALE OFF · NATIVE
+  USB stick and they show up here.
+  VIDEO & DISPLAY
+  WRITES A CODEC REPORT TO USB0
+  Writes a codec report to USB0 that you can attach to a bug report.

@@ -426,3 +426,9 @@ output/*
 tools/mydebrid/
 tools/gen_big_m3u.py
 projects/evoplayer/src/generated/
+
+# Pre-downloaded toolchain archives used to speed up local Docker builds.
+# Keep the directory itself (README + .gitkeep) but never commit the big tarballs.
+offline-cache/*
+!offline-cache/README.txt
+!offline-cache/.gitkeep
